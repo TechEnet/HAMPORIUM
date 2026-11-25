@@ -84,6 +84,14 @@ const parseBoolean = (value) => {
   return undefined;
 };
 
+// Exclusive merchandising placement uses reserved tags on the existing Product schema.
+// A separate collection/DB migration is intentionally unnecessary.
+const HAMPER_ONE_TAG = "hamper-one";
+const HAMPER_ONE_EDITION_PREFIX = "hamper-one-edition-";
+const HAMPER_ONE_EDITIONS = ["festive", "executive", "wedding", "signature"];
+const isHamperOneReservedTag = (tag) =>
+  tag === HAMPER_ONE_TAG || tag.startsWith(HAMPER_ONE_EDITION_PREFIX);
+
 const normalizeTags = (tags) => {
   if (!Array.isArray(tags)) return [];
 
@@ -1586,7 +1594,16 @@ const getComponentPhysicalData = (component) => {
   };
 };
 
+// A component has only up to six physical orientations. Reusing them avoids
+// constructing the same six permutations for every candidate and every space.
+// Capped by shape (not product/stock) so this never caches availability data.
+const PACKING_ORIENTATION_CACHE_LIMIT = 512;
+const packingOrientationCache = new Map();
 const uniqueOrientations = ({ length, width, height }) => {
+  const shapeKey = `${length}|${width}|${height}`;
+  const cached = packingOrientationCache.get(shapeKey);
+  if (cached) return cached;
+
   const permutations = [
     [length, width, height],
     [length, height, width],
@@ -1606,6 +1623,10 @@ const uniqueOrientations = ({ length, width, height }) => {
     result.push({ length: l, width: w, height: h });
   }
 
+  if (packingOrientationCache.size >= PACKING_ORIENTATION_CACHE_LIMIT) {
+    packingOrientationCache.delete(packingOrientationCache.keys().next().value);
+  }
+  packingOrientationCache.set(shapeKey, result);
   return result;
 };
 
@@ -3004,6 +3025,36 @@ const masterBoolean = (row, aliases, fallback = false) => {
   if (["no", "n", "false", "0", "inactive"].includes(value)) return false;
 
   return fallback;
+};
+
+// Hamper Master classification is explicit; missing/blank cells preserve admin data.
+// Existing Product Master "HAMPER ONE?" remains a legacy positive signal for new rows.
+const readHamperOneExcelPlacement = (row, legacyEnabled, errors = []) => {
+  // A blank primary cell must not hide a populated Product Line fallback.
+  const explicitToggle = getMasterValue(row, ["Hamper One?", "HAMPER ONE?", "Premium Hamper?"]);
+  const productLine = getMasterValue(row, ["Product Line"]);
+  const toggleValue = explicitToggle !== null && explicitToggle !== undefined && String(explicitToggle).trim() !== ""
+    ? explicitToggle : productLine;
+  const rawEdition = masterText(row, ["Hamper One Edition"]) || masterText(row, ["Premium Edition"]);
+  const explicit = toggleValue !== null && toggleValue !== undefined && String(toggleValue).trim() !== "";
+  const normalized = String(toggleValue ?? "").trim().toLowerCase().replace(/[\s_-]+/g, " ");
+  const yes = ["yes", "y", "true", "1", "hamper one", "premium", "luxury"];
+  const no = ["no", "n", "false", "0", "hamporium", "shop hampers", "standard"];
+  if (explicit && !yes.includes(normalized) && !no.includes(normalized)) {
+    errors.push("Hamper One? / Product Line must be Yes, No, HAMPER ONE or HAMPORIUM");
+  }
+  const enabled = explicit ? yes.includes(normalized) : Boolean(legacyEnabled);
+  const editionInput = rawEdition.trim().toLowerCase().replace(/[\s_-]+/g, " ").replace(/ edit$/, "");
+  const edition = editionInput === "celebration" ? "festive" : editionInput;
+  if (enabled && editionInput && !HAMPER_ONE_EDITIONS.includes(edition)) {
+    errors.push("Hamper One Edition must be Festive, Executive, Wedding or Signature");
+  }
+  return {
+    // A true legacy Product Master channel is a positive classification too.
+    explicit: explicit || Boolean(legacyEnabled),
+    enabled,
+    edition: enabled && HAMPER_ONE_EDITIONS.includes(edition) ? edition : "signature",
+  };
 };
 
 const masterDate = (row, aliases, label, errors) => {
@@ -4613,6 +4664,7 @@ const buildReadyMadeMasterPayload = async (
   const review = [];
   const warnings = [];
   const common = buildMasterCommonFields(row, errors);
+  const premiumPlacement = readHamperOneExcelPlacement(row, common.channels.hamperOne, errors);
   const categoryName = masterText(row, [
     "Website Category",
     "Ready Made Category",
@@ -4901,7 +4953,8 @@ const buildReadyMadeMasterPayload = async (
       common.channels.wedding ? "wedding" : "",
       common.channels.corporate ? "corporate" : "",
       common.channels.diwali ? "diwali" : "",
-      common.channels.hamperOne ? "hamper-one" : "",
+      premiumPlacement.enabled ? HAMPER_ONE_TAG : "",
+      premiumPlacement.enabled ? `${HAMPER_ONE_EDITION_PREFIX}${premiumPlacement.edition}` : "",
       common.segment,
       common.subcategory,
     ]),
@@ -4966,6 +5019,7 @@ const buildReadyMadeMasterPayload = async (
   return {
     productPayload,
     skuPayload,
+    hamperOneExplicit: premiumPlacement.explicit,
     categoryName,
     categoryId: category?._id || null,
     errors,
@@ -5431,6 +5485,7 @@ const analyzeProductMasterBuffer = async (
           _payload: {
             product: built.productPayload,
             sku: built.skuPayload,
+            hamperOneExplicit: built.hamperOneExplicit,
             categoryName: built.categoryName,
             categoryId: built.categoryId,
           },
@@ -5488,6 +5543,7 @@ const analyzeProductMasterBuffer = async (
         _payload: {
           product: built.productPayload,
           sku: built.skuPayload,
+          hamperOneExplicit: built.hamperOneExplicit,
           categoryName: built.categoryName,
           categoryId: built.categoryId,
         },
@@ -6644,12 +6700,22 @@ export const confirmProductMasterImport = asyncHandler(async (req, res) => {
         "source.type": "product_master", "source.externalSku": item.externalSku,
       }).select("_id product").lean();
       const oldProduct = oldSku?.product
-        ? await Product.findById(oldSku.product).select("_id source").lean()
+        ? await Product.findById(oldSku.product).select("_id source tags").lean()
         : await Product.findOne({
             "source.type": "product_master", "source.externalSku": item.externalSku,
-          }).select("_id").lean();
+          }).select("_id source tags").lean();
       if (oldProduct && oldProduct.source?.type !== "product_master") {
         throw new Error("Existing product is manually owned; archived without overwrite");
+      }
+      // A spreadsheet without explicit premium columns must NOT erase an
+      // Admin-assigned Hamper One placement during a routine re-import.
+      if (oldProduct && !item._payload.hamperOneExplicit) {
+        const existingReservedTags = normalizeTags(oldProduct.tags)
+          .filter(isHamperOneReservedTag);
+        productPayload.tags = normalizeTags([
+          ...normalizeTags(productPayload.tags).filter((tag) => !isHamperOneReservedTag(tag)),
+          ...existingReservedTags,
+        ]);
       }
       // V22: Even an incomplete supplier row never overrides Admin's
       // published/draft choice for an EXISTING ready-made hamper.
@@ -6985,7 +7051,38 @@ const addContainerPopularityRanks = (rows = []) => {
   return map;
 };
 
-const loadCustomHamperContainerPopularity = async () => {
+// These are public, non-personal recommendation badges. Cache the expensive
+// paid-order aggregates briefly and deduplicate concurrent requests. Do not
+// cache pricing, stock, capacity validation, orders, or any private user data.
+const CUSTOM_HAMPER_PUBLIC_RANK_TTL_MS = 45_000;
+const CUSTOM_HAMPER_PUBLIC_RANK_MAX_ENTRIES = 64;
+const customHamperPublicRankCache = new Map();
+
+const cachedCustomHamperPublicRank = (key, loader) => {
+  const now = Date.now();
+  const cached = customHamperPublicRankCache.get(key);
+  if (cached && cached.expiresAt > now) return cached.promise;
+
+  if (customHamperPublicRankCache.size >= CUSTOM_HAMPER_PUBLIC_RANK_MAX_ENTRIES) {
+    for (const [cacheKey, entry] of customHamperPublicRankCache) {
+      if (entry.expiresAt <= now) customHamperPublicRankCache.delete(cacheKey);
+    }
+    if (customHamperPublicRankCache.size >= CUSTOM_HAMPER_PUBLIC_RANK_MAX_ENTRIES) {
+      customHamperPublicRankCache.delete(customHamperPublicRankCache.keys().next().value);
+    }
+  }
+
+  const promise = Promise.resolve().then(loader).catch((error) => {
+    if (customHamperPublicRankCache.get(key)?.promise === promise) {
+      customHamperPublicRankCache.delete(key);
+    }
+    throw error;
+  });
+  customHamperPublicRankCache.set(key, { expiresAt: now + CUSTOM_HAMPER_PUBLIC_RANK_TTL_MS, promise });
+  return promise;
+};
+
+const loadCustomHamperContainerPopularity = async () => cachedCustomHamperPublicRank("containers", async () => {
   const recentSince = getCustomHamperRecommendationSince();
 
   const rows = await Order.aggregate([
@@ -7030,7 +7127,7 @@ const loadCustomHamperContainerPopularity = async () => {
   ]);
 
   return addContainerPopularityRanks(rows);
-};
+});
 
 const buildComponentRecommendationMap = ({
   containerRows = [],
@@ -7219,14 +7316,16 @@ const componentPopularityPipeline = ({ containerObjectId = null } = {}) => {
 const loadCustomHamperComponentRecommendations = async (containerId) => {
   if (!isValidId(containerId)) return new Map();
 
-  const containerObjectId = new mongoose.Types.ObjectId(String(containerId));
+  return cachedCustomHamperPublicRank(`components:${String(containerId)}`, async () => {
+    const containerObjectId = new mongoose.Types.ObjectId(String(containerId));
 
-  const [containerRows, overallRows] = await Promise.all([
-    Order.aggregate(componentPopularityPipeline({ containerObjectId })),
-    Order.aggregate(componentPopularityPipeline()),
-  ]);
+    const [containerRows, overallRows] = await Promise.all([
+      Order.aggregate(componentPopularityPipeline({ containerObjectId })),
+      Order.aggregate(componentPopularityPipeline()),
+    ]);
 
-  return buildComponentRecommendationMap({ containerRows, overallRows });
+    return buildComponentRecommendationMap({ containerRows, overallRows });
+  });
 };
 
 export const getComponents = asyncHandler(async (req, res) => {
@@ -7628,7 +7727,9 @@ export const validateConfiguration = asyncHandler(async (req, res) => {
     componentMap
   );
 
-  const deliveryEstimate = await calculateCustomConfigurationEta(
+  // Start the independent delivery-availability lookup now so MongoDB I/O
+  // overlaps with synchronous pricing and candidate-fit calculations.
+  const deliveryEstimatePromise = calculateCustomConfigurationEta(
     container,
     normalizedItems.items,
     componentMap,
@@ -7646,6 +7747,25 @@ export const validateConfiguration = asyncHandler(async (req, res) => {
   let candidates = [];
 
   if (Array.isArray(candidateIds)) {
+    // Pure arithmetic upper bounds avoid hundreds of physically impossible
+    // 3D packing trials. The existing exact packing engine still validates
+    // each feasible quantity; rules and returned candidate fields stay intact.
+    const selectedQuantities = new Map(
+      normalizedItems.items.map((entry) => [String(entry.componentId), entry.quantity])
+    );
+    const today = toUtcDay(new Date());
+    const baseCapacity = physical.valid ? physical.capacity : null;
+    let exactUsedVolume = 0;
+    let exactUsedWeight = 0;
+    if (baseCapacity) {
+      for (const selection of normalizedItems.items) {
+        const data = getComponentPhysicalData(componentMap.get(String(selection.componentId)));
+        if (!data) continue;
+        exactUsedVolume += data.volumeCm3 * selection.quantity;
+        exactUsedWeight += data.weightGrams * selection.quantity;
+      }
+    }
+
     candidates = requestedCandidateIds.map((candidateId) => {
       const component = componentMap.get(String(candidateId));
 
@@ -7674,20 +7794,46 @@ export const validateConfiguration = asyncHandler(async (req, res) => {
         };
       }
 
-      const baseQuantity =
-        normalizedItems.items.find(
-          (item) => String(item.componentId) === String(candidateId)
-        )?.quantity || 0;
+      const baseQuantity = selectedQuantities.get(String(candidateId)) || 0;
 
-      const maxSearch = 100;
+      let maxSearch = 100;
+      if (baseCapacity) {
+        const candidatePhysical = getComponentPhysicalData(component);
+        if (candidatePhysical) {
+          // Same units/physical data as evaluatePhysicalConfiguration. The
+          // small tolerance only errs toward checking an extra quantity.
+          const upperBounds = [100];
+          if (baseCapacity.maxItems) {
+            upperBounds.push(baseCapacity.maxItems - baseCapacity.itemCount);
+          }
+          upperBounds.push(Math.floor(
+            (baseCapacity.usableVolumeCm3 - exactUsedVolume + 1e-7) /
+              candidatePhysical.volumeCm3
+          ));
+          upperBounds.push(Math.floor(
+            (baseCapacity.maxWeightGrams - exactUsedWeight + 1e-7) /
+              candidatePhysical.weightGrams
+          ));
+          maxSearch = Math.min(...upperBounds);
+        }
+      }
+
       let maxAdditionalQuantity = 0;
       let firstFailure = null;
+      // If even one item cannot fit, still run one authoritative evaluation
+      // to preserve the original precise reason and response shape.
+      const attempts = Math.max(1, maxSearch);
+      const nextSelections = normalizedItems.items.filter(
+        (entry) => String(entry.componentId) !== String(candidateId)
+      );
+      const nextCandidate = { componentId: candidateId, quantity: baseQuantity };
+      nextSelections.push(nextCandidate);
 
-      for (let additional = 1; additional <= maxSearch; additional += 1) {
+      for (let additional = 1; additional <= attempts; additional += 1) {
         const totalCandidateQuantity = baseQuantity + additional;
         const candidateReady = resolveDependencyReadyDate(
           component,
-          toUtcDay(new Date()),
+          today,
           {
             requiredQuantity: totalCandidateQuantity,
             requiredUnit: "pc",
@@ -7700,15 +7846,7 @@ export const validateConfiguration = asyncHandler(async (req, res) => {
           break;
         }
 
-        const nextSelections = normalizedItems.items.filter(
-          (item) => String(item.componentId) !== String(candidateId)
-        );
-
-        nextSelections.push({
-          componentId: candidateId,
-          quantity: totalCandidateQuantity,
-        });
-
+        nextCandidate.quantity = totalCandidateQuantity;
         const evaluation = evaluatePhysicalConfiguration(
           container,
           nextSelections,
@@ -7757,6 +7895,8 @@ export const validateConfiguration = asyncHandler(async (req, res) => {
     ? new Date(Math.min(...selectedExpiryDates.map((date) => date.getTime())))
     : null;
 
+  const deliveryEstimate = await deliveryEstimatePromise;
+
   const finalReason = !physical.valid
     ? physical.reason
     : !deliveryEstimate.canEstimate
@@ -7800,11 +7940,96 @@ export const validateConfiguration = asyncHandler(async (req, res) => {
    PUBLIC TAXONOMY / PRODUCTS
 ========================================================= */
 
+// Optional catalogue-only taxonomy filter. Other consumers of
+// GET /catalog/categories keep the original, unfiltered response.
+// Avoid an N+1 product request per category and share simultaneous reads.
+const AVAILABLE_CATEGORY_CACHE_MS = 15000;
+const availableCategoryCaches = new Map();
+
+const getAvailablePublicCategories = (productLine = "all") => {
+  const availableCategoryCache = availableCategoryCaches.get(productLine) ||
+    { expiresAt: 0, categories: null, pending: null };
+  const now = Date.now();
+  if (availableCategoryCache.categories && availableCategoryCache.expiresAt > now) {
+    return Promise.resolve(availableCategoryCache.categories);
+  }
+  if (availableCategoryCache.pending) return availableCategoryCache.pending;
+
+  const pending = (async () => {
+    // Use exactly the same public visibility, image and active-priced-SKU
+    // requirements as getProducts. A category with draft-only hampers is hidden.
+    const [categories, activePricedProducts] = await Promise.all([
+      Category.find({ isActive: true }).sort({ sortOrder: 1, name: 1 }).lean(),
+      SKU.distinct("product", { isActive: true, price: { $gt: 0 } }),
+    ]);
+    if (!categories.length || !activePricedProducts.length) return [];
+
+    const products = await Product.find({
+      status: PRODUCT_STATUS.ACTIVE,
+      minPrice: { $gt: 0 },
+      category: { $exists: true, $ne: null },
+      ...websiteImageMongoFilter(),
+      _id: { $in: activePricedProducts },
+      ...(productLine === "hamporium" ? { tags: { $ne: HAMPER_ONE_TAG } } : {}),
+      ...(productLine === "hamper-one" ? { tags: HAMPER_ONE_TAG } : {}),
+    })
+      .select("category name tags")
+      .lean();
+
+    const availableIds = new Set();
+    const occasionCategories = categories
+      .map((category) => {
+        const pattern = getPublicOccasionPattern(category.slug);
+        return pattern
+          ? { id: String(category._id), pattern: new RegExp(pattern, "i") }
+          : null;
+      })
+      .filter(Boolean);
+
+    for (const product of products) {
+      // The primary Website Category always counts.
+      availableIds.add(String(product.category));
+
+      // Occasion categories must use the same name/tag fallback as the
+      // public product filter (Diwali, Wedding, Corporate, Festival, etc.).
+      const textFields = [product.name, ...(Array.isArray(product.tags) ? product.tags : [])];
+      for (const occasion of occasionCategories) {
+        if (availableIds.has(occasion.id)) continue;
+        if (textFields.some((value) => typeof value === "string" && occasion.pattern.test(value))) {
+          availableIds.add(occasion.id);
+        }
+      }
+    }
+
+    return categories.filter((category) => availableIds.has(String(category._id)));
+  })();
+
+  availableCategoryCaches.set(productLine, { ...availableCategoryCache, pending });
+  return pending.then(
+    (categories) => {
+      availableCategoryCaches.set(productLine, {
+        categories,
+        expiresAt: Date.now() + AVAILABLE_CATEGORY_CACHE_MS,
+        pending: null,
+      });
+      return categories;
+    },
+    (error) => {
+      availableCategoryCaches.delete(productLine);
+      throw error;
+    }
+  );
+};
+
 export const getCategories = asyncHandler(async (req, res) => {
   disableCatalogCaching(res);
-  const categories = await Category.find({ isActive: true })
-    .sort({ sortOrder: 1, name: 1 })
-    .lean();
+  const productLine = ["hamporium", "hamper-one"].includes(req.query?.productLine)
+    ? req.query.productLine : "all";
+  const categories = req.query?.availableOnly === "true"
+    ? await getAvailablePublicCategories(productLine)
+    : await Category.find({ isActive: true })
+        .sort({ sortOrder: 1, name: 1 })
+        .lean();
 
   res.status(200).json({ success: true, categories });
 });
@@ -7828,6 +8053,8 @@ export const getProducts = asyncHandler(async (req, res) => {
     maxPrice,
     featured,
     sort,
+    productLine,
+    edition,
   } = req.query;
 
   const { page, limit, skip } = getPagination(req.query);
@@ -7841,6 +8068,37 @@ export const getProducts = asyncHandler(async (req, res) => {
     ...websiteImageMongoFilter(),
     _id: { $in: activePricedProducts },
   };
+
+  // Default keeps the original public API behavior for unrelated consumers.
+  // The dedicated frontends explicitly request "hamporium" or "hamper-one".
+  if (productLine !== undefined && !["all", "hamporium", "hamper-one"].includes(productLine)) {
+    return res.status(400).json({ success: false, message: "Invalid product line" });
+  }
+  if (productLine === "hamporium") filter.tags = { $ne: HAMPER_ONE_TAG };
+  if (productLine === "hamper-one") filter.tags = HAMPER_ONE_TAG;
+
+  if (edition !== undefined) {
+    if (productLine !== "hamper-one" || !HAMPER_ONE_EDITIONS.includes(edition)) {
+      return res.status(400).json({ success: false, message: "Invalid Hamper One edition" });
+    }
+    if (edition === "signature") {
+      // Legacy premium products with just "hamper-one" belong to Signature
+      // until the admin/importer assigns a specific edition.
+      filter.$and = [
+        ...(filter.$and || []),
+        { tags: { $nin: [
+          `${HAMPER_ONE_EDITION_PREFIX}festive`,
+          `${HAMPER_ONE_EDITION_PREFIX}executive`,
+          `${HAMPER_ONE_EDITION_PREFIX}wedding`,
+        ] } },
+      ];
+    } else {
+      filter.$and = [
+        ...(filter.$and || []),
+        { tags: `${HAMPER_ONE_EDITION_PREFIX}${edition}` },
+      ];
+    }
+  }
 
   if (search?.trim()) {
     const safeSearch = escapeRegex(search.trim());

@@ -2778,7 +2778,7 @@ const ChevronUpIcon = () => (
     strokeWidth="1.6"
     className="h-3.5 w-3.5 text-black/30"
   >
-    <path d="m5 12 5-5 5 5" />
+    <path d="m5 12 5-5 5 5" />    
   </svg>
 );
 
