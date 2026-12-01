@@ -984,7 +984,7 @@ const Header = () => {
           ? heroSectionRef.current
           : document.querySelector(heroSelector);
         heroSectionRef.current = hero || null;
-        const headerHeight = desktop ? 84 : 72;
+        const headerHeight = desktop ? 73.92 : 72;
         const pastHero = hero
           ? hero.getBoundingClientRect().bottom <= headerHeight
           : y > Math.max(585, window.innerHeight - headerHeight);
@@ -1726,7 +1726,7 @@ const HEADER_CSS = `
 /* V146: HAMPORIUM official 5-tone palette. */
 
 /* HAMPORIUM / Pearl Navigation. All styles are scoped to this component. */
-.hh-header,.hh-overlay { --hh-paper:#fffcf7; --hh-soft:#f5efe5; --hh-line:#e6ddcf; --hh-ink:#252119; --hh-muted:#71695d; --hh-gold:#957020; --hh-orange:#B79B6A; --hh-ease:cubic-bezier(.22,1,.36,1); --hh-height:84px; font-family:'Manrope',Arial,sans-serif; font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased; }
+.hh-header,.hh-overlay { --hh-paper:#fffcf7; --hh-soft:#f5efe5; --hh-line:#e6ddcf; --hh-ink:#252119; --hh-muted:#71695d; --hh-gold:#957020; --hh-orange:#B79B6A; --hh-ease:cubic-bezier(.22,1,.36,1); --hh-height:73.92px; font-family:'Manrope',Arial,sans-serif; font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased; }
 .hh-header *,.hh-overlay * { box-sizing:border-box; }
 .hh-header a,.hh-overlay a { text-decoration:none; color:inherit; }
 .hh-header button,.hh-overlay button,.hh-overlay input { font:inherit; }
@@ -3263,6 +3263,67 @@ const HEADER_CSS = `
     background: #161715;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+}
+
+
+/* V163: compact desktop Hampers dropdown only. Mobile and the main header
+   retain their original dimensions. No route, animation or API changes. */
+@media (min-width:1180px) {
+  .hh-desktop-overlay.hh-overlay-hampers .hh-luxe-menu,
+  .hh-desktop-overlay.hh-overlay-hampers .hh-luxe-feature {
+    min-height:260px;
+  }
+  .hh-desktop-overlay.hh-overlay-hampers .hh-luxe-feature {
+    padding:20px clamp(25px,3.2vw,58px);
+  }
+  .hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create,
+  .hh-desktop-overlay.hh-overlay-hampers .hh-luxe-collections {
+    padding:20px clamp(24px,3vw,55px);
+  }
+  .hh-desktop-overlay.hh-overlay-hampers .hh-luxe-section-label {
+    margin-bottom:14px!important;
+  }
+  .hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create-link {
+    min-height:78px;
+    padding-block:10px;
+  }
+  .hh-desktop-overlay.hh-overlay-hampers .hh-luxe-collection-link {
+    min-height:55px;
+    padding-block:8px;
+    gap:5px;
+  }
+  .hh-desktop-overlay.hh-overlay-hampers .hh-luxe-gift-art {
+    width:clamp(125px,11.2vw,176px);
+    top:12px;
+  }
+  .hh-desktop-overlay.hh-overlay-hampers .hh-luxe-feature-bottom {
+    gap:10px;
+  }
+  .hh-desktop-overlay.hh-overlay-hampers .hh-luxe-feature-bottom > strong {
+    font-size:clamp(28px,2.5vw,40px);
+  }
+  .hh-desktop-overlay.hh-overlay-hampers .hh-luxe-feature-action {
+    padding-top:7px;
+  }
+  .hh-desktop-overlay.hh-overlay-hampers .hh-panel-hampers > .hh-panel-top {
+    top:8px;
+  }
+}
+
+/* V165: desktop header strip 10% taller than V164; keep V163 dropdown and mobile intact. */
+@media (min-width:1180px) {
+  .hh-header .hh-brand {
+    top:calc(var(--hh-height) / 2 + .4224px + env(safe-area-inset-top, 0px));
+  }
+  .hh-header .hh-brand-mark {
+    width:calc(var(--hh-v139-logo-width) * .88);
+    height:calc(var(--hh-v139-logo-height) * .88);
+  }
+  /* Keep the menu glyph and right-hand controls at their existing size.
+     Hamper One remains contained in the shorter bar via its existing max-height. */
+  .hh-header .hh-gift-trigger .hh-gift-art {
+    height:27.968px;
   }
 }
 
