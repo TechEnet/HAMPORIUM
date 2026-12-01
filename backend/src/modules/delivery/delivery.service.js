@@ -183,6 +183,44 @@ export const calculateSkuDeliveryEstimate = async (
   });
 };
 
+const skuDependencyEntries = (sku) => [
+  ["hamper_content", (sku.hamperContents || []).filter(entry => !entry.isOptional)],
+  ["internal_material", sku.internalMaterials || []],
+  ["decoration", (sku.decorations || []).filter(entry => !entry.isOptional)],
+];
+
+// Request-scoped batched lookups: stock and Excel lead time always read live.
+// One query for all boxes and one for all components, even with many variants.
+export const calculateSkuDeliveryEstimates = async (
+  skus, { quantity = 1, includeDetails = false } = {}
+) => {
+  if (!Array.isArray(skus) || skus.some(sku => !sku)) throw httpError("SKU required for delivery estimate", 400);
+  const orderQuantity = Math.max(1, Number(quantity || 1));
+  const boxIds = [...new Set(skus.map(sku => String(idOf(sku.container) || "")).filter(Boolean))];
+  const entriesBySku = skus.map(skuDependencyEntries);
+  const [boxes, componentMap] = await Promise.all([
+    boxIds.length ? Container.find({ _id: { $in: boxIds } })
+      .select("_id code name isActive availability leadTimeDays").lean() : [],
+    loadComponents(entriesBySku.flatMap(groups => groups.flatMap(([, entries]) => entries))),
+  ]);
+  const boxMap = new Map(boxes.map(box => [String(box._id), box]));
+  return skus.map((sku, index) => {
+    const dependencies = [];
+    const containerId = idOf(sku.container);
+    if (containerId) dependencies.push(checkDependency("container", boxMap.get(String(containerId)), { quantity: orderQuantity, stockUnit: false }));
+    for (const [source, entries] of entriesBySku[index]) {
+      for (const entry of entries) {
+        const component = componentMap.get(String(idOf(entry.component)));
+        dependencies.push(checkDependency(source, component, {
+          quantity: Number(entry.quantity || 1) * orderQuantity,
+          unit: entry.unit || "pc",
+        }));
+      }
+    }
+    return finish({ kind: "ready_made", dependencies, leadTimeDays: readyMadeExcelDays(sku), includeDetails });
+  });
+};
+
 export const calculateCustomHamperDeliveryEstimate = async ({
   containerId, items = [], decorations = [], quantity = 1, includeDetails = false,
 }) => {

@@ -12,6 +12,7 @@ import {
   getHomepageReviews,
   getMyReviews,
   getProductReviews,
+  getProductReviewSummaries,
   getReviewEligibility,
   moderateReview,
   setHomepageFeatured,
@@ -34,6 +35,8 @@ router.get(
   "/homepage",
   getHomepageReviews
 );
+
+router.get("/product-summaries", getProductReviewSummaries);
 
 router.get(
   "/product/:productId",

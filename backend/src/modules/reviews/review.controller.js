@@ -792,6 +792,29 @@ export const getHomepageReviews = asyncHandler(async (req, res) => {
 
 
 
+// Public list-card ratings in one bounded aggregation, not N full review requests.
+export const getProductReviewSummaries = asyncHandler(async (req, res) => {
+  const raw = req.query.ids;
+  if (typeof raw !== "string" || raw.length > 2500) {
+    return res.status(400).json({ success: false, message: "Invalid product IDs" });
+  }
+  const ids = [...new Set(raw.split(",").map(id => id.trim()))];
+  if (!ids.length || ids.length > 100 || ids.some(id => !/^[a-fA-F0-9]{24}$/.test(id))) {
+    return res.status(400).json({ success: false, message: "Invalid product IDs" });
+  }
+  const rows = await Review.aggregate([
+    { $match: { targetType: "product", status: "published", product: { $in: ids.map(id => new mongoose.Types.ObjectId(id)) } } },
+    { $group: { _id: "$product", averageRating: { $avg: "$rating" }, totalReviews: { $sum: 1 } } },
+  ]);
+  const summaries = Object.fromEntries(ids.map(id => [id.toLowerCase(), { averageRating: 0, totalReviews: 0 }]));
+  for (const row of rows) summaries[String(row._id)] = {
+    averageRating: Number(Number(row.averageRating || 0).toFixed(1)),
+    totalReviews: Number(row.totalReviews || 0),
+  };
+  res.setHeader("Cache-Control", "no-store");
+  return res.json({ success: true, summaries });
+});
+
 export const getProductReviews =
 
   asyncHandler(

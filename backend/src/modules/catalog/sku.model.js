@@ -254,6 +254,8 @@ skuSchema.path("discount.value").validate(function validateDiscountValue(value) 
 }, "Percentage discount cannot exceed 100");
 
 skuSchema.index({ product: 1, isActive: 1, sortOrder: 1 });
+// Supports public catalogue active-priced product IDs without reading full SKU documents.
+skuSchema.index({ isActive: 1, price: 1, product: 1 });
 skuSchema.index({ container: 1, isActive: 1 });
 skuSchema.index({ "hamperContents.component": 1 });
 skuSchema.index({ "decorations.component": 1 });

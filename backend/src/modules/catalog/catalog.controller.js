@@ -16,6 +16,7 @@ import Container from "./container.model.js";
 import Order from "../orders/order.model.js";
 import {
   calculateSkuDeliveryEstimate as calculateSkuExcelLeadEstimate,
+  calculateSkuDeliveryEstimates,
   calculateCustomHamperDeliveryEstimate as calculateCustomExcelLeadEstimate,
 } from "../delivery/delivery.service.js";
 
@@ -1650,12 +1651,14 @@ const packRectangles = (box, instances) => {
 
   for (const instance of sorted) {
     let best = null;
+    // Orientations depend only on the item, never on a free space.
+    const orientations = uniqueOrientations(instance);
 
     for (let spaceIndex = 0; spaceIndex < spaces.length; spaceIndex += 1) {
       const space = spaces[spaceIndex];
       const spaceVolume = space.length * space.width * space.height;
 
-      for (const orientation of uniqueOrientations(instance)) {
+      for (const orientation of orientations) {
         if (
           orientation.length <= space.length + 1e-9 &&
           orientation.width <= space.width + 1e-9 &&
@@ -7251,7 +7254,9 @@ const componentPopularityPipeline = ({ containerObjectId = null } = {}) => {
   }
 
   return [
-    { $match: customHamperSalesMatch() },
+    { $match: { ...customHamperSalesMatch(), ...(containerObjectId ? {
+      items: { $elemMatch: { itemType: "custom_hamper", "customHamper.container": containerObjectId } },
+    } : {}) } },
     { $unwind: "$items" },
     { $match: customHamperMatch },
     { $unwind: "$items.customHamper.components" },
@@ -7321,7 +7326,8 @@ const loadCustomHamperComponentRecommendations = async (containerId) => {
 
     const [containerRows, overallRows] = await Promise.all([
       Order.aggregate(componentPopularityPipeline({ containerObjectId })),
-      Order.aggregate(componentPopularityPipeline()),
+      cachedCustomHamperPublicRank("components:overall", () =>
+        Order.aggregate(componentPopularityPipeline())),
     ]);
 
     return buildComponentRecommendationMap({ containerRows, overallRows });
@@ -7444,16 +7450,25 @@ export const getComponents = asyncHandler(async (req, res) => {
     ];
   }
 
-  const components = await Component.find(filter)
+  if (req.query.recommendationsOnly === "1") {
+    if (!recommendForContainer) return res.status(400).json({ success: false, message: "Container ID required" });
+    const [rows, ranks] = await Promise.all([
+      Component.find(filter).select("_id").lean(),
+      loadCustomHamperComponentRecommendations(recommendForContainer),
+    ]);
+    return res.status(200).json({ success: true, recommendations: Object.fromEntries(
+      rows.filter(row => ranks.has(String(row._id))).map(row => [String(row._id), ranks.get(String(row._id))])
+    ) });
+  }
+
+  const [components, recommendationMap] = await Promise.all([Component.find(filter)
     .select(
       "name code type hamperRole decorationType countsTowardBoxCapacity brand description images skuBarcode sizePack uom piecesPerUom sourceProductType taxonomyBaseId categoryCode category subcategory segment productPriority mrp sellingPrice taxEnabled taxPercent hsnSac discount dimensions weight fragile dietary expiryTracked shelfLifeDays expiryDate personalizable personalizationMethod hamperUse channels availability.status availability.availableQuantity availability.unit availability.nextAvailableDate customerSelectable isActive source.type source.externalSku"
     )
     .sort({ productPriority: 1, name: 1 })
-    .lean();
-
-  const recommendationMap = recommendForContainer
-    ? await loadCustomHamperComponentRecommendations(recommendForContainer)
-    : new Map();
+    .lean(),
+    recommendForContainer ? loadCustomHamperComponentRecommendations(recommendForContainer) : new Map(),
+  ]);
 
   const publicComponents = components.map((component) => {
     const hasSellingPrice = Number(component.sellingPrice) > 0;
@@ -7538,16 +7553,25 @@ export const getContainers = asyncHandler(async (req, res) => {
     ];
   }
 
-  const containers = await Container.find(filter)
+  if (req.query.popularityOnly === "1") {
+    const [rows, ranks] = await Promise.all([
+      Container.find(filter).select("_id").lean(),
+      loadCustomHamperContainerPopularity(),
+    ]);
+    return res.status(200).json({ success: true, popularity: Object.fromEntries(
+      rows.filter(row => ranks.has(String(row._id))).map(row => [String(row._id), ranks.get(String(row._id))])
+    ) });
+  }
+
+  const includePopularity = includeBuilderCatalogue && req.query.includePopularity !== "0";
+  const [containers, containerPopularityMap] = await Promise.all([Container.find(filter)
     .select(
       "name code material description images skuBarcode sourceProductType taxonomyBaseId categoryCode category subcategory segment productPriority mrp sellingPrice taxEnabled taxPercent hsnSac discount outerDimensions innerDimensions maxContentWeight usableVolumePercent maxItems productionLeadTime defaultCourierDays hamperUse channels availability.status availability.nextAvailableDate sortOrder customerSelectable isActive source.type source.externalSku"
     )
     .sort({ sortOrder: 1, productPriority: 1, name: 1 })
-    .lean();
-
-  const containerPopularityMap = includeBuilderCatalogue
-    ? await loadCustomHamperContainerPopularity()
-    : new Map();
+    .lean(),
+    includePopularity ? loadCustomHamperContainerPopularity() : new Map(),
+  ]);
 
   const result = containers.map((container) => {
     const hasSellingPrice = Number(container.sellingPrice) > 0;
@@ -7679,13 +7703,13 @@ export const validateConfiguration = asyncHandler(async (req, res) => {
   const componentFilter = buildComponentPublicFilter();
 
   if (channel) componentFilter[`channels.${channel}`] = true;
-  if (allIds.length > 0) componentFilter._id = { $in: allIds };
+  componentFilter._id = { $in: allIds };
 
-  const baseComponents = await Component.find(componentFilter)
+  const baseComponents = allIds.length ? await Component.find(componentFilter)
     .select(
       "_id name code type hamperRole decorationType countsTowardBoxCapacity brand images category subcategory segment mrp sellingPrice taxEnabled taxPercent hsnSac discount dimensions weight fragile dietary expiryTracked shelfLifeDays expiryDate personalizable personalizationMethod channels availability isActive customerSelectable hamperUse"
     )
-    .lean();
+    .lean() : [];
 
   const componentMap = new Map(
     baseComponents
@@ -7943,6 +7967,20 @@ export const validateConfiguration = asyncHandler(async (req, res) => {
 // Optional catalogue-only taxonomy filter. Other consumers of
 // GET /catalog/categories keep the original, unfiltered response.
 // Avoid an N+1 product request per category and share simultaneous reads.
+// Products and available categories often load together. Share only a pending
+// read, never a completed result: catalogue price/visibility stays live.
+let pendingActivePricedProducts = null;
+const loadActivePricedProductIds = () => {
+  if (pendingActivePricedProducts) return pendingActivePricedProducts;
+  const pending = SKU.distinct("product", { isActive: true, price: { $gt: 0 } }).exec();
+  pendingActivePricedProducts = pending;
+  const clear = () => {
+    if (pendingActivePricedProducts === pending) pendingActivePricedProducts = null;
+  };
+  pending.then(clear, clear);
+  return pending;
+};
+
 const AVAILABLE_CATEGORY_CACHE_MS = 15000;
 const availableCategoryCaches = new Map();
 
@@ -7960,7 +7998,7 @@ const getAvailablePublicCategories = (productLine = "all") => {
     // requirements as getProducts. A category with draft-only hampers is hidden.
     const [categories, activePricedProducts] = await Promise.all([
       Category.find({ isActive: true }).sort({ sortOrder: 1, name: 1 }).lean(),
-      SKU.distinct("product", { isActive: true, price: { $gt: 0 } }),
+      loadActivePricedProductIds(),
     ]);
     if (!categories.length || !activePricedProducts.length) return [];
 
@@ -8058,9 +8096,7 @@ export const getProducts = asyncHandler(async (req, res) => {
   } = req.query;
 
   const { page, limit, skip } = getPagination(req.query);
-  const activePricedProducts = await SKU.distinct("product", {
-    isActive: true, price: { $gt: 0 },
-  });
+  const activePricedProducts = await loadActivePricedProductIds();
   const filter = {
     status: PRODUCT_STATUS.ACTIVE,
     minPrice: { $gt: 0 },
@@ -8181,14 +8217,16 @@ export const getProducts = asyncHandler(async (req, res) => {
   if (sort === "name") sortQuery = { name: 1 };
   if (sort === "featured") sortQuery = { isFeatured: -1, createdAt: -1 };
 
-  const total = await Product.countDocuments(filter);
-  const products = await Product.find(filter)
-    .populate("category", "name slug")
-    .populate("collections", "name slug")
-    .sort(sortQuery)
-    .skip(skip)
-    .limit(limit)
-    .lean();
+  const [total, products] = await Promise.all([
+    Product.countDocuments(filter),
+    Product.find(filter)
+      .populate("category", "name slug")
+      .populate("collections", "name slug")
+      .sort(sortQuery)
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+  ]);
 
   const productIds = products.map((product) => product._id);
   const rawSkus = productIds.length
@@ -8196,14 +8234,6 @@ export const getProducts = asyncHandler(async (req, res) => {
         .select(
           "product code price mrp compareAtPrice discount baseSellingPrice taxEnabled taxPercent container hamperContents packagedDimensions packagedWeight sortOrder"
         )
-        .populate({
-          path: "container",
-          select: "outerDimensions",
-        })
-        .populate({
-          path: "hamperContents.component",
-          select: "weight",
-        })
         .sort({ sortOrder: 1, price: 1 })
         .lean()
     : [];
@@ -8219,6 +8249,14 @@ export const getProducts = asyncHandler(async (req, res) => {
 
     skusByProduct.get(key).push(sku);
   }
+
+  // Card pricing still uses every active SKU. Only the first SKU is used
+  // for hamper dimensions/weight, so populate only those documents.
+  const summarySkus = [...skusByProduct.values()].map(rows => rows[0]);
+  if (summarySkus.length) await SKU.populate(summarySkus, [
+    { path: "container", select: "outerDimensions", options: { lean: true } },
+    { path: "hamperContents.component", select: "weight", options: { lean: true } },
+  ]);
 
   const publicProducts = products.map((product) => {
     const productSkus =
@@ -8329,11 +8367,9 @@ export const getProductBySlug = asyncHandler(async (req, res) => {
     return res.status(404).json({ success: false, message: "Product is not ready for sale" });
   }
 
-  const skus = await Promise.all(
-    rawSkus.map(async (sku) => {
-      const deliveryEstimate = await calculateSkuDeliveryEstimate(sku, {
-        includeDetails: false,
-      });
+  const deliveryEstimates = await calculateSkuDeliveryEstimates(rawSkus);
+  const skus = rawSkus.map((sku, index) => {
+      const deliveryEstimate = deliveryEstimates[index];
 
       const hamperMetrics = calculateReadyMadeHamperMetrics(sku);
       const { internalMaterials, ...publicSku } = sku;
@@ -8343,8 +8379,7 @@ export const getProductBySlug = asyncHandler(async (req, res) => {
         hamperMetrics,
         deliveryEstimate,
       };
-    })
-  );
+    });
 
   res.status(200).json({
     success: true,
