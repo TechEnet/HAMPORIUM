@@ -1,3 +1,4 @@
+import { useProductSeo } from "../../seo/SiteSeo.jsx";
 import CatalogImage from "../../components/CatalogImage.jsx";
 
 
@@ -154,6 +155,8 @@ const ProductDetails = () => {
     const [selectedImage, setSelectedImage,] = useState("");
     const [quantity, setQuantity,] = useState(1);
     const [loading, setLoading,] = useState(true);
+    const [missingSlug, setMissingSlug] = useState("");
+    useProductSeo({ slug, product, selectedSku, loading, missingSlug });
     const [adding, setAdding,] = useState(false);
     const [buying, setBuying,] = useState(false);
     const [error, setError,] = useState("");
@@ -302,6 +305,7 @@ const ProductDetails = () => {
         let active = true;
         const controller = new AbortController();
         const loadProduct = async () => {
+            setMissingSlug("");
             setLoading(true);
             setError("");
             setZoomImage("");
@@ -337,6 +341,7 @@ const ProductDetails = () => {
                 if (!active)
                     return;
                 console.error("Product load error:", requestError);
+                setMissingSlug(requestError.response?.status === 404 ? slug : "");
                 setProduct(null);
             }
             finally {
