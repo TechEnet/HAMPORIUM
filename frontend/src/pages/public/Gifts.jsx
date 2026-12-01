@@ -4,6 +4,7 @@
 import {
   useEffect,
   useMemo,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -11,6 +12,9 @@ import {
 import {
   useSearchParams,
 } from "react-router-dom";
+
+import { createPortal } from "react-dom";
+import { catalogImageUrl } from "../../utils/catalogImage.js";
 
 import api from "../../api/api.js";
 
@@ -1657,19 +1661,23 @@ const Gifts = () => {
             overflow: hidden;
           }
 
-          /* Smooth two-layer gallery: the current photo remains fully visible
-             while the decoded next photo fades above it. No cover flash. */
+          /* The real ProductCard cover stays mounted and visible underneath.
+             The preview is inside the exact media box, not a second cover-sized
+             overlay with independent dimensions or an opaque loading surface. */
+          .hp-catalogue-gift-inner .hp-card-media > img {
+            transform: none !important;
+            backface-visibility: hidden;
+          }
           .hp-catalogue-gift-inner .hp-hover-gallery {
             position: absolute;
-            z-index: 2;
-            inset: 7px 7px auto;
-            height: clamp(196px, 13.44vw, 221.2px);
+            z-index: 1;
+            inset: 0;
             overflow: hidden;
             pointer-events: none;
-            background: #fffdfa;
+            background: transparent;
             isolation: isolate;
             opacity: 0;
-            transition: opacity .24s ease-out;
+            transition: opacity .18s ease-out;
           }
           .hp-catalogue-gift-inner .hp-hover-gallery.is-active { opacity: 1; }
           .hp-catalogue-gift-inner .hp-hover-gallery-photo {
@@ -1681,26 +1689,28 @@ const Gifts = () => {
             object-fit: contain;
             object-position: center;
             background: #fffdfa;
-            opacity: 1;
             transform: translate3d(0,0,0);
             backface-visibility: hidden;
             -webkit-backface-visibility: hidden;
           }
-          .hp-catalogue-gift-inner .hp-hover-gallery-photo.is-current { z-index: 1; }
-          .hp-catalogue-gift-inner .hp-hover-gallery-photo.is-next {
-            z-index: 2;
-            opacity: 0;
-            will-change: opacity;
-            transition: opacity .60s cubic-bezier(.4,0,.2,1);
+          /* Preserve the link's normal tap-to-open behavior. Suppress the
+             browser's touch highlight and synthetic hover motion only here. */
+          .hp-catalogue-gift-inner .hp-card-root {
+            -webkit-tap-highlight-color: transparent;
           }
-          .hp-catalogue-gift-inner .hp-hover-gallery-photo.is-next.is-visible { opacity: 1; }
-          @media (max-width: 639px) {
-            .hp-catalogue-gift-inner .hp-hover-gallery {
-              inset: 4px 4px auto;
-              height: clamp(183.68px, 52.64vw, 201.6px);
+          @media (hover: none), (pointer: coarse) {
+            .hp-catalogue-gift:hover,
+            .hp-catalogue-gift:hover .hp-catalogue-gift-inner {
+              transform: none;
             }
+            .hp-catalogue-gift:hover .hp-catalogue-bow { transform: none; }
+            .hp-catalogue-gift .hp-catalogue-sheen,
+            .hp-catalogue-gift-inner .hp-hover-gallery { display: none; }
           }
-          @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+          @media (max-width: 639px) and (hover: none), (max-width: 639px) and (pointer: coarse) {
+            .hp-catalogue-gift:hover .hp-catalogue-bow { transform: scale(.58); }
+          }
+          @media (prefers-reduced-motion: reduce) {
             .hp-catalogue-gift-inner .hp-hover-gallery { display: none; }
           }
 
@@ -2127,6 +2137,204 @@ const getHoverDetailPhotos = (slug) => {
   return hoverDetailRequests.get(slug);
 };
 
+// Load and decode the SAME image element that will be displayed. Keeping
+// that element mounted through the whole fade avoids src/key replacement flashes.
+const loadHoverImage = (url, signal) => new Promise((resolve, reject) => {
+  const image = new window.Image();
+  image.className = "hp-hover-gallery-photo";
+  image.alt = "";
+  image.draggable = false;
+  image.decoding = "async";
+  image.style.opacity = "0";
+  let settled = false;
+  let decoding = false;
+  let timeout;
+  const finish = (error) => {
+    if (settled) return;
+    settled = true;
+    window.clearTimeout(timeout);
+    signal.removeEventListener("abort", abort);
+    image.onload = null;
+    image.onerror = null;
+    if (error) {
+      image.removeAttribute("src");
+      reject(error);
+    } else resolve(image);
+  };
+  const abort = () => finish(new Error("Preview cancelled"));
+  const ready = async () => {
+    if (settled || decoding) return;
+    decoding = true;
+    try {
+      if (typeof image.decode === "function") await image.decode();
+      if (!image.naturalWidth) throw new Error("Invalid preview image");
+      finish();
+    } catch (error) { finish(error); }
+  };
+  if (signal.aborted) { abort(); return; }
+  signal.addEventListener("abort", abort, { once: true });
+  timeout = window.setTimeout(() => finish(new Error("Preview image timed out")), 8000);
+  image.onload = ready;
+  image.onerror = () => finish(new Error("Preview image failed"));
+  image.src = url;
+  if (image.complete && image.naturalWidth) void ready();
+});
+
+const getPreviewImage = async (url, media, signal) => {
+  const requiredWidth = Math.max(320, (media.clientWidth || 320) * Math.min(window.devicePixelRatio || 1, 3));
+  const width = [320, 480, 640, 960, 1280].find((size) => size >= requiredWidth) || 1280;
+  const variant = catalogImageUrl(url, width);
+  try {
+    return await loadHoverImage(variant, signal);
+  } catch (error) {
+    if (signal.aborted || variant === url) throw error;
+    return loadHoverImage(url, signal);
+  }
+};
+
+// One controller per card. At most two decoded image elements are on screen;
+// the original ProductCard cover is never recreated, hidden or fetched here.
+const createHoverGallery = (host, media, mainPhotos, slug) => {
+  const abortController = new AbortController();
+  const failed = new Set();
+  let photos = mainPhotos;
+  let attemptedDetail = false;
+  let active = false;
+  let disposed = false;
+  let running = false;
+  let current = null;
+  let currentUrl = "";
+  let nextAt = 0;
+  let hideTimer = null;
+  let sleepTimer = null;
+  let wakeSleep = null;
+  let animation = null;
+
+  const wake = () => {
+    if (sleepTimer !== null) window.clearTimeout(sleepTimer);
+    sleepTimer = null;
+    const resolve = wakeSleep;
+    wakeSleep = null;
+    resolve?.();
+  };
+  const sleep = (ms) => new Promise((resolve) => {
+    if (ms <= 0 || !active || disposed) { resolve(); return; }
+    wakeSleep = resolve;
+    sleepTimer = window.setTimeout(wake, ms);
+  });
+  const clearHidden = () => {
+    window.clearTimeout(hideTimer);
+    hideTimer = window.setTimeout(() => {
+      if (!active && !running && !disposed) {
+        host.replaceChildren();
+        current = null;
+        currentUrl = "";
+        nextAt = 0;
+      }
+    }, 200);
+  };
+  const fade = async (image, from, to) => {
+    image.style.opacity = String(from);
+    if (typeof image.animate !== "function") {
+      image.style.opacity = String(to);
+      return;
+    }
+    const effect = image.animate([{ opacity: from }, { opacity: to }], {
+      duration: 360, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards",
+    });
+    animation = effect;
+    try { await effect.finished; } catch { return; }
+    if (!disposed) image.style.opacity = String(to);
+    effect.cancel();
+    if (animation === effect) animation = null;
+  };
+
+  const loop = async () => {
+    if (running || disposed || !active) return;
+    running = true;
+    try {
+      while (active && !disposed) {
+        let alternates = photos.slice(1).filter((url) => !failed.has(url));
+        if (!alternates.length && slug && !attemptedDetail) {
+          attemptedDetail = true;
+          const detail = await getHoverDetailPhotos(slug);
+          if (disposed) break;
+          photos = getHoverPhotoUrls(mainPhotos, detail);
+          alternates = photos.slice(1).filter((url) => !failed.has(url));
+        }
+        if (!active || disposed) break;
+        if (!alternates.length && !current) break;
+        const slides = ["", ...alternates]; // empty string = original cover
+        const index = slides.indexOf(currentUrl);
+        const nextUrl = slides[(Math.max(0, index) + 1) % slides.length];
+        let incoming = null;
+        if (nextUrl) {
+          try {
+            // Download during the dwell time, not after it. No gallery-wide
+            // preloads: only the card the visitor actually interacts with.
+            incoming = await getPreviewImage(nextUrl, media, abortController.signal);
+          } catch {
+            if (disposed) break;
+            failed.add(nextUrl);
+            continue;
+          }
+        }
+        if (!active || disposed) break;
+        await sleep(Math.max(0, nextAt - performance.now()));
+        if (!active || disposed) break;
+        if (incoming) {
+          // The outgoing image remains completely opaque until this fade ends.
+          if (current) current.style.zIndex = "1";
+          incoming.style.zIndex = "2";
+          host.appendChild(incoming);
+          await fade(incoming, 0, 1);
+          if (disposed) break;
+          current?.remove();
+          current = incoming;
+          currentUrl = nextUrl;
+          current.style.zIndex = "1";
+        } else if (current) {
+          // Return to the already rendered responsive cover; no duplicate load.
+          await fade(current, 1, 0);
+          if (disposed) break;
+          current.remove();
+          current = null;
+          currentUrl = "";
+        }
+        nextAt = performance.now() + 780;
+      }
+    } finally {
+      running = false;
+      if (!active && !disposed) clearHidden();
+    }
+  };
+  return {
+    start() {
+      if (disposed || active) return;
+      window.clearTimeout(hideTimer);
+      active = true;
+      host.classList.add("is-active");
+      void loop();
+    },
+    stop() {
+      active = false;
+      host.classList.remove("is-active");
+      wake();
+      clearHidden();
+    },
+    dispose() {
+      disposed = true;
+      active = false;
+      abortController.abort();
+      animation?.cancel();
+      window.clearTimeout(hideTimer);
+      wake();
+      host.replaceChildren();
+      host.classList.remove("is-active");
+    },
+  };
+};
+
 const HoverGiftCard = ({
   product,
   wrapVariant,
@@ -2139,142 +2347,67 @@ const HoverGiftCard = ({
     () => getHoverPhotoUrls(product.images, (product.skus || []).map((sku) => sku.images)),
     [product.images, product.skus]
   );
-  const [detailPhotos, setDetailPhotos] = useState([]);
-  const photos = useMemo(
-    () => getHoverPhotoUrls(mainPhotos, detailPhotos),
-    [mainPhotos, detailPhotos]
-  );
-  const [hovered, setHovered] = useState(false);
-  const [gallery, setGallery] = useState({ current: "", next: "", fading: false });
-  const [failedPhotos, setFailedPhotos] = useState({});
-  const [detailAttempted, setDetailAttempted] = useState(false);
-  const mountedRef = useRef(true);
+  const cardRef = useRef(null);
+  const galleryHostRef = useRef(null);
+  const controllerRef = useRef(null);
+  const hoverRef = useRef(false);
+  const leaveTimerRef = useRef(null);
+  const holdUntilRef = useRef(0);
+  const [mediaTarget, setMediaTarget] = useState(null);
 
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => { mountedRef.current = false; };
+  useLayoutEffect(() => {
+    setMediaTarget(cardRef.current?.querySelector(".hp-card-media") || null);
   }, []);
 
-  const availableAlternates = useMemo(
-    () => photos.slice(1).filter((url) => !failedPhotos[url]),
-    [photos, failedPhotos]
-  );
-
-  // First two products sometimes have only one image in catalogue results.
-  // Fetch their existing public product gallery only when the visitor hovers.
   useEffect(() => {
-    if (!hovered || !product.slug || detailAttempted || availableAlternates.length > 0) {
-      return undefined;
-    }
-    setDetailAttempted(true);
-    // Preserve the response even if the pointer leaves before the request ends.
-    // The card may be hovered again a moment later; the shared promise is cached.
-    void getHoverDetailPhotos(product.slug).then((urls) => {
-      if (mountedRef.current) setDetailPhotos(urls);
-    });
-    return undefined;
-  }, [hovered, product.slug, detailAttempted, availableAlternates.length]);
-
-  // Advance only after the next image has downloaded AND decoded. Keep the
-  // outgoing photo opaque beneath the incoming photo until the fade completes.
-  // This avoids the cover-image flashes caused by swapping opacity on every img.
-  useEffect(() => {
-    if (!hovered || availableAlternates.length === 0 || typeof window === "undefined") {
-      return undefined;
-    }
-
-    const slides = [photos[0], ...availableAlternates].filter(Boolean);
-    if (slides.length < 2) return undefined;
-
-    let cancelled = false;
-    let timer = null;
-    let frameOne = null;
-    let frameTwo = null;
-    let preloader = null;
-
-    const showNext = (currentIndex) => {
-      if (cancelled) return;
-      const nextIndex = (currentIndex + 1) % slides.length;
-      const nextUrl = slides[nextIndex];
-      const image = new window.Image();
-      preloader = image;
-      let settled = false;
-
-      const ready = () => {
-        if (cancelled || settled) return;
-        settled = true;
-        // Mount the new image at opacity 0 first; two frames ensure its fade
-        // starts only after the browser has painted that initial state.
-        setGallery((previous) => ({
-          current: previous.current || slides[0],
-          next: nextUrl,
-          fading: false,
-        }));
-        frameOne = window.requestAnimationFrame(() => {
-          frameTwo = window.requestAnimationFrame(() => {
-            if (cancelled) return;
-            setGallery((previous) => ({ ...previous, fading: true }));
-            timer = window.setTimeout(() => {
-              if (cancelled) return;
-              // Promote the same, already-decoded image to the opaque base.
-              setGallery({ current: nextUrl, next: "", fading: false });
-              timer = window.setTimeout(() => showNext(nextIndex), 820);
-            }, 620);
-          });
-        });
-      };
-
-      image.onload = () => {
-        if (cancelled || settled) return;
-        // Decode before displaying: essential for smooth transitions on Safari
-        // and for large imported hamper photographs.
-        if (typeof image.decode === "function") {
-          void image.decode().catch(() => {}).then(ready);
-        } else {
-          ready();
-        }
-      };
-      image.onerror = () => {
-        if (cancelled || settled) return;
-        settled = true;
-        setFailedPhotos((previous) => previous[nextUrl]
-          ? previous
-          : { ...previous, [nextUrl]: true });
-      };
-      image.src = nextUrl;
-      if (image.complete && image.naturalWidth > 0) image.onload();
-    };
-
-    timer = window.setTimeout(() => showNext(0), 160);
+    if (!mediaTarget || !galleryHostRef.current) return undefined;
+    const controller = createHoverGallery(galleryHostRef.current, mediaTarget, mainPhotos, product.slug);
+    controllerRef.current = controller;
+    if (hoverRef.current) controller.start();
     return () => {
-      cancelled = true;
-      if (timer !== null) window.clearTimeout(timer);
-      if (frameOne !== null) window.cancelAnimationFrame(frameOne);
-      if (frameTwo !== null) window.cancelAnimationFrame(frameTwo);
-      if (preloader) {
-        preloader.onload = null;
-        preloader.onerror = null;
-      }
+      controller.dispose();
+      if (controllerRef.current === controller) controllerRef.current = null;
     };
-  }, [hovered, photos, availableAlternates]);
+  }, [mediaTarget, mainPhotos, product.slug]);
 
-  const startPreview = () => {
-    if (typeof window === "undefined") return;
+  useEffect(() => () => window.clearTimeout(leaveTimerRef.current), []);
+
+  const startPreview = (event) => {
+    if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    setGallery({ current: photos[0] || "", next: "", fading: false });
-    setHovered(true);
+    window.clearTimeout(leaveTimerRef.current);
+    hoverRef.current = true;
+    controllerRef.current?.start();
   };
 
   const stopPreview = () => {
-    setHovered(false);
+    hoverRef.current = false;
+    window.clearTimeout(leaveTimerRef.current);
+    // The global ribbon overlay can cause a pointerleave immediately on click.
+    // Keep the photo in place until its closing panels cover the outgoing page.
+    const hold = holdUntilRef.current - performance.now();
+    if (hold > 0) {
+      leaveTimerRef.current = window.setTimeout(() => {
+        if (!hoverRef.current) controllerRef.current?.stop();
+      }, hold);
+    } else controllerRef.current?.stop();
+  };
+
+  const holdPreviewForNavigation = (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (event.target.closest?.("a.hp-card-root") && hoverRef.current) {
+      holdUntilRef.current = performance.now() + 450;
+    }
   };
 
   return (
     <div
       className={`hp-catalogue-gift hp-catalogue-gift--${wrapVariant}`}
-      onMouseEnter={startPreview}
-      onMouseLeave={stopPreview}
+      ref={cardRef}
+      onPointerEnter={startPreview}
+      onPointerLeave={stopPreview}
+      onClickCapture={holdPreviewForNavigation}
     >
       <span className="hp-catalogue-bow" aria-hidden="true">
         <span className="hp-catalogue-bow-loop hp-catalogue-bow-loop-left" />
@@ -2298,31 +2431,9 @@ const HoverGiftCard = ({
           }}
         />
 
-        {gallery.current && (
-          <div className={`hp-hover-gallery ${hovered ? "is-active" : ""}`} aria-hidden="true">
-            <img
-              src={gallery.current}
-              alt=""
-              decoding="async"
-              draggable={false}
-              className="hp-hover-gallery-photo is-current"
-            />
-            {gallery.next && (
-              <img
-                key={gallery.next}
-                src={gallery.next}
-                alt=""
-                decoding="async"
-                draggable={false}
-                className={`hp-hover-gallery-photo is-next ${gallery.fading ? "is-visible" : ""}`}
-                onError={() => {
-                  setFailedPhotos((previous) => previous[gallery.next]
-                    ? previous
-                    : { ...previous, [gallery.next]: true });
-                }}
-              />
-            )}
-          </div>
+        {mediaTarget && createPortal(
+          <div ref={galleryHostRef} className="hp-hover-gallery" aria-hidden="true" />,
+          mediaTarget
         )}
       </div>
     </div>

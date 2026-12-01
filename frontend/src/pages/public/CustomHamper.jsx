@@ -875,8 +875,8 @@ const CustomHamper = () => {
             if (active) {
               setContainers(rows);
               if (!isEditingCartHamper) {
-                const mobileFirstChoice = typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
-                setContainerId(mobileFirstChoice ? "" : rows[0]?._id || "");
+                // Start unselected on every viewport. Only a customer action
+                // (or restored cart edit) may choose a hamper box.
                 setBoxesReady(true);
               }
             }
@@ -1574,8 +1574,11 @@ const CustomHamper = () => {
     }
   };
 
+  // The animated studio belongs to the packing steps, never box selection.
+  const showLivePreview = mobileStep >= 2 && Boolean(selectedContainer);
+
   if (editLoading || (loading && (!boxesReady || isEditingCartHamper || mobileStep !== 1))) {
-    return <CustomHamperSkeleton />;
+    return <CustomHamperSkeleton showLivePreview={showLivePreview} />;
   }
 
   const canAddToCart =
@@ -3692,7 +3695,7 @@ const CustomHamper = () => {
         {/* One compact toolbar: step navigation + order mode + desktop next/back actions. */}
         <div
           ref={mobileFlowRef}
-          className="mb-2 scroll-mt-[76px] rounded-[16px] border border-black/[0.055] bg-[#FAF8F4]/95 px-2.5 py-2 shadow-[0_10px_28px_rgba(35,24,13,.06)] sm:scroll-mt-[108px] sm:px-3 lg:sticky lg:z-[95] lg:mb-3 lg:py-2.5 lg:shadow-[0_10px_28px_rgba(35,24,13,.08)] lg:backdrop-blur-xl xl:mr-[370px] 2xl:mr-[414px]"
+          className={`mb-2 scroll-mt-[76px] rounded-[16px] border border-black/[0.055] bg-[#FAF8F4]/95 px-2.5 py-2 shadow-[0_10px_28px_rgba(35,24,13,.06)] sm:scroll-mt-[108px] sm:px-3 lg:sticky lg:z-[95] lg:mb-3 lg:py-2.5 lg:shadow-[0_10px_28px_rgba(35,24,13,.08)] lg:backdrop-blur-xl ${showLivePreview ? "xl:mr-[370px] 2xl:mr-[414px]" : ""}`}
           style={{
             top: desktopHeaderVisible ? "84px" : "0px",
             transition: "top 240ms cubic-bezier(.22,1,.36,1)",
@@ -3760,7 +3763,7 @@ const CustomHamper = () => {
           </div>
         )}
 
-        <div className="mt-2 grid min-w-0 gap-5 sm:mt-4 xl:grid-cols-[minmax(0,1fr)_350px] xl:items-start 2xl:grid-cols-[minmax(0,1fr)_390px] 2xl:gap-6">
+        <div className={`mt-2 grid min-w-0 gap-5 sm:mt-4 xl:items-start 2xl:gap-6 ${showLivePreview ? "xl:grid-cols-[minmax(0,1fr)_350px] 2xl:grid-cols-[minmax(0,1fr)_390px]" : "grid-cols-1"}`}>
           <div className="min-w-0">
             {mobileStep === 1 && (
               <V30Panel
@@ -4217,40 +4220,42 @@ const CustomHamper = () => {
             )}
           </div>
 
-          <aside className="hidden xl:block xl:w-[350px] 2xl:w-[390px]" aria-label="Live hamper preview">
-            <div
-              className="v31-studio-compact v30-scrollbar-none fixed top-[88px] z-30 max-h-[calc(100vh-104px)] w-[350px] overflow-y-auto overscroll-contain pr-1 2xl:w-[390px]"
-              style={{
-                right: "max(1.75rem, calc((100vw - 1920px) / 2 + 1.75rem))",
-              }}
-            >
-              <V7Studio
-                selectedContainer={selectedContainer}
-                previewItems={previewItems}
-                previewDecorations={previewDecorations}
-                selectedItemCount={selectedItemCount}
-                selectedDecorationCount={selectedDecorationCount}
-                fillPercent={displayFillPercent}
-                configuration={configuration}
-                personalization={personalizationPayload}
-                canIncreaseAnyItem={canIncreaseAnyItem}
-                validating={validating || selectionPending}
-                cartError={cartError}
-                canAddToCart={canPrimaryAction}
-                addingToCart={primaryBusy}
-                deliveryJourney={deliveryJourney}
-                user={user}
-                isEditingCartHamper={isEditingCartHamper}
-                orderMode={orderMode}
-                bulkQuantity={Number(bulkQuantity || 0)}
-                onModeChange={(nextMode) => {
-                  setOrderMode(nextMode);
-                  setCartError("");
+          {showLivePreview && (
+            <aside className="hidden xl:block xl:w-[350px] 2xl:w-[390px]" aria-label="Live hamper preview">
+              <div
+                className="v31-studio-compact v30-scrollbar-none fixed top-[88px] z-30 max-h-[calc(100vh-104px)] w-[350px] overflow-y-auto overscroll-contain pr-1 2xl:w-[390px]"
+                style={{
+                  right: "max(1.75rem, calc((100vw - 1920px) / 2 + 1.75rem))",
                 }}
-                onAddToCart={orderMode === "bulk" ? handleRequestQuotation : handleAddToCart}
-              />
-            </div>
-          </aside>
+              >
+                <V7Studio
+                  selectedContainer={selectedContainer}
+                  previewItems={previewItems}
+                  previewDecorations={previewDecorations}
+                  selectedItemCount={selectedItemCount}
+                  selectedDecorationCount={selectedDecorationCount}
+                  fillPercent={displayFillPercent}
+                  configuration={configuration}
+                  personalization={personalizationPayload}
+                  canIncreaseAnyItem={canIncreaseAnyItem}
+                  validating={validating || selectionPending}
+                  cartError={cartError}
+                  canAddToCart={canPrimaryAction}
+                  addingToCart={primaryBusy}
+                  deliveryJourney={deliveryJourney}
+                  user={user}
+                  isEditingCartHamper={isEditingCartHamper}
+                  orderMode={orderMode}
+                  bulkQuantity={Number(bulkQuantity || 0)}
+                  onModeChange={(nextMode) => {
+                    setOrderMode(nextMode);
+                    setCartError("");
+                  }}
+                  onAddToCart={orderMode === "bulk" ? handleRequestQuotation : handleAddToCart}
+                />
+              </div>
+            </aside>
+          )}
         </div>
       </section>
     </main>
@@ -7944,14 +7949,14 @@ const NoImage = () => (
   </div>
 );
 
-const CustomHamperSkeleton = () => (
+const CustomHamperSkeleton = ({ showLivePreview = false }) => (
   <main className="min-h-screen bg-[#F6F1E9] px-3 pb-16 pt-[92px] sm:px-5 lg:px-7">
     <div className="mx-auto w-full max-w-[1760px]">
       <div className="h-[250px] animate-pulse rounded-[30px] bg-[#171614]/90" />
       <div className="mt-4 h-[64px] animate-pulse rounded-[18px] bg-white" />
-      <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_350px] 2xl:grid-cols-[minmax(0,1fr)_390px]">
+      <div className={`mt-5 grid gap-5 ${showLivePreview ? "xl:grid-cols-[minmax(0,1fr)_350px] 2xl:grid-cols-[minmax(0,1fr)_390px]" : "grid-cols-1"}`}>
         <div className="h-[620px] animate-pulse rounded-[28px] bg-white" />
-        <div className="h-[610px] animate-pulse rounded-[28px] bg-white" />
+        {showLivePreview && <div className="hidden h-[610px] animate-pulse rounded-[28px] bg-white xl:block" />}
       </div>
     </div>
   </main>
