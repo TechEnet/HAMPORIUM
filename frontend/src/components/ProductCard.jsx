@@ -1,3 +1,4 @@
+import CatalogImage from "./CatalogImage.jsx";
 
 import {
   Link,
@@ -174,8 +175,10 @@ const ProductCard = ({ product }) => {
       {/* IMAGE */}
       <div className="hp-card-media relative aspect-[16/10] w-full overflow-hidden bg-[#F1ECE5]">
         {image ? (
-          <img
+          <CatalogImage
             src={image}
+            width={960}
+            sizes="(max-width: 640px) 48vw, (max-width: 1024px) 45vw, 33vw"
             alt={product.images?.[0]?.alt || product.name}
             className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.035]"
           />

@@ -152,6 +152,23 @@ export default function HamperOne() {
   const [premiumPage, setPremiumPage] = useState(1);
   const [premiumPagination, setPremiumPagination] = useState(null);
   const [heroIndex, setHeroIndex] = useState(0);
+  const [firstHeroSettled, setFirstHeroSettled] = useState(false);
+  const heroReadyRef = useRef(new Set());
+  const firstHeroFailedRef = useRef(false);
+  const onHeroImageLoad = (index) => {
+    heroReadyRef.current.add(index);
+    if (index === 0) setFirstHeroSettled(true);
+    else if (firstHeroFailedRef.current && !heroReadyRef.current.has(0)) {
+      setHeroIndex((previous) => heroReadyRef.current.has(previous) ? previous : index);
+    }
+  };
+  const onHeroImageError = (index) => {
+    heroReadyRef.current.delete(index);
+    if (index === 0) {
+      firstHeroFailedRef.current = true;
+      setFirstHeroSettled(true);
+    }
+  };
   const [wordmarkWriting, setWordmarkWriting] = useState(false);
   const heroRef = useRef(null);
   const pageRef = useRef(null);
@@ -194,14 +211,22 @@ export default function HamperOne() {
   // V14: background images change automatically every 3.5s, with no manual toggles.
   // Respect OS reduced-motion; page may throttle timers in background tabs.
   useEffect(() => {
-    if (typeof window === "undefined") return undefined;
-    // Accessibility: respect OS reduced-motion preferences.
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
-    const id = window.setTimeout(() => {
-      setHeroIndex((previous) => (previous + 1) % HERO_SLIDES.length);
+    if (!firstHeroSettled || typeof window === "undefined") return undefined;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return undefined;
+    // Start the carousel after the primary photograph loads. Never fade to an
+    // image that has not loaded yet, even on a slow connection.
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      setHeroIndex((previous) => {
+        for (let step = 1; step < HERO_SLIDES.length; step += 1) {
+          const next = (previous + step) % HERO_SLIDES.length;
+          if (heroReadyRef.current.has(next)) return next;
+        }
+        return previous;
+      });
     }, 3500);
-    return () => window.clearTimeout(id);
-  }, [heroIndex]);
+    return () => window.clearInterval(id);
+  }, [firstHeroSettled]);
 
   // Live, backend-filtered premium products; do not misclassify products by price.
   // An outdated edition/page request must never replace a newer result.
@@ -498,7 +523,7 @@ export default function HamperOne() {
         aria-label="Hamper One luxury gifting"
       >
         <div className="absolute inset-0 -z-10" aria-hidden="true">
-          {HERO_SLIDES.map((src, index) => (
+          {HERO_SLIDES.map((src, index) => (index !== 0 && (!firstHeroSettled || (!firstHeroFailedRef.current && typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches))) ? null : (
             <picture
               key={index}
               className={`h1-hero-scene ${heroIndex === index ? "is-active" : ""}`}
@@ -516,6 +541,8 @@ export default function HamperOne() {
                 decoding="async"
                 fetchPriority={index === 0 ? "high" : "low"}
                 loading="eager"
+                onLoad={() => onHeroImageLoad(index)}
+                onError={() => onHeroImageError(index)}
                 className="h1-hero-scene-image"
               />
             </picture>

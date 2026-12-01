@@ -1,3 +1,4 @@
+import CatalogImage from "../../components/CatalogImage.jsx";
 
 
 // EXACT PATH: frontend/src/pages/public/ProductDetails.jsx
@@ -1420,7 +1421,7 @@ const SafeImage = ({ src, alt = "", className = "", loading = "lazy", largePlace
     useEffect(() => { setFailed(false); }, [src]);
     if (!src || failed)
         return <div className={`lp-placeholder ${className}`} role="img" aria-label={alt ? `${alt}: image unavailable` : "Image unavailable"}><GiftIcon />{largePlaceholder && <span>Image unavailable</span>}</div>;
-    return <img src={src} alt={alt} className={className} loading={loading} decoding="async" onError={() => setFailed(true)}/>;
+    return <CatalogImage src={src} alt={alt} className={className} width={480} loading={loading} onError={() => setFailed(true)}/>;
 };
 const InsidePreviewItem = ({ item, component }) => <div className="lp-preview-item">
   <span className="lp-item-thumb"><SafeImage src={getGalleryUrl(component?.images?.[0])} alt={item.displayName || component?.name || "Hamper item"}/></span>

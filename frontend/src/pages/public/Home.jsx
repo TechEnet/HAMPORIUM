@@ -1,9 +1,4 @@
-
-
-
-
-
-
+// V2.1: import-safe performance update based on the supplied Home.jsx.
 // V154: Hamper One home section uses the same crisp SVG wordmark as Hamper One V12.
 // V153: mobile vertical guide hidden; cinematic video loops across scrolling until manually paused.
 // V152: frame-perfect scroll indicator, lighter hero compositing, scroll-paint optimizations.
@@ -34,6 +29,12 @@ import {
 } from "../../components/WebsitePromotions.jsx";
 
 import heroVideo from "../../assets/hmp.mp4";
+// Optional V2 poster: missing optimized assets must not break the Vite build.
+const HOME_POSTER_VARIANTS = import.meta.glob(
+  "../../assets/images/hmp_hero_poster*.webp",
+  { eager: true, query: "?url", import: "default" }
+);
+const heroPoster = HOME_POSTER_VARIANTS["../../assets/images/hmp_hero_poster.webp"] || "";
 
 // Optional production-friendly media variants (no build error if absent):
 // hmp_compatible.mp4 = H.264 baseline/main + yuv420p, faststart, AAC or no audio.
@@ -45,7 +46,7 @@ const HOME_VIDEO_VARIANTS = import.meta.glob(
 // Both extras are optional: the original video always remains a fallback.
 // The mobile version is selected only on narrow screens; desktop keeps 1080p.
 const HOME_MOBILE_VIDEO = HOME_VIDEO_VARIANTS["../../assets/hmp_compatible.mp4"] || "";
-const HOME_MP4_VIDEO = HOME_VIDEO_VARIANTS["../../assets/hmp_desktop_optimized.mp4"] || HOME_MOBILE_VIDEO || heroVideo;
+const HOME_MP4_VIDEO = HOME_VIDEO_VARIANTS["../../assets/hmp_desktop_optimized.mp4"] || heroVideo;
 const HOME_WEBM_VIDEO = HOME_VIDEO_VARIANTS["../../assets/hmp.webm"] || "";
 import hamperOneLuxury from "../../assets/images/hamper_one_luxury.webp";
 import hamperOneWordmarkSharp from "../../assets/images/hamperOne_logo_ultraclean.svg";
@@ -88,6 +89,7 @@ const HOME_RESPONSIVE_SOURCES = {
   gift_concierge_bg: giftConciergeBg,
 };
 
+const HOME_ORIGINAL_WIDTHS = {"gift_concierge_bg": 1672, "journey_bulk_1": 1122, "bestseller_celebration_luxury": 1086, "journey_build_1": 1122, "bestseller_wedding_luxury": 1086, "hamper_one_luxury": 1052, "bestseller_gourmet_luxury": 1086, "journey_build_2": 1122, "bestseller_executive_luxury": 1086, "journey_signature_1": 1122, "journey_bulk_2": 1122, "bestseller_festive_luxury": 1086, "journey_signature_2": 1122};
 const HOME_OPTIMIZED_IMAGES = (() => {
   const optimized = new Map();
   const grouped = new Map();
@@ -102,6 +104,10 @@ const HOME_OPTIMIZED_IMAGES = (() => {
     grouped.set(name, group);
   }
   for (const [basename, images] of grouped) {
+    const originalWidth = HOME_ORIGINAL_WIDTHS[basename];
+    if (originalWidth && !images.some((entry) => entry.width === originalWidth)) {
+      images.push({ width: originalWidth, url: HOME_RESPONSIVE_SOURCES[basename] });
+    }
     images.sort((a, b) => a.width - b.width);
     const selected = images.find(({ width }) => width >= 1600) || images[images.length - 1];
     optimized.set(HOME_RESPONSIVE_SOURCES[basename], {
@@ -584,6 +590,7 @@ const Home = () => {
   useEffect(() => {
     const journey = homeRef.current?.querySelector('[data-home-section="journey"]');
     if (!journey || typeof window === "undefined") return undefined;
+    if (navigator.connection?.saveData || /^(slow-2g|2g|3g)$/.test(navigator.connection?.effectiveType || "")) return undefined;
 
     const warmedImages = [];
     let hoverTimer = 0;
@@ -5308,9 +5315,16 @@ const CinematicHero = ({ onIntroComplete }) => {
       aria-label="HAMPORIUM gifting showcase">
       <h1 className="sr-only">HAMPORIUM - curated hampers and personalised gifting</h1>
       <div className="hp-hero-motion-layer">
-        {/* No eager poster, and no poster attribute. Normal visitors see the FILM. */}
-        {failed && <MemoSmartImage src={HOME_IMAGES.hero} alt=""
-          loading="eager" decoding="async" sizes="100vw" className="hp-hero-poster" />}
+        {/* A real frame from the same film prevents a black screen during buffering.
+            Autoplay, intro, loop, pause and skip controls remain unchanged. */}
+        {heroPoster ? (
+          <img src={heroPoster} alt="" loading="eager" fetchPriority="high"
+            decoding="async" className="hp-hero-poster"
+            onError={(event) => { event.currentTarget.style.visibility = "hidden"; }} />
+        ) : failed && (
+          <MemoSmartImage src={HOME_IMAGES.hero} alt="" loading="eager"
+            decoding="async" sizes="100vw" className="hp-hero-poster" />
+        )}
         <video ref={videoRef}
           muted defaultMuted playsInline autoPlay loop
           preload="auto"
@@ -5336,6 +5350,7 @@ const CinematicHero = ({ onIntroComplete }) => {
             <source src={HOME_MOBILE_VIDEO} type="video/mp4" media="(max-width: 767px)" />
           )}
           <source src={HOME_MP4_VIDEO} type="video/mp4" />
+          {HOME_MP4_VIDEO !== heroVideo && <source src={heroVideo} type="video/mp4" />}
           {HOME_WEBM_VIDEO && <source src={HOME_WEBM_VIDEO} type="video/webm" />}
         </video>
         <div className="hp-hero-dim-layer" />

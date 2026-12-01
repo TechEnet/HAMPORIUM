@@ -1,3 +1,5 @@
+import CatalogImage from "../../components/CatalogImage.jsx";
+import { catalogImageUrl } from "../../utils/catalogImage.js";
 
 
 
@@ -147,12 +149,7 @@ const categoryImageUrl = (image) => {
   return typeof value === "string" && /^https?:\/\//i.test(value) ? value : "";
 };
 
-const categoryThumbnailUrl = (url) => {
-  if (!/^https?:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//i.test(url)) return url;
-  // Signed Cloudinary URLs cannot be modified without a matching signature.
-  if (/\/image\/upload\/s--[^/]+--\//.test(url)) return url;
-  return url.replace("/image/upload/", "/image/upload/f_auto,q_auto,w_96,h_96,c_fill/");
-};
+const categoryThumbnailUrl = (url) => url;
 
 const EMPTY_RANKS = Object.freeze({});
 
@@ -4399,11 +4396,11 @@ const GiftFilterThumbnail = ({ sources = [], label, active = false }) => {
       active ? "border-white/25 bg-white/15" : "border-[#B79B6A]/25 bg-[#F6EFE4]"
     }`} aria-hidden="true">
       {src ? (
-        <img
+        <CatalogImage
           src={src}
+          width={160}
           alt=""
           loading="lazy"
-          decoding="async"
           className="h-full w-full object-cover"
           onError={() => setFailedUrls((previous) => previous.includes(src) ? previous : [...previous, src])}
         />
@@ -7666,12 +7663,13 @@ const StableHoverCardPhoto = ({ src, name, imageClassName }) => {
   return (
     <div className="relative h-full w-full" role="img" aria-label={`${name} product photo`}>
       {layers.sources.map((photo, slot) => photo ? (
-        <img
+        <CatalogImage
           key={slot}
           src={photo}
+          width={800}
           alt=""
           aria-hidden="true"
-          loading="eager"
+          loading={slot === layers.active ? "lazy" : "eager"}
           decoding="async"
           draggable={false}
           className={`v91-card-photo-layer pointer-events-none absolute inset-0 ${imageClassName}`}
@@ -7765,8 +7763,13 @@ const CatalogGalleryImage = ({
           try { await image.decode?.(); } catch { /* onload already succeeded */ }
           resolve(true);
         };
-        image.onerror = () => resolve(false);
-        image.src = url;
+        const variant = catalogImageUrl(url, 800);
+        let retried = variant === url;
+        image.onerror = () => {
+          if (!retried) { retried = true; image.src = url; }
+          else resolve(false);
+        };
+        image.src = variant;
       });
       decodedImagesRef.current.set(url, ready);
       return ready;
@@ -7841,8 +7844,9 @@ const CatalogGalleryImage = ({
     ) : (
       <>
         {previousIndex !== null && pictures[previousIndex] !== current && (
-          <img
+          <CatalogImage
             key={`prev-${pictures[previousIndex]}`}
+            width={800}
             src={pictures[previousIndex]}
             alt=""
             aria-hidden="true"
@@ -7851,8 +7855,9 @@ const CatalogGalleryImage = ({
             decoding="async"
           />
         )}
-        <img
+        <CatalogImage
           key={current}
+          width={800}
           src={current}
           alt={`${name} - image ${currentIndex + 1}`}
           loading="lazy"

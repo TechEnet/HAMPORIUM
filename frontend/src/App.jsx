@@ -1,19 +1,23 @@
 
 // EXACT PATH: frontend/src/App.jsx
 // ACTION: REPLACE - CUSTOMER 360 FRONTEND V1
-import { useLayoutEffect } from "react";
+import { Component, Suspense, lazy, useEffect, useLayoutEffect } from "react";
 
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import PublicLayout from "./layouts/PublicLayout.jsx";
 
-import AccountLayout from "./layouts/AccountLayout.jsx";
+const loadAccountLayout = () => import("./layouts/AccountLayout.jsx");
+const AccountLayout = lazy(loadAccountLayout);
 
-import AdminLayout from "./layouts/AdminLayout.jsx";
+const loadAdminLayout = () => import("./layouts/AdminLayout.jsx");
+const AdminLayout = lazy(loadAdminLayout);
 
-import PartnerLayout from "./layouts/PartnerLayout.jsx";
+const loadPartnerLayout = () => import("./layouts/PartnerLayout.jsx");
+const PartnerLayout = lazy(loadPartnerLayout);
 
-import ShowcaseLayout from "./layouts/ShowcaseLayout.jsx";
+const loadShowcaseLayout = () => import("./layouts/ShowcaseLayout.jsx");
+const ShowcaseLayout = lazy(loadShowcaseLayout);
 
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 
@@ -28,306 +32,386 @@ import CustomerActivityBridge from "./components/CustomerActivityBridge.jsx";
 
 // Public
 
-import Home from "./pages/public/Home.jsx";
+const loadHome = () => import("./pages/public/Home.jsx");
+const Home = lazy(loadHome);
 
-import Gifts from "./pages/public/Gifts.jsx";
+const loadGifts = () => import("./pages/public/Gifts.jsx");
+const Gifts = lazy(loadGifts);
 
-import Collection from "./pages/public/Collection.jsx";
+const loadCollection = () => import("./pages/public/Collection.jsx");
+const Collection = lazy(loadCollection);
 
-import ProductDetails from "./pages/public/ProductDetails.jsx";
+const loadProductDetails = () => import("./pages/public/ProductDetails.jsx");
+const ProductDetails = lazy(loadProductDetails);
 
-import CustomHamper from "./pages/public/CustomHamper.jsx";
+const loadCustomHamper = () => import("./pages/public/CustomHamper.jsx");
+const CustomHamper = lazy(loadCustomHamper);
 
-import HamperOne from "./pages/public/HamperOne.jsx";
+const loadHamperOne = () => import("./pages/public/HamperOne.jsx");
+const HamperOne = lazy(loadHamperOne);
 
-import EventPartners from "./pages/public/EventPartners.jsx";
+const loadEventPartners = () => import("./pages/public/EventPartners.jsx");
+const EventPartners = lazy(loadEventPartners);
 
-import Cart from "./pages/public/Cart.jsx";
+const loadCart = () => import("./pages/public/Cart.jsx");
+const Cart = lazy(loadCart);
 
-import Checkout from "./pages/public/Checkout.jsx";
+const loadCheckout = () => import("./pages/public/Checkout.jsx");
+const Checkout = lazy(loadCheckout);
 
-import OrderSuccess from "./pages/public/OrderSuccess.jsx";
+const loadOrderSuccess = () => import("./pages/public/OrderSuccess.jsx");
+const OrderSuccess = lazy(loadOrderSuccess);
 
 // Public contact page - accessible without login
 
-import Contact from "./pages/public/Contact.jsx";
+const loadContact = () => import("./pages/public/Contact.jsx");
+const Contact = lazy(loadContact);
 
 // Customer auth
 
-import Login from "./pages/auth/Login.jsx";
+const loadLogin = () => import("./pages/auth/Login.jsx");
+const Login = lazy(loadLogin);
 
-import Signup from "./pages/auth/Signup.jsx";
+const loadSignup = () => import("./pages/auth/Signup.jsx");
+const Signup = lazy(loadSignup);
 
-import VerifyEmail from "./pages/auth/VerifyEmail.jsx";
+const loadVerifyEmail = () => import("./pages/auth/VerifyEmail.jsx");
+const VerifyEmail = lazy(loadVerifyEmail);
 
-import ForgotPassword from "./pages/auth/ForgotPassword.jsx";
+const loadForgotPassword = () => import("./pages/auth/ForgotPassword.jsx");
+const ForgotPassword = lazy(loadForgotPassword);
 
-import VerifyOTP from "./pages/auth/VerifyOTP.jsx";
+const loadVerifyOTP = () => import("./pages/auth/VerifyOTP.jsx");
+const VerifyOTP = lazy(loadVerifyOTP);
 
 // Partner auth / portal
 
-import PartnerLogin from "./pages/partner/Login.jsx";
+const loadPartnerLogin = () => import("./pages/partner/Login.jsx");
+const PartnerLogin = lazy(loadPartnerLogin);
 
-import PartnerRegister from "./pages/partner/Register.jsx";
+const loadPartnerRegister = () => import("./pages/partner/Register.jsx");
+const PartnerRegister = lazy(loadPartnerRegister);
 
-import PartnerApplicationStatus from "./pages/partner/ApplicationStatus.jsx";
+const loadPartnerApplicationStatus = () => import("./pages/partner/ApplicationStatus.jsx");
+const PartnerApplicationStatus = lazy(loadPartnerApplicationStatus);
 
-import PartnerDashboard from "./pages/partner/Dashboard.jsx";
+const loadPartnerDashboard = () => import("./pages/partner/Dashboard.jsx");
+const PartnerDashboard = lazy(loadPartnerDashboard);
 
-import PartnerProjects from "./pages/partner/Projects.jsx";
+const loadPartnerProjects = () => import("./pages/partner/Projects.jsx");
+const PartnerProjects = lazy(loadPartnerProjects);
 
-import PartnerProjectDetails from "./pages/partner/ProjectDetails.jsx";
+const loadPartnerProjectDetails = () => import("./pages/partner/ProjectDetails.jsx");
+const PartnerProjectDetails = lazy(loadPartnerProjectDetails);
 
-import PartnerShowcases from "./pages/partner/Showcases.jsx";
+const loadPartnerShowcases = () => import("./pages/partner/Showcases.jsx");
+const PartnerShowcases = lazy(loadPartnerShowcases);
 
-import PartnerClientActions from "./pages/partner/ClientActions.jsx";
+const loadPartnerClientActions = () => import("./pages/partner/ClientActions.jsx");
+const PartnerClientActions = lazy(loadPartnerClientActions);
 
-import PartnerOrders from "./pages/partner/Orders.jsx";
+const loadPartnerOrders = () => import("./pages/partner/Orders.jsx");
+const PartnerOrders = lazy(loadPartnerOrders);
 
-import PartnerCommissions from "./pages/partner/Commissions.jsx";
+const loadPartnerCommissions = () => import("./pages/partner/Commissions.jsx");
+const PartnerCommissions = lazy(loadPartnerCommissions);
 
-import PartnerPayouts from "./pages/partner/Payouts.jsx";
+const loadPartnerPayouts = () => import("./pages/partner/Payouts.jsx");
+const PartnerPayouts = lazy(loadPartnerPayouts);
 
-import PartnerSupply from "./pages/partner/Supply.jsx";
+const loadPartnerSupply = () => import("./pages/partner/Supply.jsx");
+const PartnerSupply = lazy(loadPartnerSupply);
 
-import PartnerAnalytics from "./pages/partner/Analytics.jsx";
+const loadPartnerAnalytics = () => import("./pages/partner/Analytics.jsx");
+const PartnerAnalytics = lazy(loadPartnerAnalytics);
 
-import PartnerDocuments from "./pages/partner/Documents.jsx";
+const loadPartnerDocuments = () => import("./pages/partner/Documents.jsx");
+const PartnerDocuments = lazy(loadPartnerDocuments);
 
-import PartnerProfile from "./pages/partner/Profile.jsx";
+const loadPartnerProfile = () => import("./pages/partner/Profile.jsx");
+const PartnerProfile = lazy(loadPartnerProfile);
 
 // Account
 
-import AccountDashboard from "./pages/account/Dashboard.jsx";
+const loadAccountDashboard = () => import("./pages/account/Dashboard.jsx");
+const AccountDashboard = lazy(loadAccountDashboard);
 
-import Profile from "./pages/account/Profile.jsx";
+const loadProfile = () => import("./pages/account/Profile.jsx");
+const Profile = lazy(loadProfile);
 
-import Addresses from "./pages/account/Addresses.jsx";
+const loadAddresses = () => import("./pages/account/Addresses.jsx");
+const Addresses = lazy(loadAddresses);
 
-import Orders from "./pages/account/Orders.jsx";
+const loadOrders = () => import("./pages/account/Orders.jsx");
+const Orders = lazy(loadOrders);
 
-import OrderDetails from "./pages/account/OrderDetails.jsx";
+const loadOrderDetails = () => import("./pages/account/OrderDetails.jsx");
+const OrderDetails = lazy(loadOrderDetails);
 
-import Payments from "./pages/account/Payments.jsx";
+const loadPayments = () => import("./pages/account/Payments.jsx");
+const Payments = lazy(loadPayments);
 
-import PaymentDetails from "./pages/account/PaymentDetails.jsx";
+const loadPaymentDetails = () => import("./pages/account/PaymentDetails.jsx");
+const PaymentDetails = lazy(loadPaymentDetails);
 
 
-import MyReviews from "./pages/account/MyReviews.jsx";
+const loadMyReviews = () => import("./pages/account/MyReviews.jsx");
+const MyReviews = lazy(loadMyReviews);
 
-import Support from "./pages/account/support/Support.jsx";
+const loadSupport = () => import("./pages/account/support/Support.jsx");
+const Support = lazy(loadSupport);
 
-import SupportTicketDetails from "./pages/account/support/SupportTicketDetails.jsx";
+const loadSupportTicketDetails = () => import("./pages/account/support/SupportTicketDetails.jsx");
+const SupportTicketDetails = lazy(loadSupportTicketDetails);
 
 // Unified customer RFQ / quotation UI
 
-import AccountRFQs from "./pages/account/corporate/RFQs.jsx";
+const loadAccountRFQs = () => import("./pages/account/corporate/RFQs.jsx");
+const AccountRFQs = lazy(loadAccountRFQs);
 
-import AccountRFQDetails from "./pages/account/corporate/RFQDetails.jsx";
+const loadAccountRFQDetails = () => import("./pages/account/corporate/RFQDetails.jsx");
+const AccountRFQDetails = lazy(loadAccountRFQDetails);
 
-import AccountQuotes from "./pages/account/corporate/Quotes.jsx";
+const loadAccountQuotes = () => import("./pages/account/corporate/Quotes.jsx");
+const AccountQuotes = lazy(loadAccountQuotes);
 
-import AccountQuoteDetails from "./pages/account/corporate/QuoteDetails.jsx";
+const loadAccountQuoteDetails = () => import("./pages/account/corporate/QuoteDetails.jsx");
+const AccountQuoteDetails = lazy(loadAccountQuoteDetails);
 
 // Admin
 
-import AdminDashboard from "./pages/admin/Dashboard.jsx";
-import AdminCustomers from "./pages/admin/customerIntelligence/Customers.jsx";
-import AdminCustomerDetail from "./pages/admin/customerIntelligence/CustomerDetail.jsx";
+const loadAdminDashboard = () => import("./pages/admin/Dashboard.jsx");
+const AdminDashboard = lazy(loadAdminDashboard);
+const loadAdminCustomers = () => import("./pages/admin/customerIntelligence/Customers.jsx");
+const AdminCustomers = lazy(loadAdminCustomers);
+const loadAdminCustomerDetail = () => import("./pages/admin/customerIntelligence/CustomerDetail.jsx");
+const AdminCustomerDetail = lazy(loadAdminCustomerDetail);
 
-import Products from "./pages/admin/catalog/Products.jsx";
+const loadProducts = () => import("./pages/admin/catalog/Products.jsx");
+const Products = lazy(loadProducts);
 
-import ProductForm from "./pages/admin/catalog/ProductForm.jsx";
+const loadProductForm = () => import("./pages/admin/catalog/ProductForm.jsx");
+const ProductForm = lazy(loadProductForm);
 
-import Categories from "./pages/admin/catalog/Categories.jsx";
+const loadCategories = () => import("./pages/admin/catalog/Categories.jsx");
+const Categories = lazy(loadCategories);
 
-import Collections from "./pages/admin/catalog/Collections.jsx";
+const loadCollections = () => import("./pages/admin/catalog/Collections.jsx");
+const Collections = lazy(loadCollections);
 
-import Components from "./pages/admin/catalog/Components.jsx";
+const loadComponents = () => import("./pages/admin/catalog/Components.jsx");
+const Components = lazy(loadComponents);
 
-import Containers from "./pages/admin/catalog/Containers.jsx";
+const loadContainers = () => import("./pages/admin/catalog/Containers.jsx");
+const Containers = lazy(loadContainers);
 
-import ProductMasterImport from "./pages/admin/catalog/ProductMasterImport.jsx";
-import StudioHome from "./pages/admin/studio/StudioHome.jsx";
-import MarketingHome from "./pages/admin/studio/MarketingHome.jsx";
-import ExcelImportHome from "./pages/admin/studio/ExcelImportHome.jsx";
-import InventoryStudio from "./pages/admin/studio/InventoryStudio.jsx";
-import DemandStudio from "./pages/admin/studio/DemandStudio.jsx";
-import MarketingExcelSync from "./pages/admin/studio/MarketingExcelSync.jsx";
-import OccasionStudio from "./pages/admin/studio/OccasionStudio.jsx";
-import CampaignStudio from "./pages/admin/studio/CampaignStudio.jsx";
-import ExcelFields from "./pages/admin/studio/ExcelFields.jsx";
-import CatalogAudit from "./pages/admin/studio/CatalogAudit.jsx";
-import OccasionGifts from "./pages/public/OccasionGifts.jsx";
-import CampaignLanding from "./pages/public/CampaignLanding.jsx";
+const loadProductMasterImport = () => import("./pages/admin/catalog/ProductMasterImport.jsx");
+const ProductMasterImport = lazy(loadProductMasterImport);
+const loadStudioHome = () => import("./pages/admin/studio/StudioHome.jsx");
+const StudioHome = lazy(loadStudioHome);
+const loadMarketingHome = () => import("./pages/admin/studio/MarketingHome.jsx");
+const MarketingHome = lazy(loadMarketingHome);
+const loadExcelImportHome = () => import("./pages/admin/studio/ExcelImportHome.jsx");
+const ExcelImportHome = lazy(loadExcelImportHome);
+const loadInventoryStudio = () => import("./pages/admin/studio/InventoryStudio.jsx");
+const InventoryStudio = lazy(loadInventoryStudio);
+const loadDemandStudio = () => import("./pages/admin/studio/DemandStudio.jsx");
+const DemandStudio = lazy(loadDemandStudio);
+const loadMarketingExcelSync = () => import("./pages/admin/studio/MarketingExcelSync.jsx");
+const MarketingExcelSync = lazy(loadMarketingExcelSync);
+const loadOccasionStudio = () => import("./pages/admin/studio/OccasionStudio.jsx");
+const OccasionStudio = lazy(loadOccasionStudio);
+const loadCampaignStudio = () => import("./pages/admin/studio/CampaignStudio.jsx");
+const CampaignStudio = lazy(loadCampaignStudio);
+const loadExcelFields = () => import("./pages/admin/studio/ExcelFields.jsx");
+const ExcelFields = lazy(loadExcelFields);
+const loadCatalogAudit = () => import("./pages/admin/studio/CatalogAudit.jsx");
+const CatalogAudit = lazy(loadCatalogAudit);
+const loadOccasionGifts = () => import("./pages/public/OccasionGifts.jsx");
+const OccasionGifts = lazy(loadOccasionGifts);
+const loadCampaignLanding = () => import("./pages/public/CampaignLanding.jsx");
+const CampaignLanding = lazy(loadCampaignLanding);
 
-import AdminMasterControl from "./pages/admin/MasterControl.jsx";
+const loadAdminMasterControl = () => import("./pages/admin/MasterControl.jsx");
+const AdminMasterControl = lazy(loadAdminMasterControl);
 
-import AdminOrders from "./pages/admin/orders/Orders.jsx";
+const loadAdminOrders = () => import("./pages/admin/orders/Orders.jsx");
+const AdminOrders = lazy(loadAdminOrders);
 
-import AdminOrderDetails from "./pages/admin/orders/OrderDetails.jsx";
+const loadAdminOrderDetails = () => import("./pages/admin/orders/OrderDetails.jsx");
+const AdminOrderDetails = lazy(loadAdminOrderDetails);
 
-import AdminPayments from "./pages/admin/payments/Payments.jsx";
+const loadAdminPayments = () => import("./pages/admin/payments/Payments.jsx");
+const AdminPayments = lazy(loadAdminPayments);
 
-import AdminPaymentDetails from "./pages/admin/payments/PaymentDetails.jsx";
+const loadAdminPaymentDetails = () => import("./pages/admin/payments/PaymentDetails.jsx");
+const AdminPaymentDetails = lazy(loadAdminPaymentDetails);
 
-import AdminRFQs from "./pages/admin/rfq/RFQs.jsx";
+const loadAdminRFQs = () => import("./pages/admin/rfq/RFQs.jsx");
+const AdminRFQs = lazy(loadAdminRFQs);
 
-import AdminRFQDetails from "./pages/admin/rfq/RFQDetails.jsx";
+const loadAdminRFQDetails = () => import("./pages/admin/rfq/RFQDetails.jsx");
+const AdminRFQDetails = lazy(loadAdminRFQDetails);
 
-import AdminQuotes from "./pages/admin/quotes/Quotes.jsx";
+const loadAdminQuotes = () => import("./pages/admin/quotes/Quotes.jsx");
+const AdminQuotes = lazy(loadAdminQuotes);
 
-import AdminQuoteDetails from "./pages/admin/quotes/QuoteDetails.jsx";
+const loadAdminQuoteDetails = () => import("./pages/admin/quotes/QuoteDetails.jsx");
+const AdminQuoteDetails = lazy(loadAdminQuoteDetails);
 
-import AdminApprovals from "./pages/admin/Approvals.jsx";
+const loadAdminApprovals = () => import("./pages/admin/Approvals.jsx");
+const AdminApprovals = lazy(loadAdminApprovals);
 
-import AdminCorporate from "./pages/admin/corporate/Corporate.jsx";
+const loadAdminCorporate = () => import("./pages/admin/corporate/Corporate.jsx");
+const AdminCorporate = lazy(loadAdminCorporate);
 
-import AdminCorporateDetails from "./pages/admin/corporate/CorporateDetails.jsx";
-
-
-
-import AdminSearchAnalytics from "./pages/admin/analytics/SearchAnalytics.jsx";
-
-import AdminPartners from "./pages/admin/partners/Partners.jsx";
-
-import AdminPartnerDetails from "./pages/admin/partners/PartnerDetails.jsx";
-
-import AdminProduction from "./pages/admin/Production.jsx";
-
-import AdminFulfilment from "./pages/admin/Fulfilment.jsx";
-
-import AdminCommissions from "./pages/admin/Commissions.jsx";
-
-import AdminPayouts from "./pages/admin/Payouts.jsx";
-
-import AdminPartnerShowcases from "./pages/admin/PartnerShowcases.jsx";
+const loadAdminCorporateDetails = () => import("./pages/admin/corporate/CorporateDetails.jsx");
+const AdminCorporateDetails = lazy(loadAdminCorporateDetails);
 
 
-import AdminReviews from "./pages/admin/Reviews.jsx";
 
-import AdminSupportTickets from "./pages/admin/support/SupportTickets.jsx";
+const loadAdminSearchAnalytics = () => import("./pages/admin/analytics/SearchAnalytics.jsx");
+const AdminSearchAnalytics = lazy(loadAdminSearchAnalytics);
 
-import AdminSupportTicketDetails from "./pages/admin/support/SupportTicketDetails.jsx";
+const loadAdminPartners = () => import("./pages/admin/partners/Partners.jsx");
+const AdminPartners = lazy(loadAdminPartners);
+
+const loadAdminPartnerDetails = () => import("./pages/admin/partners/PartnerDetails.jsx");
+const AdminPartnerDetails = lazy(loadAdminPartnerDetails);
+
+const loadAdminProduction = () => import("./pages/admin/Production.jsx");
+const AdminProduction = lazy(loadAdminProduction);
+
+const loadAdminFulfilment = () => import("./pages/admin/Fulfilment.jsx");
+const AdminFulfilment = lazy(loadAdminFulfilment);
+
+const loadAdminCommissions = () => import("./pages/admin/Commissions.jsx");
+const AdminCommissions = lazy(loadAdminCommissions);
+
+const loadAdminPayouts = () => import("./pages/admin/Payouts.jsx");
+const AdminPayouts = lazy(loadAdminPayouts);
+
+const loadAdminPartnerShowcases = () => import("./pages/admin/PartnerShowcases.jsx");
+const AdminPartnerShowcases = lazy(loadAdminPartnerShowcases);
+
+
+const loadAdminReviews = () => import("./pages/admin/Reviews.jsx");
+const AdminReviews = lazy(loadAdminReviews);
+
+const loadAdminSupportTickets = () => import("./pages/admin/support/SupportTickets.jsx");
+const AdminSupportTickets = lazy(loadAdminSupportTickets);
+
+const loadAdminSupportTicketDetails = () => import("./pages/admin/support/SupportTicketDetails.jsx");
+const AdminSupportTicketDetails = lazy(loadAdminSupportTicketDetails);
 
 // Secure public showcase
 
-import ShowcaseAccess from "./pages/showcase/ShowcaseAccess.jsx";
+const loadShowcaseAccess = () => import("./pages/showcase/ShowcaseAccess.jsx");
+const ShowcaseAccess = lazy(loadShowcaseAccess);
 
-import ShowcaseView from "./pages/showcase/ShowcaseView.jsx";
+const loadShowcaseView = () => import("./pages/showcase/ShowcaseView.jsx");
+const ShowcaseView = lazy(loadShowcaseView);
+
+// Each route has its own loading boundary, so the public header/footer and
+// providers do not disappear when a new page chunk is being downloaded.
+class RouteLoadBoundary extends Component {
+  state = { failed: false, resetKey: this.props.resetKey };
+  static getDerivedStateFromProps(props, state) {
+    return props.resetKey !== state.resetKey ? { failed: false, resetKey: props.resetKey } : null;
+  }
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(error) { console.error("Route load failed:", error); }
+  render() {
+    if (this.state.failed) return (
+      <div role="alert" className="flex min-h-[48vh] flex-col items-center justify-center gap-4 px-5 text-center">
+        <p className="text-sm">Unable to open this page.</p>
+        <button type="button" className="rounded-lg bg-[#403A32] px-5 py-3 text-sm text-white" onClick={() => window.location.reload()}>Reload page</button>
+      </div>
+    );
+    return this.props.children;
+  }
+}
+const RouteLoading = () => (
+  <div role="status" aria-busy="true" className="flex min-h-[48vh] items-center justify-center gap-3 text-sm text-[#403A32]">
+    <span aria-hidden="true" className="h-5 w-5 rounded-full border-2 border-[#B79B6A] border-r-transparent motion-safe:animate-spin" />
+    Loading…
+  </div>
+);
+const LazyRoute = ({ page: Page }) => {
+  const { pathname } = useLocation();
+  return <RouteLoadBoundary resetKey={pathname}><Suspense fallback={<RouteLoading />}><Page /></Suspense></RouteLoadBoundary>;
+};
+const renderRoute = (page) => <LazyRoute page={page} />;
+
+// Prefetch code ONLY, never prices, stock, private data or protected routes.
+// A short intent delay avoids downloads for links briefly crossed by a pointer.
+const publicPrefetch = new Map([
+  ["/gifts", loadGifts], ["/custom-hamper", loadCustomHamper],
+  ["/hamper-one", loadHamperOne], ["/event-partners", loadEventPartners],
+]);
+const warmedRoutes = new Set();
+const RouteIntentPrefetch = () => {
+  useEffect(() => {
+    let timer = 0;
+    const cancel = () => { window.clearTimeout(timer); timer = 0; };
+    const getLoader = (event) => {
+      const connection = navigator.connection;
+      if (connection?.saveData || /^(slow-2g|2g|3g)$/.test(connection?.effectiveType || "")) return null;
+      const anchor = event.target?.closest?.("a[href]");
+      if (!anchor || anchor.hasAttribute("download") || (anchor.target && anchor.target !== "_self")) return null;
+      let url;
+      try { url = new URL(anchor.href, window.location.href); } catch { return null; }
+      if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return null;
+      const path = url.pathname.replace(/\/$/, "") || "/";
+      return publicPrefetch.get(path) || (/^\/products\/[^/]+$/.test(path) ? loadProductDetails : null);
+    };
+    const schedule = (event) => {
+      if (event.type === "pointerover" && event.pointerType === "touch") return;
+      const loader = getLoader(event);
+      cancel();
+      if (!loader || warmedRoutes.has(loader)) return;
+      timer = window.setTimeout(() => {
+        warmedRoutes.add(loader);
+        loader().catch(() => warmedRoutes.delete(loader));
+      }, event.type === "focusin" ? 0 : 120);
+    };
+    document.addEventListener("pointerover", schedule, { passive: true });
+    document.addEventListener("pointerout", cancel, { passive: true });
+    document.addEventListener("focusin", schedule);
+    document.addEventListener("focusout", cancel);
+    return () => {
+      cancel();
+      document.removeEventListener("pointerover", schedule);
+      document.removeEventListener("pointerout", cancel);
+      document.removeEventListener("focusin", schedule);
+      document.removeEventListener("focusout", cancel);
+    };
+  }, []);
+  return null;
+};
 
 const ScrollToTop = () => {
-
   const location = useLocation();
-
   useLayoutEffect(() => {
-
     if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
-
   }, []);
-
   useLayoutEffect(() => {
-
-    let raf1 = 0;
-
-    let raf2 = 0;
-
-    let timeoutId = 0;
-
-    const resetScroll = () => {
-
-      const html = document.documentElement;
-
-      const body = document.body;
-
-      const previousHtmlBehavior = html.style.scrollBehavior;
-
-      const previousBodyBehavior = body.style.scrollBehavior;
-
-      html.style.scrollBehavior = "auto";
-
-      body.style.scrollBehavior = "auto";
-
-      window.scrollTo(0, 0);
-
-      const scrollingElement = document.scrollingElement;
-
-      if (scrollingElement) {
-
-        scrollingElement.scrollTop = 0;
-
-        scrollingElement.scrollLeft = 0;
-
-      }
-
-      html.scrollTop = 0;
-
-      html.scrollLeft = 0;
-
-      body.scrollTop = 0;
-
-      body.scrollLeft = 0;
-
+    // Reset document and known content scrollers, not every element in the DOM.
+    const reset = () => {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
       const root = document.getElementById("root");
-
-      if (root) {
-
-        root.scrollTop = 0;
-
-        root.scrollLeft = 0;
-
+      const targets = [root, ...document.querySelectorAll("main, [role='main']")];
+      for (const element of targets) {
+        if (element && (element.scrollTop || element.scrollLeft)) {
+          element.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        }
       }
-
-      document.querySelectorAll("body *").forEach((element) => {
-
-        if (!(element instanceof HTMLElement)) return;
-
-        if (element.scrollTop <= 0 && element.scrollLeft <= 0) return;
-
-        const styles = window.getComputedStyle(element);
-
-        const canScrollY = ["auto", "scroll"].includes(styles.overflowY) && element.scrollHeight > element.clientHeight;
-
-        const canScrollX = ["auto", "scroll"].includes(styles.overflowX) && element.scrollWidth > element.clientWidth;
-
-        if (canScrollY) element.scrollTop = 0;
-
-        if (canScrollX) element.scrollLeft = 0;
-
-      });
-
-      html.style.scrollBehavior = previousHtmlBehavior;
-
-      body.style.scrollBehavior = previousBodyBehavior;
-
     };
-
-    resetScroll();
-
-    raf1 = requestAnimationFrame(() => {
-
-      resetScroll();
-
-      raf2 = requestAnimationFrame(resetScroll);
-
-    });
-
-    timeoutId = window.setTimeout(resetScroll, 80);
-
-    return () => {
-
-      cancelAnimationFrame(raf1);
-
-      cancelAnimationFrame(raf2);
-
-      clearTimeout(timeoutId);
-
-    };
-
+    reset();
+    const frame = requestAnimationFrame(reset);
+    return () => cancelAnimationFrame(frame);
   }, [location.pathname, location.search, location.hash, location.key]);
-
   return null;
-
 };
 
 const NotFound = () => (
@@ -353,6 +437,7 @@ const App = () => (
   <LocationProvider>
 
     <ScrollToTop />
+    <RouteIntentPrefetch />
 
     <PartnerReferralCapture />
     <CustomerActivityBridge />
@@ -361,23 +446,23 @@ const App = () => (
 
       <Route element={<PublicLayout />}>
 
-        <Route index element={<Home />} />
+        <Route index element={renderRoute(Home)} />
 
-        <Route path="/gifts" element={<Gifts />} />
+        <Route path="/gifts" element={renderRoute(Gifts)} />
 
-        <Route path="/collections/:slug" element={<Collection />} />
-        <Route path="/occasions/:slug" element={<OccasionGifts />} />
-        <Route path="/campaigns/:slug" element={<CampaignLanding />} />
+        <Route path="/collections/:slug" element={renderRoute(Collection)} />
+        <Route path="/occasions/:slug" element={renderRoute(OccasionGifts)} />
+        <Route path="/campaigns/:slug" element={renderRoute(CampaignLanding)} />
 
-        <Route path="/products/:slug" element={<ProductDetails />} />
+        <Route path="/products/:slug" element={renderRoute(ProductDetails)} />
 
-        <Route path="/custom-hamper" element={<CustomHamper />} />
+        <Route path="/custom-hamper" element={renderRoute(CustomHamper)} />
 
-        <Route path="/hamper-one" element={<HamperOne />} />
+        <Route path="/hamper-one" element={renderRoute(HamperOne)} />
 
-        <Route path="/event-partners" element={<EventPartners />} />
+        <Route path="/event-partners" element={renderRoute(EventPartners)} />
 
-        <Route path="/contact" element={<Contact />} />
+        <Route path="/contact" element={renderRoute(Contact)} />
 
         <Route path="/partners" element={<Navigate to="/event-partners" replace />} />
 
@@ -386,19 +471,19 @@ const App = () => (
 
         <Route path="/diwali" element={<Navigate to="/gifts?category=diwali-hampers" replace />} />
 
-        <Route path="/login" element={<Login />} />
+        <Route path="/login" element={renderRoute(Login)} />
 
-        <Route path="/signup" element={<Signup />} />
+        <Route path="/signup" element={renderRoute(Signup)} />
 
-        <Route path="/verify-email" element={<VerifyEmail />} />
+        <Route path="/verify-email" element={renderRoute(VerifyEmail)} />
 
-        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/forgot-password" element={renderRoute(ForgotPassword)} />
 
-        <Route path="/verify-otp" element={<VerifyOTP />} />
+        <Route path="/verify-otp" element={renderRoute(VerifyOTP)} />
 
-        <Route path="/partner/login" element={<PartnerLogin />} />
+        <Route path="/partner/login" element={renderRoute(PartnerLogin)} />
 
-        <Route path="/partner/register" element={<PartnerRegister />} />
+        <Route path="/partner/register" element={renderRoute(PartnerRegister)} />
 
       </Route>
 
@@ -406,38 +491,38 @@ const App = () => (
 
         <Route element={<PublicLayout />}>
 
-          <Route path="/cart" element={<Cart />} />
+          <Route path="/cart" element={renderRoute(Cart)} />
 
-          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/checkout" element={renderRoute(Checkout)} />
 
-          <Route path="/order-success/:orderId" element={<OrderSuccess />} />
+          <Route path="/order-success/:orderId" element={renderRoute(OrderSuccess)} />
 
         </Route>
 
-        <Route path="/account" element={<AccountLayout />}>
+        <Route path="/account" element={renderRoute(AccountLayout)}>
 
-          <Route index element={<AccountDashboard />} />
+          <Route index element={renderRoute(AccountDashboard)} />
 
-          <Route path="profile" element={<Profile />} />
+          <Route path="profile" element={renderRoute(Profile)} />
 
-          <Route path="addresses" element={<Addresses />} />
+          <Route path="addresses" element={renderRoute(Addresses)} />
 
-          <Route path="orders" element={<Orders />} />
+          <Route path="orders" element={renderRoute(Orders)} />
 
-          <Route path="orders/:orderId" element={<OrderDetails />} />
+          <Route path="orders/:orderId" element={renderRoute(OrderDetails)} />
 
-          <Route path="payments" element={<Payments />} />
+          <Route path="payments" element={renderRoute(Payments)} />
 
-          <Route path="payments/:paymentId" element={<PaymentDetails />} />
+          <Route path="payments/:paymentId" element={renderRoute(PaymentDetails)} />
 
           <Route path="notifications" element={<Navigate to="/account" replace />} />
 
 
-          <Route path="reviews" element={<MyReviews />} />
+          <Route path="reviews" element={renderRoute(MyReviews)} />
 
-          <Route path="support" element={<Support />} />
+          <Route path="support" element={renderRoute(Support)} />
 
-          <Route path="support/:ticketId" element={<SupportTicketDetails />} />
+          <Route path="support/:ticketId" element={renderRoute(SupportTicketDetails)} />
 
           <Route path="rfqs" element={<Navigate to="/account/corporate/rfqs" replace />} />
 
@@ -451,15 +536,15 @@ const App = () => (
 
           <Route path="corporate/campaigns/:id/recipients" element={<Navigate to="/account/corporate/rfqs" replace />} />
 
-          <Route path="corporate/rfqs" element={<AccountRFQs />} />
+          <Route path="corporate/rfqs" element={renderRoute(AccountRFQs)} />
 
           <Route path="corporate/rfqs/new" element={<Navigate to="/custom-hamper?mode=bulk" replace />} />
 
-          <Route path="corporate/rfqs/:id" element={<AccountRFQDetails />} />
+          <Route path="corporate/rfqs/:id" element={renderRoute(AccountRFQDetails)} />
 
-          <Route path="corporate/quotes" element={<AccountQuotes />} />
+          <Route path="corporate/quotes" element={renderRoute(AccountQuotes)} />
 
-          <Route path="corporate/quotes/:id" element={<AccountQuoteDetails />} />
+          <Route path="corporate/quotes/:id" element={renderRoute(AccountQuoteDetails)} />
 
 
 
@@ -477,33 +562,33 @@ const App = () => (
 
       <Route element={<PartnerRoute requireApproved={false} />}>
 
-        <Route path="/partner" element={<PartnerProvider><PartnerLayout /></PartnerProvider>}>
+        <Route path="/partner" element={<PartnerProvider>{renderRoute(PartnerLayout)}</PartnerProvider>}>
 
-          <Route index element={<PartnerDashboard />} />
+          <Route index element={renderRoute(PartnerDashboard)} />
 
-          <Route path="status" element={<PartnerApplicationStatus />} />
+          <Route path="status" element={renderRoute(PartnerApplicationStatus)} />
 
-          <Route path="projects" element={<PartnerProjects />} />
+          <Route path="projects" element={renderRoute(PartnerProjects)} />
 
-          <Route path="projects/:id" element={<PartnerProjectDetails />} />
+          <Route path="projects/:id" element={renderRoute(PartnerProjectDetails)} />
 
-          <Route path="showcases" element={<PartnerShowcases />} />
+          <Route path="showcases" element={renderRoute(PartnerShowcases)} />
 
-          <Route path="client-actions" element={<PartnerClientActions />} />
+          <Route path="client-actions" element={renderRoute(PartnerClientActions)} />
 
-          <Route path="orders" element={<PartnerOrders />} />
+          <Route path="orders" element={renderRoute(PartnerOrders)} />
 
-          <Route path="commissions" element={<PartnerCommissions />} />
+          <Route path="commissions" element={renderRoute(PartnerCommissions)} />
 
-          <Route path="payouts" element={<PartnerPayouts />} />
+          <Route path="payouts" element={renderRoute(PartnerPayouts)} />
 
-          <Route path="supply" element={<PartnerSupply />} />
+          <Route path="supply" element={renderRoute(PartnerSupply)} />
 
-          <Route path="analytics" element={<PartnerAnalytics />} />
+          <Route path="analytics" element={renderRoute(PartnerAnalytics)} />
 
-          <Route path="documents" element={<PartnerDocuments />} />
+          <Route path="documents" element={renderRoute(PartnerDocuments)} />
 
-          <Route path="profile" element={<PartnerProfile />} />
+          <Route path="profile" element={renderRoute(PartnerProfile)} />
 
         </Route>
 
@@ -511,96 +596,96 @@ const App = () => (
 
       <Route element={<ProtectedRoute allowedRoles={["admin", "operations"]} />}>
 
-        <Route path="/admin" element={<AdminLayout />}>
+        <Route path="/admin" element={renderRoute(AdminLayout)}>
 
-          <Route index element={<AdminDashboard />} />
-          <Route path="customers" element={<AdminCustomers />} />
-          <Route path="customers/:customerId" element={<AdminCustomerDetail />} />
+          <Route index element={renderRoute(AdminDashboard)} />
+          <Route path="customers" element={renderRoute(AdminCustomers)} />
+          <Route path="customers/:customerId" element={renderRoute(AdminCustomerDetail)} />
 
-          <Route path="analytics/search" element={<AdminSearchAnalytics />} />
+          <Route path="analytics/search" element={renderRoute(AdminSearchAnalytics)} />
 
-          <Route path="catalog/products" element={<Products />} />
+          <Route path="catalog/products" element={renderRoute(Products)} />
 
-          <Route path="catalog/products/new" element={<ProductForm />} />
+          <Route path="catalog/products/new" element={renderRoute(ProductForm)} />
 
-          <Route path="catalog/products/:productId/edit" element={<ProductForm />} />
+          <Route path="catalog/products/:productId/edit" element={renderRoute(ProductForm)} />
 
-          <Route path="catalog/categories" element={<Categories />} />
+          <Route path="catalog/categories" element={renderRoute(Categories)} />
 
-          <Route path="catalog/collections" element={<Collections />} />
+          <Route path="catalog/collections" element={renderRoute(Collections)} />
 
-          <Route path="catalog/components" element={<Components />} />
+          <Route path="catalog/components" element={renderRoute(Components)} />
 
-          <Route path="catalog/containers" element={<Containers />} />
+          <Route path="catalog/containers" element={renderRoute(Containers)} />
 
-          <Route path="catalog/product-master-import" element={<ProductMasterImport />} />
-          <Route path="studio" element={<StudioHome />} />
-          <Route path="studio/marketing" element={<MarketingHome />} />
-          <Route path="studio/import" element={<ExcelImportHome />} />
-          <Route path="studio/inventory" element={<InventoryStudio />} />
-          <Route path="studio/demand" element={<DemandStudio />} />
-          <Route path="studio/occasions" element={<OccasionStudio />} />
-          <Route path="studio/campaigns" element={<CampaignStudio />} />
-          <Route path="studio/excel-sync" element={<MarketingExcelSync />} />
-          <Route path="studio/excel-fields" element={<ExcelFields />} />
-          <Route path="studio/audit" element={<CatalogAudit />} />
+          <Route path="catalog/product-master-import" element={renderRoute(ProductMasterImport)} />
+          <Route path="studio" element={renderRoute(StudioHome)} />
+          <Route path="studio/marketing" element={renderRoute(MarketingHome)} />
+          <Route path="studio/import" element={renderRoute(ExcelImportHome)} />
+          <Route path="studio/inventory" element={renderRoute(InventoryStudio)} />
+          <Route path="studio/demand" element={renderRoute(DemandStudio)} />
+          <Route path="studio/occasions" element={renderRoute(OccasionStudio)} />
+          <Route path="studio/campaigns" element={renderRoute(CampaignStudio)} />
+          <Route path="studio/excel-sync" element={renderRoute(MarketingExcelSync)} />
+          <Route path="studio/excel-fields" element={renderRoute(ExcelFields)} />
+          <Route path="studio/audit" element={renderRoute(CatalogAudit)} />
 
-          <Route path="master-control" element={<AdminMasterControl />} />
+          <Route path="master-control" element={renderRoute(AdminMasterControl)} />
 
-          <Route path="orders" element={<AdminOrders />} />
+          <Route path="orders" element={renderRoute(AdminOrders)} />
 
-          <Route path="orders/:orderId" element={<AdminOrderDetails />} />
+          <Route path="orders/:orderId" element={renderRoute(AdminOrderDetails)} />
 
-          <Route path="payments" element={<AdminPayments />} />
+          <Route path="payments" element={renderRoute(AdminPayments)} />
 
-          <Route path="payments/:paymentId" element={<AdminPaymentDetails />} />
-
-
-          <Route path="reviews" element={<AdminReviews />} />
-
-          <Route path="support" element={<AdminSupportTickets />} />
-
-          <Route path="support/:ticketId" element={<AdminSupportTicketDetails />} />
-
-          <Route path="rfqs" element={<AdminRFQs />} />
-
-          <Route path="rfqs/:id" element={<AdminRFQDetails />} />
-
-          <Route path="quotes" element={<AdminQuotes />} />
-
-          <Route path="quotes/:id" element={<AdminQuoteDetails />} />
-
-          <Route path="approvals" element={<AdminApprovals />} />
-
-          <Route path="corporate" element={<AdminCorporate />} />
-
-          <Route path="corporate/:id" element={<AdminCorporateDetails />} />
+          <Route path="payments/:paymentId" element={renderRoute(AdminPaymentDetails)} />
 
 
+          <Route path="reviews" element={renderRoute(AdminReviews)} />
 
-          <Route path="partners" element={<AdminPartners />} />
+          <Route path="support" element={renderRoute(AdminSupportTickets)} />
 
-          <Route path="partners/:id" element={<AdminPartnerDetails />} />
+          <Route path="support/:ticketId" element={renderRoute(AdminSupportTicketDetails)} />
 
-          <Route path="partner-showcases" element={<AdminPartnerShowcases />} />
+          <Route path="rfqs" element={renderRoute(AdminRFQs)} />
 
-          <Route path="commissions" element={<AdminCommissions />} />
+          <Route path="rfqs/:id" element={renderRoute(AdminRFQDetails)} />
 
-          <Route path="payouts" element={<AdminPayouts />} />
+          <Route path="quotes" element={renderRoute(AdminQuotes)} />
 
-          <Route path="production" element={<AdminProduction />} />
+          <Route path="quotes/:id" element={renderRoute(AdminQuoteDetails)} />
 
-          <Route path="fulfilment" element={<AdminFulfilment />} />
+          <Route path="approvals" element={renderRoute(AdminApprovals)} />
+
+          <Route path="corporate" element={renderRoute(AdminCorporate)} />
+
+          <Route path="corporate/:id" element={renderRoute(AdminCorporateDetails)} />
+
+
+
+          <Route path="partners" element={renderRoute(AdminPartners)} />
+
+          <Route path="partners/:id" element={renderRoute(AdminPartnerDetails)} />
+
+          <Route path="partner-showcases" element={renderRoute(AdminPartnerShowcases)} />
+
+          <Route path="commissions" element={renderRoute(AdminCommissions)} />
+
+          <Route path="payouts" element={renderRoute(AdminPayouts)} />
+
+          <Route path="production" element={renderRoute(AdminProduction)} />
+
+          <Route path="fulfilment" element={renderRoute(AdminFulfilment)} />
 
         </Route>
 
       </Route>
 
-      <Route path="/showcase/:token" element={<ShowcaseLayout />}>
+      <Route path="/showcase/:token" element={renderRoute(ShowcaseLayout)}>
 
-        <Route index element={<ShowcaseAccess />} />
+        <Route index element={renderRoute(ShowcaseAccess)} />
 
-        <Route path="view" element={<ShowcaseView />} />
+        <Route path="view" element={renderRoute(ShowcaseView)} />
 
       </Route>
 
