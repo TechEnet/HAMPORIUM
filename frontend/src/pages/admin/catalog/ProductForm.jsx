@@ -10,6 +10,21 @@ import api, {
 import FileUpload from "../../../components/FileUpload.jsx";
 import formatCurrency from "../../../utils/formatCurrency.js";
 
+// Stored in existing Product.tags: avoids a product-schema migration.
+// The reserved tags are managed by the selectors below, not by the free-text field.
+const HAM_ONE_TAG = "hamper-one";
+const HAM_ONE_EDITION_PREFIX = "hamper-one-edition-";
+const HAM_ONE_EDITIONS = ["festive", "executive", "wedding", "signature"];
+const isHamperOneTag = (tag) => tag === HAM_ONE_TAG || tag.startsWith(HAM_ONE_EDITION_PREFIX);
+const cleanProductTags = (tags) => (Array.isArray(tags) ? tags : [])
+  .map((tag) => String(tag || "").trim().toLowerCase())
+  .filter(Boolean);
+const readHamperOneEdition = (tags) => {
+  const match = cleanProductTags(tags).find((tag) => tag.startsWith(HAM_ONE_EDITION_PREFIX));
+  const edition = match?.slice(HAM_ONE_EDITION_PREFIX.length);
+  return HAM_ONE_EDITIONS.includes(edition) ? edition : "signature";
+};
+
 const emptyProduct = {
   name: "",
   shortDescription: "",
@@ -18,6 +33,8 @@ const emptyProduct = {
   category: "",
   collections: [],
   tags: "",
+  productLine: "hamporium",
+  hamperOneEdition: "signature",
   image: "",
   imagePublicId: "",
   status: "draft",
@@ -169,7 +186,9 @@ const ProductForm = () => {
       category: product.category?._id || "",
       collections:
         product.collections?.map((item) => item._id) || [],
-      tags: product.tags?.join(", ") || "",
+      tags: cleanProductTags(product.tags).filter((tag) => !isHamperOneTag(tag)).join(", "),
+      productLine: cleanProductTags(product.tags).includes(HAM_ONE_TAG) ? "hamper-one" : "hamporium",
+      hamperOneEdition: readHamperOneEdition(product.tags),
       image: product.images?.[0]?.url || "",
       imagePublicId: product.images?.[0]?.publicId || "",
       status: product.status || "draft",
@@ -272,10 +291,16 @@ const ProductForm = () => {
         category: form.category,
         collections: form.collections,
 
-        tags: form.tags
-          .split(",")
-          .map((tag) => tag.trim())
-          .filter(Boolean),
+        // Only the dropdowns may create these reserved premium-line tags.
+        // Free-text tags stay intact, except reserved names are discarded.
+        tags: [
+          ...form.tags.split(",")
+            .map((tag) => tag.trim().toLowerCase())
+            .filter((tag) => tag && !isHamperOneTag(tag)),
+          ...(form.productLine === "hamper-one"
+            ? [HAM_ONE_TAG, `${HAM_ONE_EDITION_PREFIX}${form.hamperOneEdition}`]
+            : []),
+        ],
 
         images: imageUrl
           ? [
@@ -931,8 +956,31 @@ const ProductForm = () => {
                 <option value="archived">Archived</option>
               </SelectNative>
 
+              <SelectNative
+                label="Product Line"
+                value={form.productLine}
+                onChange={(value) => setForm((current) => ({ ...current, productLine: value }))}
+              >
+                <option value="hamporium">HAMPORIUM — Shop Hampers</option>
+                <option value="hamper-one">HAMPER ONE — Exclusive Luxury</option>
+              </SelectNative>
+
+              {form.productLine === "hamper-one" && (
+                <SelectNative
+                  label="Hamper One Edition"
+                  value={form.hamperOneEdition}
+                  onChange={(value) => setForm((current) => ({ ...current, hamperOneEdition: value }))}
+                >
+                  {HAM_ONE_EDITIONS.map((edition) => (
+                    <option key={edition} value={edition}>
+                      {edition.charAt(0).toUpperCase() + edition.slice(1)} Edit
+                    </option>
+                  ))}
+                </SelectNative>
+              )}
+
               <Field
-                label="Tags"
+                label="Tags (other keywords)"
                 value={form.tags}
                 onChange={(value) =>
                   setForm({

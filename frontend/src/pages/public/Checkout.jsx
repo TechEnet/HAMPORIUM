@@ -3,8 +3,6 @@ import { useEffect, useRef, useState } from "react";
 
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 
-
-
 import api from "../../api/api.js";
 import PromoCodeField from "../../components/PromoCodeField.jsx";
 
@@ -42,35 +40,19 @@ import {
   storeAppliedPromotion,
 } from "../../utils/appliedPromo.js";
 
-
-
 let razorpayScriptPromise = null;
-
-
-
-const DISPLAY_FONT =
-
-  "'Cormorant Garamond', 'Playfair Display', Georgia, serif";
-
-
 
 const roundMoney = (value) =>
 
   Math.round(Number(value || 0) * 100) / 100;
 
-
-
 const formatExpectedDeliveryDate = (value) => {
 
   if (!value) return "—";
 
-
-
   const date = new Date(value);
 
   if (Number.isNaN(date.getTime())) return "—";
-
-
 
   return new Intl.DateTimeFormat("en-IN", {
 
@@ -87,8 +69,6 @@ const formatExpectedDeliveryDate = (value) => {
   }).format(date);
 
 };
-
-
 
 const getPublicDeliveryError = (requestError) => {
   const payload = requestError?.response?.data || {};
@@ -114,8 +94,6 @@ const loadRazorpay = () => {
 
   if (razorpayScriptPromise) return razorpayScriptPromise;
 
-
-
   razorpayScriptPromise = new Promise((resolve) => {
 
     const existingScript = document.querySelector(
@@ -123,8 +101,6 @@ const loadRazorpay = () => {
       'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
 
     );
-
-
 
     if (existingScript) {
 
@@ -144,8 +120,6 @@ const loadRazorpay = () => {
 
     }
 
-
-
     const script = document.createElement("script");
 
     script.src = "https://checkout.razorpay.com/v1/checkout.js";
@@ -160,8 +134,6 @@ const loadRazorpay = () => {
 
   });
 
-
-
   return razorpayScriptPromise.then((loaded) => {
     if (!loaded) {
       razorpayScriptPromise = null;
@@ -174,8 +146,6 @@ const loadRazorpay = () => {
 
 };
 
-
-
 const sleep = (milliseconds) =>
 
   new Promise((resolve) => {
@@ -184,15 +154,35 @@ const sleep = (milliseconds) =>
 
   });
 
-
+const CHECKOUT_CSS = `
+.hpco-root{--ink:#302119;--muted:#69584c;--accent:#b64a0b;--paper:#fffcf8;--border:#e5d5c4;box-sizing:border-box;width:100%;min-height:100vh;padding:108px clamp(16px,3vw,48px) 48px;background:radial-gradient(ellipse at 95% 15%,#eed8bf44,transparent 42%),linear-gradient(135deg,#fcf9f5,#f9f3ed 70%,#f6ede3);color:var(--ink);font-family:inherit;font-size:14px;line-height:1.5;isolation:isolate}
+.hpco-root *, .hpco-root *::before,.hpco-root *::after{box-sizing:border-box}
+.hpco-root :is(button,input,textarea){font-family:inherit;letter-spacing:normal;text-transform:none}
+.hpco-root :is(button,summary){cursor:pointer}.hpco-root button:disabled{cursor:not-allowed;opacity:.55}.hpco-root :is(button,input,textarea,summary):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.hpco-root svg{width:18px;height:18px;flex-shrink:0}.hpco-root p{margin:0}.hpco-wrap{width:100%;min-width:0}
+.hpco-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 20px;min-height:34px}.hpco-root .hpco-back{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:7px 0;color:var(--ink);font-size:13px!important;font-weight:550;line-height:1.4}.hpco-back:hover{color:var(--accent)}.hpco-secure{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.hpco-secure svg{width:15px;height:15px}
+.hpco-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,370px);gap:clamp(24px,3vw,48px);align-items:start;margin:0;width:100%}
+.hpco-main{display:grid;gap:26px;border:0;padding:0;margin:0;min-width:0}.hpco-section{min-width:0;padding:0;margin:0;background:none;border:0}.hpco-section-head{display:flex;align-items:center;gap:11px;margin:0 0 15px;min-width:0}.hpco-section-icon{display:grid;place-items:center;width:39px;height:39px;border-radius:11px;background:#f1e4d5;color:#9f4b1c;flex:none}.hpco-section-icon svg{width:20px;height:20px}.hpco-heading{flex:1;min-width:0}.hpco-root .hpco-heading h2,.hpco-root .hpco-summary-head h2{font-family:inherit!important;font-size:18px!important;line-height:1.3!important;font-weight:650!important;letter-spacing:-.02em!important;text-transform:none!important;margin:0!important;color:var(--ink)}.hpco-heading p{font-size:12px;color:var(--muted);margin:3px 0 0}.hpco-root .hpco-outline{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:7px 12px;background:#fffaf5;border:1px solid #dec4ac;border-radius:8px;color:#9f420c;font-size:12px!important;font-weight:600;white-space:nowrap;transition:background .2s,border-color .2s}.hpco-outline svg{width:15px;height:15px}.hpco-outline:hover{background:#f6e5d3;border-color:#b97848}
+.hpco-addresses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:12px}.hpco-address{position:relative;display:flex;align-items:flex-start;min-width:0;border:1px solid var(--border);border-radius:11px;background:#fffcf8aa;transition:background .2s,border-color .2s,box-shadow .2s}.hpco-address:hover{border-color:#caa58a}.hpco-address.is-selected{border-color:#c66b35;background:#fff4e8;box-shadow:0 3px 15px #a35d1d0b}.hpco-address-choice{display:flex;align-items:flex-start;gap:10px;min-width:0;flex:1;align-self:stretch;padding:14px 5px 14px 14px;cursor:pointer}.hpco-address-choice input{appearance:auto;accent-color:var(--accent);width:17px;height:17px;flex:none;margin:2px 0 0;cursor:pointer}.hpco-address-content{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:13px;overflow-wrap:anywhere}.hpco-address-label{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-weight:650}.hpco-default{font-size:10px;font-weight:550;color:#89501f;background:#f0dfc9;padding:2px 6px;border-radius:4px}.hpco-address-content strong{font-size:13px;font-weight:600}.hpco-address-text{font-size:12px;line-height:1.55;color:var(--muted)}.hpco-root .hpco-edit{display:flex;align-items:center;gap:4px;flex:none;padding:9px 8px;margin:7px 5px 0 0;background:none;border:0;color:#9f420c;font-size:11px!important;font-weight:600}.hpco-edit svg{width:13px;height:13px}.hpco-edit:hover{text-decoration:underline}
+.hpco-delivery{display:flex;align-items:center;gap:12px;padding:13px 15px;margin:12px 0 0;border-radius:10px;background:#f1e6d9;color:var(--ink)}.hpco-delivery.is-ready{background:linear-gradient(110deg,#f1e4d3,#f8eee3)}.hpco-delivery-icon{display:grid;place-items:center;width:36px;height:36px;flex:none;background:#fffaf3;border-radius:9px;color:#995421}.hpco-delivery-icon svg{width:21px;height:21px}.hpco-delivery-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px;overflow-wrap:anywhere}.hpco-delivery-copy strong{font-size:15px;font-weight:650;line-height:1.4}.hpco-small{font-size:12px;color:var(--muted)}.hpco-warning-text{color:#8e3d1c}.hpco-delivery-check{color:#995421;display:grid;place-items:center;background:#e9d4b9;border-radius:50%;height:26px;width:26px;flex:none}.hpco-delivery-check svg{width:15px;height:15px}.hpco-root .hpco-text-action{border:0;background:none;padding:6px 0;font-size:12px!important;font-weight:600;color:#a04312;flex:none}.hpco-text-action:hover{text-decoration:underline}
+.hpco-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.hpco-field{display:flex;flex-direction:column;gap:7px;min-width:0}.hpco-field>span{font-size:12px;color:var(--ink);font-weight:600}.hpco-root .hpco-field input,.hpco-root .hpco-message textarea{width:100%;min-width:0;background:#fffdf9;border:1px solid #dfd1c3;border-radius:9px;color:var(--ink);font-size:14px!important;font-weight:450;line-height:1.5;box-shadow:none;transition:border-color .2s,background .2s}.hpco-root .hpco-field input{height:43px;padding:0 12px}.hpco-root .hpco-field input:focus,.hpco-root .hpco-message textarea:focus{border-color:#c66b35;background:#fff;outline:2px solid #d9894b44;outline-offset:1px}.hpco-root input::placeholder,.hpco-root textarea::placeholder{color:#88786c;opacity:1}.hpco-optional{font-size:11px;font-weight:500;color:var(--muted);margin-left:5px;letter-spacing:normal}.hpco-message{position:relative;min-width:0}.hpco-root .hpco-message textarea{display:block;min-height:105px;padding:12px 13px 27px;resize:vertical}.hpco-counter{position:absolute;right:12px;bottom:8px;font-size:11px;color:var(--muted);pointer-events:none;background:#fffdf9;padding:0 3px}
+.hpco-summary{position:sticky;top:108px;min-width:0;border-radius:14px;border:1px solid var(--border);padding:21px;background:linear-gradient(145deg,#fffcf8,#faf1e6);box-shadow:0 12px 36px #5c371410}.hpco-summary-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 18px}.hpco-root .hpco-summary-head h2{font-size:20px!important}.hpco-summary-head>span{font-size:12px;color:var(--muted);flex:none}.hpco-items{display:grid;gap:13px;max-height:265px;overflow:auto;scrollbar-width:thin;scrollbar-color:#d5bda5 transparent;overscroll-behavior:contain}.hpco-item{display:grid;grid-template-columns:66px minmax(0,1fr);align-items:start;gap:11px;min-width:0;margin:0;padding:0}.hpco-item-media{width:66px;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;border-radius:7px;background:#fff;color:#a87b58}.hpco-item-media img{display:block;width:100%;height:100%;object-fit:contain;object-position:center}.hpco-item-media svg{width:25px;height:25px}.hpco-item-info{min-width:0;overflow-wrap:anywhere}.hpco-item-line{display:flex;align-items:baseline;justify-content:space-between;gap:7px;font-size:13px;line-height:1.35}.hpco-item-line strong{font-weight:650;min-width:0}.hpco-item-price{font-weight:650;flex:none;font-variant-numeric:tabular-nums}.hpco-item-info p{font-size:12px;color:var(--muted);margin:3px 0 0;line-height:1.4}.hpco-details{font-size:11px;color:var(--muted);margin-top:3px}.hpco-details summary{color:#92501e;font-weight:550}.hpco-details ul{margin:4px 0;padding-left:15px}.hpco-details li{margin-bottom:3px}
+.hpco-costs{display:grid;gap:9px;margin:21px 0 0}.hpco-cost-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);min-width:0}.hpco-cost-row span{min-width:0;overflow-wrap:anywhere}.hpco-cost-row strong{font-size:13px;font-weight:650;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}.hpco-cost-row.is-accent strong{color:#97501d}.hpco-promo{margin-top:15px;min-width:0}.hpco-promo-applied{display:flex;align-items:center;gap:8px;background:#f1e4d5;border-radius:8px;padding:10px;margin-top:15px;color:#89501f}.hpco-promo-applied>div{flex:1;min-width:0;overflow-wrap:anywhere}.hpco-promo-applied strong{display:block;font-size:13px}.hpco-promo-applied span{display:block;font-size:11px;color:var(--muted)}.hpco-root .hpco-savings,.hpco-root .hpco-warning,.hpco-root .hpco-error{font-size:12px;line-height:1.5;padding:9px 11px;border-radius:7px;margin:10px 0 0;overflow-wrap:anywhere}.hpco-savings{color:#875022;background:#f2e5d6}.hpco-warning{background:#fff0da;color:#824715}.hpco-error{background:#fce9e4;color:#a13225}
+.hpco-total{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:17px 0 0;padding:13px 12px;border-radius:9px;background:linear-gradient(110deg,#f0e0cc,#f7ebdc);font-size:16px;font-weight:650}.hpco-total div{text-align:right;min-width:0;overflow-wrap:anywhere}.hpco-total strong{display:block;font-size:21px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}.hpco-total s{display:block;color:var(--muted);font-size:12px;font-weight:500}.hpco-root .hpco-pay{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;margin:15px 0 0;padding:10px 12px;border:0;border-radius:9px;background:linear-gradient(110deg,#cf5b12,#b64908);box-shadow:0 5px 14px #a0440920;color:#fff;font-size:13px!important;font-weight:650;line-height:1.4;transition:box-shadow .2s,transform .2s,background .2s}.hpco-pay>span:not(.hpco-spinner){flex:1;text-align:center}.hpco-pay:not(:disabled):hover{background:#a23e08;box-shadow:0 8px 18px #a0440933}.hpco-pay:not(:disabled):active{transform:scale(.985)}.hpco-pay svg:last-child{transition:transform .2s}.hpco-pay:not(:disabled):hover svg:last-child{transform:translateX(3px)}.hpco-payment-note{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:var(--muted);margin:11px 0 0}.hpco-payment-note svg{width:13px;height:13px}
+.hpco-empty{display:flex;align-items:center;gap:9px;padding:16px;background:#fffaf4;border-radius:9px;color:var(--muted);font-size:13px}.hpco-skeleton{height:118px;border-radius:9px;background:linear-gradient(100deg,#f0e5d8 15%,#faf5ef 45%,#f0e5d8 75%);background-size:220% 100%;animation:hpco-shimmer 1.6s linear infinite}.hpco-spinner{display:inline-block;height:17px;width:17px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;flex:none;animation:hpco-spin .8s linear infinite}.hpco-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}@keyframes hpco-spin{to{transform:rotate(360deg)}}@keyframes hpco-shimmer{to{background-position:-220% 0}}
+@media(min-width:1450px){.hpco-layout{grid-template-columns:minmax(0,1fr) minmax(340px,390px)}}
+@media(min-width:901px) and (max-height:820px){.hpco-summary{position:static}.hpco-main{gap:22px}.hpco-items{max-height:220px}}
+@media(max-width:1100px){.hpco-layout{gap:24px;grid-template-columns:minmax(0,1fr) minmax(300px,340px)}.hpco-summary{padding:18px}.hpco-addresses{grid-template-columns:1fr}}
+@media(max-width:900px){.hpco-root{padding-top:96px}.hpco-layout{grid-template-columns:minmax(0,1fr);gap:28px}.hpco-summary{position:static;max-width:none}.hpco-addresses{grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr))}.hpco-items{max-height:none;overflow:visible}}
+@media(max-width:520px){.hpco-root{padding:92px 14px 28px}.hpco-top{margin-bottom:16px}.hpco-main{gap:23px}.hpco-section-head{gap:8px;flex-wrap:wrap;margin-bottom:12px}.hpco-section-icon{width:34px;height:34px;border-radius:8px}.hpco-section-icon svg{width:18px;height:18px}.hpco-root .hpco-heading h2{font-size:16px!important}.hpco-heading p{font-size:11px}.hpco-root .hpco-outline{padding:7px 8px;font-size:11px!important}.hpco-addresses,.hpco-fields{grid-template-columns:1fr}.hpco-fields{gap:11px}.hpco-delivery{padding:11px;gap:8px;flex-wrap:wrap}.hpco-delivery-copy{flex-basis:60%}.hpco-delivery-copy strong{font-size:14px}.hpco-summary{padding:16px;border-radius:12px}.hpco-root .hpco-summary-head h2{font-size:19px!important}.hpco-item-media{width:62px}.hpco-item{grid-template-columns:62px minmax(0,1fr)}.hpco-total strong{font-size:20px}.hpco-root .hpco-field input,.hpco-root .hpco-message textarea{font-size:16px!important}}
+@media(prefers-reduced-motion:reduce){.hpco-root *,.hpco-root *::before,.hpco-root *::after{transition:none!important;animation:none!important}}
+`;
 
 const Checkout = () => {
 
   const navigate = useNavigate();
 
   const location = useLocation();
-
-
 
   const { user } = useAuth();
 
@@ -206,15 +196,11 @@ const Checkout = () => {
 
   } = useDeliveryLocation();
 
-
-
   const isBuyNow =
 
     new URLSearchParams(location.search).get("mode") ===
 
     "buy-now";
-
-
 
   const [buyNowIntent] = useState(() =>
 
@@ -222,27 +208,17 @@ const Checkout = () => {
 
   );
 
-
-
   const checkoutKey = useRef(crypto.randomUUID());
-
-
 
   const [addresses, setAddresses] = useState([]);
 
   const [addressId, setAddressId] = useState("");
 
-
-
   const [recipientName, setRecipientName] = useState(user?.name || "");
 
   const [recipientPhone, setRecipientPhone] = useState(user?.phone || "");
 
-
-
   const [giftMessage, setGiftMessage] = useState("");
-
-
 
   const [deliveryEstimateState, setDeliveryEstimateState] = useState({
     key: "",
@@ -253,15 +229,11 @@ const Checkout = () => {
 
   const [deliveryError, setDeliveryError] = useState("");
 
-
-
   const [loading, setLoading] = useState(true);
 
   const [paying, setPaying] = useState(false);
 
   const [error, setError] = useState("");
-
-
 
   const [partnerReferral, setPartnerReferral] = useState(() =>
     getStoredPartnerReferral()
@@ -284,8 +256,6 @@ const Checkout = () => {
     quote: null,
   });
   const [promotionQuoteLoading, setPromotionQuoteLoading] = useState(false);
-
-
 
   const deliveryFingerprint = isBuyNow
 
@@ -341,11 +311,7 @@ const Checkout = () => {
 
         const loadedAddresses = response.data.addresses || [];
 
-
-
         setAddresses(loadedAddresses);
-
-
 
         const locationMatchedAddress = deliveryLocation?.pincode
 
@@ -361,8 +327,6 @@ const Checkout = () => {
 
           : null;
 
-
-
         const defaultAddress =
 
           locationMatchedAddress ||
@@ -371,21 +335,15 @@ const Checkout = () => {
 
           loadedAddresses[0];
 
-
-
         if (defaultAddress) {
 
           setAddressId(defaultAddress._id);
-
-
 
           if (!recipientName) {
 
             setRecipientName(defaultAddress.fullName || "");
 
           }
-
-
 
           if (!recipientPhone) {
 
@@ -411,13 +369,9 @@ const Checkout = () => {
 
     };
 
-
-
     void loadAddresses();
 
   }, []);
-
-
 
   /* =====================================================
 
@@ -554,8 +508,6 @@ const Checkout = () => {
 
   ===================================================== */
 
-
-
   useEffect(() => {
 
     if (
@@ -580,19 +532,13 @@ const Checkout = () => {
 
     }
 
-
-
     let active = true;
-
-
 
     const loadDeliveryEstimate = async () => {
 
       setDeliveryLoading(true);
 
       setDeliveryError("");
-
-
 
       try {
 
@@ -616,8 +562,6 @@ const Checkout = () => {
 
         });
 
-
-
         if (!active) return;
 
         setDeliveryEstimate(response.data?.estimate || null);
@@ -638,11 +582,7 @@ const Checkout = () => {
 
     };
 
-
-
     void loadDeliveryEstimate();
-
-
 
     return () => {
 
@@ -667,8 +607,6 @@ const Checkout = () => {
     buyNowIntent?.quantity,
 
   ]);
-
-
 
   /* =====================================================
      SERVER-CALCULATED PROMOTION SAVINGS
@@ -828,8 +766,6 @@ const Checkout = () => {
 
     setAddressId(address._id);
 
-
-
     applyDeliveryLocation({
 
       pincode: address.postalCode,
@@ -864,8 +800,6 @@ const Checkout = () => {
 
   };
 
-
-
   const verifyPayment = async (orderId, razorpayResponse) => {
 
     for (let attempt = 1; attempt <= 5; attempt += 1) {
@@ -882,15 +816,11 @@ const Checkout = () => {
 
       });
 
-
-
       if (!response.data.paymentPending) {
 
         return response.data;
 
       }
-
-
 
       if (attempt < 5) {
 
@@ -899,8 +829,6 @@ const Checkout = () => {
       }
 
     }
-
-
 
     return {
 
@@ -912,8 +840,6 @@ const Checkout = () => {
 
   };
 
-
-
   const finishSuccessfulCheckout = async (orderId) => {
 
     if (isBuyNow) {
@@ -922,16 +848,10 @@ const Checkout = () => {
 
     }
 
-
-
     clearStoredPartnerReferral();
     clearStoredAppliedPromotion();
 
-
-
     await refreshCart();
-
-
 
     navigate(`/order-success/${orderId}`, {
 
@@ -940,8 +860,6 @@ const Checkout = () => {
     });
 
   };
-
-
 
   const handleCheckout = async (event) => {
 
@@ -958,8 +876,6 @@ const Checkout = () => {
       return;
 
     }
-
-
 
     if (deliveryLoading) {
 
@@ -979,8 +895,6 @@ const Checkout = () => {
       return;
     }
 
-
-
     if (!deliveryEstimate?.canCheckout || !deliveryEstimate?.expectedDeliveryDate) {
 
       setError(
@@ -995,8 +909,6 @@ const Checkout = () => {
 
     }
 
-
-
     if (!isBuyNow && cart.hasUnavailableItems) {
 
       setError(
@@ -1009,27 +921,19 @@ const Checkout = () => {
 
     }
 
-
-
     setError("");
 
     setPaying(true);
 
-
-
     try {
 
       const razorpayLoaded = await loadRazorpay();
-
-
 
       if (!razorpayLoaded) {
 
         throw new Error("Unable to load Razorpay Checkout");
 
       }
-
-
 
       if (isBuyNow && !buyNowIntent?.skuId) {
 
@@ -1041,8 +945,6 @@ const Checkout = () => {
 
       }
 
-
-
       const analytics = buildAnalyticsPayload({
 
         source: isBuyNow ? "buy_now_checkout" : "checkout",
@@ -1050,8 +952,6 @@ const Checkout = () => {
         pagePath: `${location.pathname}${location.search}`,
 
       });
-
-
 
       // Re-read just before order creation in case another component updated it.
       // Exactly one explicit code is sent to the backend.
@@ -1111,8 +1011,6 @@ const Checkout = () => {
 
       };
 
-
-
       const orderResponse = await api.post(
 
         isBuyNow ? "/orders/buy-now" : "/orders",
@@ -1121,19 +1019,13 @@ const Checkout = () => {
 
       );
 
-
-
       const localOrder = orderResponse.data.order;
-
-
 
       const paymentResponse = await api.post("/payments/create-order", {
 
         orderId: localOrder._id,
 
       });
-
-
 
       // FIX: payment can already be captured by an earlier frontend call or
 
@@ -1147,19 +1039,13 @@ const Checkout = () => {
 
       }
 
-
-
       const checkout = paymentResponse.data?.checkout;
-
-
 
       if (!checkout?.razorpayOrderId) {
 
         throw new Error("Payment checkout details were not returned.");
 
       }
-
-
 
       const options = {
 
@@ -1211,8 +1097,6 @@ const Checkout = () => {
 
             );
 
-
-
             if (verification.paymentPending) {
 
               setError(
@@ -1226,8 +1110,6 @@ const Checkout = () => {
               return;
 
             }
-
-
 
             await finishSuccessfulCheckout(localOrder._id);
 
@@ -1259,11 +1141,7 @@ const Checkout = () => {
 
       };
 
-
-
       const razorpay = new window.Razorpay(options);
-
-
 
       razorpay.on("payment.failed", (response) => {
 
@@ -1276,8 +1154,6 @@ const Checkout = () => {
         setPaying(false);
 
       });
-
-
 
       razorpay.open();
 
@@ -1298,8 +1174,6 @@ const Checkout = () => {
     }
 
   };
-
-
 
   const buyNowDisplayItem = buyNowIntent
 
@@ -1357,8 +1231,6 @@ const Checkout = () => {
 
     : null;
 
-
-
   const checkoutItems = isBuyNow
 
     ? buyNowDisplayItem
@@ -1369,15 +1241,11 @@ const Checkout = () => {
 
     : cart.items;
 
-
-
   const checkoutSubtotal = isBuyNow
 
     ? Number(buyNowDisplayItem?.lineTotal || 0)
 
     : Number(cart.subtotal || 0);
-
-
 
   const appliedPartnerReferral =
     appliedPromo?.kind === "partner"
@@ -1396,8 +1264,6 @@ const Checkout = () => {
     Math.min(100, Number(activePartnerReferral?.discountPercent || 0))
   );
 
-
-
   // V1 partner promo applies to ready-made SKU items only.
 
   const promoEligibleDisplayTotal = checkoutItems.reduce((sum, item) => {
@@ -1407,8 +1273,6 @@ const Checkout = () => {
     return sum + Number(item.lineTotal || 0);
 
   }, 0);
-
-
 
   const estimatedPartnerDiscount = roundMoney(
 
@@ -1434,15 +1298,11 @@ const Checkout = () => {
 
   );
 
-
-
   if (isBuyNow && !buyNowIntent && !loading) {
 
     return <Navigate to="/gifts" replace />;
 
   }
-
-
 
   if (!isBuyNow && !cartLoading && !cart.items.length && !loading) {
 
@@ -1450,1225 +1310,140 @@ const Checkout = () => {
 
   }
 
-
-
   return (
-
-    <main
-
-      className="min-h-screen w-full bg-[#FBF8F4] text-[#171717]"
-
-      style={{ fontFamily: "'Manrope', Arial, sans-serif" }}
-
-    >
-
-      <section className="w-full px-4 pb-20 pt-[104px] sm:px-6 lg:px-8 lg:pt-[118px] xl:px-10 2xl:px-14">
-
-        {/* =============================
-
-            CHECKOUT HEADER
-
-        ============================== */}
-
-        <div className="flex flex-col gap-4 border-b border-black/[0.08] pb-7 sm:flex-row sm:items-end sm:justify-between">
-
-          <div>
-
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#F47822]">
-
-              Secure Checkout
-
-            </p>
-
-
-
-            <h1
-
-              style={{ fontFamily: DISPLAY_FONT }}
-
-              className="mt-2 text-[48px] font-semibold leading-[0.9] tracking-[-0.045em] sm:text-[58px] lg:text-[66px]"
-
-            >
-
-              Checkout
-
-            </h1>
-
-          </div>
-
-
-
-          <p className="text-[12px] font-semibold text-black/40 sm:text-right sm:text-[13px]">
-
-            {checkoutItems.length} {checkoutItems.length === 1 ? "item" : "items"}
-
-          </p>
-
+    <main className="hpco-root" aria-label="Checkout">
+      <style>{CHECKOUT_CSS}</style>
+      <div className="hpco-wrap">
+        <div className="hpco-top">
+          <button type="button" className="hpco-back" disabled={paying} onClick={() => navigate(isBuyNow ? (buyNowIntent?.productSlug ? `/products/${buyNowIntent.productSlug}` : "/gifts") : "/cart")}>
+            <CheckoutIcon name="back" /> {isBuyNow ? "Back to product" : "Back to cart"}
+          </button>
         </div>
-
-
-
-        {error && (
-
-          <div className="mt-5 rounded-[14px] border border-red-200 bg-red-50 px-4 py-3 text-[13px] font-semibold leading-6 text-red-700">
-
-            {error}
-
-          </div>
-
-        )}
-
-
-
-        <form
-
-          onSubmit={handleCheckout}
-
-          className="mt-8 grid gap-8 xl:grid-cols-[minmax(0,1fr)_420px] xl:items-start 2xl:grid-cols-[minmax(0,1fr)_470px]"
-
-        >
-
-          <div className="min-w-0 space-y-6">
-
-            {/* =============================
-
-                ADDRESS
-
-            ============================== */}
-
-            <section className="rounded-[22px] border border-black/[0.07] bg-white p-5 shadow-[0_16px_46px_rgba(23,23,23,.04)] sm:p-6 lg:p-7">
-
-              <div className="flex items-center justify-between gap-4">
-
-                <div>
-
-                  <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#F47822]">
-
-                    Delivery
-
-                  </p>
-
-                  <h2
-
-                    style={{ fontFamily: DISPLAY_FONT }}
-
-                    className="mt-1 text-[31px] font-semibold leading-none tracking-[-0.025em] sm:text-[36px]"
-
-                  >
-
-                    Choose Address
-
-                  </h2>
-
-                </div>
-
-
-
-                {addresses.length > 0 && (
-
-                  <button
-
-                    type="button"
-
-                    onClick={() => navigate("/account/addresses")}
-
-                    className="shrink-0 rounded-full border border-[#F47822]/25 bg-[#FFF3EA] px-4 py-2.5 text-[10px] font-extrabold text-[#D95E0E] transition hover:border-[#F47822] hover:bg-[#F47822] hover:text-white"
-
-                  >
-
-                    + Add Address
-
-                  </button>
-
-                )}
-
+        <form className="hpco-layout" onSubmit={handleCheckout}>
+          <fieldset className="hpco-main" disabled={paying}>
+            <legend className="hpco-sr">Delivery and recipient details</legend>
+            <section className="hpco-section" aria-labelledby="hpco-address-title">
+              <div className="hpco-section-head">
+                <span className="hpco-section-icon"><CheckoutIcon name="pin" /></span>
+                <div className="hpco-heading"><h2 id="hpco-address-title">Delivery address</h2></div>
+                <button className="hpco-outline" type="button" onClick={() => navigate("/account/addresses")}><CheckoutIcon name="plus" /> Add address</button>
               </div>
-
-
-
               {loading ? (
-
-                <div className="mt-6 space-y-3">
-
-                  <AddressSkeleton />
-
-                  <AddressSkeleton />
-
-                </div>
-
+                <div className="hpco-addresses" aria-busy="true" aria-label="Loading addresses"><div className="hpco-skeleton"/><div className="hpco-skeleton"/></div>
               ) : addresses.length === 0 ? (
-
-                <div className="mt-6 rounded-[16px] border border-dashed border-black/15 bg-[#FCFAF7] px-5 py-7">
-
-                  <p className="text-[13px] font-semibold text-black/45">
-
-                    No saved address found.
-
-                  </p>
-
-
-
-                  <button
-
-                    type="button"
-
-                    onClick={() => navigate("/account/addresses")}
-
-                    className="mt-4 text-[12px] font-extrabold text-[#F47822]"
-
-                  >
-
-                    + Add Address
-
-                  </button>
-
-                </div>
-
+                <div className="hpco-empty"><CheckoutIcon name="pin" /><p>No saved address. Add a delivery address to continue.</p></div>
               ) : (
-
-                <div className="mt-6 grid gap-3 lg:grid-cols-2">
-
+                <div className="hpco-addresses" role="group" aria-label="Saved delivery addresses">
                   {addresses.map((address) => {
-
                     const selected = addressId === address._id;
-
-
-
                     return (
-
-                      <label
-
-                        key={address._id}
-
-                        className={`relative block cursor-pointer rounded-[18px] border p-5 transition duration-300 ${
-
-                          selected
-
-                            ? "border-[#F47822] bg-[#FFF8F2] shadow-[0_12px_28px_rgba(244,120,34,.08)]"
-
-                            : "border-black/[0.08] bg-white hover:border-[#F47822]/45"
-
-                        }`}
-
-                      >
-
-                        <div className="flex items-start gap-4">
-
-                          <span
-
-                            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-
-                              selected
-
-                                ? "border-[#F47822]"
-
-                                : "border-black/20"
-
-                            }`}
-
-                          >
-
-                            {selected && (
-
-                              <span className="h-2.5 w-2.5 rounded-full bg-[#F47822]" />
-
-                            )}
-
+                      <div key={address._id} className={`hpco-address ${selected ? "is-selected" : ""}`}>
+                        <label className="hpco-address-choice">
+                          <input type="radio" name="address" checked={selected} onChange={() => handleAddressSelection(address)} />
+                          <span className="hpco-address-content">
+                            <span className="hpco-address-label">{address.label || "Address"}{address.isDefault && <span className="hpco-default">Default</span>}</span>
+                            <strong>{address.fullName}</strong>
+                            <span className="hpco-address-text">{[address.addressLine1, address.addressLine2, address.landmark].filter(Boolean).join(", ")}<br />{address.city}, {address.state} {address.postalCode}</span>
+                            <span className="hpco-address-text">{address.phone}</span>
                           </span>
-
-
-
-                          <input
-
-                            type="radio"
-
-                            name="address"
-
-                            checked={selected}
-
-                            onChange={() => handleAddressSelection(address)}
-
-                            className="sr-only"
-
-                          />
-
-
-
-                          <div className="min-w-0 flex-1">
-
-                            <div className="flex flex-wrap items-center gap-2">
-
-                              <p className="text-[14px] font-extrabold text-[#211D19]">
-
-                                {address.label || "Address"}
-
-                              </p>
-
-
-
-                              {address.isDefault && (
-
-                                <span className="rounded-full bg-[#F47822]/10 px-2.5 py-1 text-[8px] font-extrabold uppercase tracking-[0.08em] text-[#F47822]">
-
-                                  Default
-
-                                </span>
-
-                              )}
-
-                            </div>
-
-
-
-                            <p className="mt-3 text-[13px] font-bold text-[#2D2823]">
-
-                              {address.fullName}
-
-                            </p>
-
-
-
-                            <p className="mt-2 text-[12px] font-medium leading-6 text-black/55">
-
-                              {address.addressLine1}
-
-                              {address.addressLine2 ? `, ${address.addressLine2}` : ""}
-
-                              {address.landmark ? `, ${address.landmark}` : ""}
-
-                              <br />
-
-                              {address.city}, {address.state} {address.postalCode}
-
-                            </p>
-
-
-
-                            <p className="mt-2 text-[11px] font-semibold text-black/42">
-
-                              {address.phone}
-
-                            </p>
-
-                          </div>
-
-
-
-                          <button
-
-                            type="button"
-
-                            onClick={(event) => {
-
-                              event.preventDefault();
-
-                              navigate("/account/addresses");
-
-                            }}
-
-                            className="shrink-0 text-[10px] font-extrabold text-[#F47822] hover:text-[#171717]"
-
-                          >
-
-                            Edit
-
-                          </button>
-
-                        </div>
-
-                      </label>
-
+                        </label>
+                        <button type="button" className="hpco-edit" onClick={() => navigate("/account/addresses")} aria-label={`Edit ${address.label || "address"}`}><CheckoutIcon name="edit" /><span>Edit</span></button>
+                      </div>
                     );
-
                   })}
-
                 </div>
-
               )}
-
+              <div className={`hpco-delivery ${deliveryLoading ? "is-loading" : deliveryEstimate?.expectedDeliveryDate && deliveryEstimate?.canCheckout ? "is-ready" : "is-unavailable"}`} role="status" aria-live="polite">
+                <span className="hpco-delivery-icon">{deliveryLoading ? <span className="hpco-spinner"/> : <CheckoutIcon name="truck" />}</span>
+                <div className="hpco-delivery-copy">
+                  <span className="hpco-small">Expected delivery</span>
+                  {deliveryLoading ? <strong>Calculating delivery...</strong> : deliveryEstimate?.expectedDeliveryDate ? (
+                    <><strong>{formatExpectedDeliveryDate(deliveryEstimate.expectedDeliveryDate)}</strong><span className="hpco-small">{deliveryEstimate.city || "Selected city"}{deliveryEstimate.state ? `, ${deliveryEstimate.state}` : ""}{deliveryEstimate.pincode ? ` · ${deliveryEstimate.pincode}` : ""}</span>{!deliveryEstimate.canCheckout && <span className="hpco-small hpco-warning-text">{deliveryError || "Delivery is not available for this order."}</span>}</>
+                  ) : <><strong>{addressId ? "Delivery estimate unavailable" : "Select a delivery address"}</strong><span className="hpco-small">{deliveryError || "We will calculate the expected delivery date for your address."}</span></>}
+                </div>
+                {deliveryError && !isBuyNow ? <button type="button" className="hpco-text-action" onClick={() => navigate("/cart")}>Review cart</button> : deliveryEstimate?.canCheckout && deliveryEstimate?.expectedDeliveryDate && !deliveryLoading ? <span className="hpco-delivery-check"><CheckoutIcon name="check" /></span> : null}
+              </div>
             </section>
-
-
-
-            {/* =============================
-
-                RECIPIENT
-
-            ============================== */}
-
-            <section className="rounded-[22px] border border-black/[0.07] bg-white p-5 shadow-[0_16px_46px_rgba(23,23,23,.04)] sm:p-6 lg:p-7">
-
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#F47822]">
-
-                Recipient
-
-              </p>
-
-              <h2
-
-                style={{ fontFamily: DISPLAY_FONT }}
-
-                className="mt-1 text-[31px] font-semibold leading-none tracking-[-0.025em] sm:text-[36px]"
-
-              >
-
-                Who is receiving it?
-
-              </h2>
-
-
-
-              <div className="mt-6 grid gap-4 lg:grid-cols-2">
-
-                <CheckoutField label="Recipient Name">
-
-                  <input
-
-                    required
-
-                    value={recipientName}
-
-                    onChange={(event) => setRecipientName(event.target.value)}
-
-                    className="h-full w-full bg-transparent text-[14px] font-semibold outline-none"
-
-                  />
-
-                </CheckoutField>
-
-
-
-                <CheckoutField label="Recipient Phone">
-
-                  <input
-
-                    required
-
-                    type="tel"
-
-                    value={recipientPhone}
-
-                    onChange={(event) => setRecipientPhone(event.target.value)}
-
-                    className="h-full w-full bg-transparent text-[14px] font-semibold outline-none"
-
-                  />
-
-                </CheckoutField>
-
+            <section className="hpco-section" aria-labelledby="hpco-recipient-title">
+              <div className="hpco-section-head"><span className="hpco-section-icon"><CheckoutIcon name="person" /></span><div className="hpco-heading"><h2 id="hpco-recipient-title">Recipient details</h2></div></div>
+              <div className="hpco-fields">
+                <label className="hpco-field"><span>Recipient name</span><input required autoComplete="section-recipient name" value={recipientName} onChange={(event) => setRecipientName(event.target.value)} placeholder="Full name" /></label>
+                <label className="hpco-field"><span>Recipient phone</span><input required type="tel" autoComplete="section-recipient tel" value={recipientPhone} onChange={(event) => setRecipientPhone(event.target.value)} placeholder="Phone number" /></label>
               </div>
-
             </section>
-
-
-
-            {/* =============================
-
-                DELIVERY ETA
-
-            ============================== */}
-
-            <section className="overflow-hidden rounded-[22px] border border-[#E5D8CB] bg-[#FFF9F3] shadow-[0_16px_46px_rgba(23,23,23,.035)]">
-
-              <div className="flex flex-col gap-5 px-5 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-7">
-
-                <div className="min-w-0">
-
-                  <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#F47822]">
-
-                    Expected Delivery
-
-                  </p>
-
-
-
-                  {deliveryLoading ? (
-
-                    <p className="mt-2 text-[16px] font-extrabold text-[#171717]">
-
-                      Calculating delivery...
-
-                    </p>
-
-                  ) : deliveryEstimate?.expectedDeliveryDate ? (
-
-                    <>
-
-                      <p
-
-                        style={{ fontFamily: DISPLAY_FONT }}
-
-                        className="mt-2 text-[34px] font-semibold leading-none tracking-[-0.025em] text-[#171717] sm:text-[40px]"
-
-                      >
-
-                        {formatExpectedDeliveryDate(
-
-                          deliveryEstimate.expectedDeliveryDate
-
-                        )}
-
-                      </p>
-
-                      <p className="mt-2 text-[12px] font-semibold text-black/42">
-
-                        {deliveryEstimate.city || "Selected city"}
-
-                        {deliveryEstimate.state ? `, ${deliveryEstimate.state}` : ""}
-
-                        {deliveryEstimate.pincode ? ` · ${deliveryEstimate.pincode}` : ""}
-
-                      </p>
-
-                    </>
-
-                  ) : (
-
-                    <>
-
-                      <p className="mt-2 text-[15px] font-extrabold text-amber-800">
-
-                        Delivery estimate unavailable
-
-                      </p>
-
-                      <p className="mt-1 max-w-[760px] text-[12px] font-medium leading-5 text-amber-700/80">
-
-                        {deliveryError ||
-
-                          "Select a valid delivery address to calculate delivery."}
-
-                      </p>
-
-                      {deliveryError && !isBuyNow && (
-                        <button
-                          type="button"
-                          onClick={() => navigate("/cart")}
-                          className="mt-3 inline-flex items-center rounded-full border border-amber-400/30 bg-white px-4 py-2 text-[11px] font-extrabold text-amber-900 hover:border-amber-500"
-                        >
-                          Review cart
-                        </button>
-                      )}
-
-                    </>
-
-                  )}
-
-                </div>
-
-
-
-                <div
-
-                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${
-
-                    deliveryEstimate?.expectedDeliveryDate
-
-                      ? "bg-emerald-50 text-emerald-600"
-
-                      : deliveryLoading
-
-                        ? "bg-[#FFF1E8] text-[#F47822]"
-
-                        : "bg-amber-50 text-amber-600"
-
-                  }`}
-
-                  aria-hidden="true"
-
-                >
-
-                  {deliveryEstimate?.expectedDeliveryDate ? (
-
-                    <span className="text-[18px] font-black">✓</span>
-
-                  ) : deliveryLoading ? (
-
-                    <span className="h-5 w-5 animate-spin rounded-full border-2 border-current border-r-transparent" />
-
-                  ) : (
-
-                    <span className="text-[17px] font-black">!</span>
-
-                  )}
-
-                </div>
-
-              </div>
-
+            <section className="hpco-section" aria-labelledby="hpco-message-title">
+              <div className="hpco-section-head"><span className="hpco-section-icon"><CheckoutIcon name="message" /></span><div className="hpco-heading"><h2 id="hpco-message-title">Gift message <span className="hpco-optional">Optional</span></h2></div></div>
+              <div className="hpco-message"><textarea aria-labelledby="hpco-message-title" rows={3} maxLength={500} value={giftMessage} onChange={(event) => setGiftMessage(event.target.value)} placeholder="Write your message..." /><span className="hpco-counter">{giftMessage.length}/500</span></div>
             </section>
-
-
-
-            {/* =============================
-
-                GIFT MESSAGE
-
-            ============================== */}
-
-            <section className="rounded-[22px] border border-black/[0.07] bg-white p-5 shadow-[0_16px_46px_rgba(23,23,23,.04)] sm:p-6 lg:p-7">
-
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#F47822]">
-
-                Personal Touch
-
-              </p>
-
-              <h2
-
-                style={{ fontFamily: DISPLAY_FONT }}
-
-                className="mt-1 text-[31px] font-semibold leading-none tracking-[-0.025em] sm:text-[36px]"
-
-              >
-
-                Add a Gift Message
-
-              </h2>
-
-
-
-              <textarea
-
-                rows="4"
-
-                maxLength="500"
-
-                value={giftMessage}
-
-                onChange={(event) => setGiftMessage(event.target.value)}
-
-                placeholder="Write your message..."
-
-                className="mt-6 w-full resize-none rounded-[16px] border border-black/[0.09] bg-[#FCFAF7] px-4 py-4 text-[14px] font-medium leading-6 outline-none transition placeholder:text-black/25 focus:border-[#F47822]"
-
-              />
-
-
-
-              <p className="mt-2 text-right text-[10px] font-semibold text-black/25">
-
-                {giftMessage.length}/500
-
-              </p>
-
-            </section>
-
-          </div>
-
-
-
-          {/* =============================
-
-              ORDER SUMMARY
-
-          ============================== */}
-
-          <aside className="h-fit overflow-hidden rounded-[22px] border border-black/[0.08] bg-white shadow-[0_18px_50px_rgba(23,23,23,.06)] xl:sticky xl:top-[106px]">
-
-            <div className="px-5 py-6 sm:px-6 xl:px-7">
-
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#F47822]">
-
-                Your Order
-
-              </p>
-
-              <h2
-
-                style={{ fontFamily: DISPLAY_FONT }}
-
-                className="mt-1 text-[36px] font-semibold leading-none tracking-[-0.03em] sm:text-[40px]"
-
-              >
-
-                Order Summary
-
-              </h2>
-
-
-
-              <div className="mt-6 space-y-5">
-
-                {checkoutItems.map((item) => (
-
-                  <CheckoutCartItem
-
-                    key={
-
-                      item.itemType === "custom_hamper"
-
-                        ? item.cartItemId
-
-                        : item.sku?._id || item.cartItemId
-
-                    }
-
-                    item={item}
-
-                  />
-
-                ))}
-
-              </div>
-
-
-
-              <div className="mt-6 border-t border-black/[0.07] pt-5">
-
-                <SummaryRow
-
-                  label="Subtotal"
-
-                  value={formatCurrency(checkoutSubtotal)}
-
-                />
-
-
-
-                {promoLoading && (
-
-                  <SummaryRow label="Code" value="Checking..." />
-
-                )}
-
-
-
-                {!promoLoading &&
-
-                  activePartnerReferral?.referralCode &&
-
-                  partnerDiscountPercent > 0 && (
-
-                    <SummaryRow
-
-                      label={`Partner code (${activePartnerReferral.referralCode})`}
-
-                      value={`-${formatCurrency(estimatedPartnerDiscount)}`}
-
-                      green
-
-                    />
-
-                  )}
-
-
-
-                {!promoLoading && activePromotion?.code && promotionQuoteLoading && (
-                  <SummaryRow
-                    label={`Promotion (${activePromotion.code})`}
-                    value="Calculating..."
-                  />
-                )}
-
-                {!promoLoading &&
-                  activePromotion?.code &&
-                  !promotionQuoteLoading &&
-                  estimatedPromotionSavings > 0 && (
-                    <SummaryRow
-                      label={`Promotion (${activePromotion.code})`}
-                      value={`-${formatCurrency(estimatedPromotionSavings)}`}
-                      green
-                    />
-                  )}
-
-                <SummaryRow label="Shipping" value="FREE" green />
-
-              </div>
-
-
-
-              {partnerReferral?.referralCode && !promoLoading && (
-                <div className="mt-5 rounded-[14px] border border-emerald-200 bg-emerald-50 px-4 py-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-[10px] font-extrabold uppercase tracking-[0.08em] text-emerald-700">
-                        Partner code applied
-                      </p>
-                      <p className="mt-1 truncate text-[13px] font-extrabold text-emerald-900">
-                        {partnerReferral.referralCode}
-                      </p>
-                      <p className="mt-1 text-[10px] font-semibold leading-5 text-emerald-800/75">
-                        Remove this code before using another promo or partner code.
-                      </p>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={handleRemovePartnerPromo}
-                      className="shrink-0 text-[9px] font-extrabold uppercase tracking-[0.06em] text-red-500 hover:text-red-700"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {!partnerReferral?.referralCode && !promoLoading && (
-                <div className="mt-5">
-                  <PromoCodeField
-                    value={promoCode}
-                    onChange={setPromoCode}
-                    onApplied={handleAppliedPromo}
-                    onClear={handleClearPromo}
-                    initialResult={appliedPromo}
-                    disabled={false}
-                  />
-                </div>
-              )}
-
-              {activePromotion?.code && promotionQuote && (
-                <div className="mt-4 rounded-[14px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-[11px] font-semibold leading-5 text-emerald-800">
-                  You save {formatCurrency(estimatedPromotionSavings)} with {activePromotion.code}.
-                </div>
-              )}
-
-              {promoWarning && (
-
-                <div className="mt-4 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3 text-[11px] font-semibold leading-5 text-amber-800">
-
-                  {promoWarning}
-
-                </div>
-
-              )}
-
-
-
-              <div className="mt-6 border-t border-black/[0.08] pt-5">
-
-                <div className="flex items-end justify-between gap-4">
-
-                  <p className="text-[15px] font-extrabold">Total</p>
-
-
-
-                  <div className="text-right">
-
-                    {estimatedPartnerDiscount + estimatedPromotionSavings > 0 && (
-
-                      <p className="mb-1 text-[11px] font-semibold text-black/30 line-through">
-
-                        {formatCurrency(checkoutSubtotal)}
-
-                      </p>
-
-                    )}
-
-
-
-                    <p className="text-[31px] font-black tracking-[-0.04em] text-[#171717]">
-                      {formatCurrency(estimatedCheckoutTotal)}
-                    </p>
-
-                  </div>
-
-                </div>
-
-              </div>
-
+          </fieldset>
+          <aside className="hpco-summary" aria-labelledby="hpco-summary-title">
+            <div className="hpco-summary-head"><h2 id="hpco-summary-title">Order summary</h2><span>{checkoutItems.length} {checkoutItems.length === 1 ? "item" : "items"}</span></div>
+            <div className="hpco-items">{checkoutItems.map((item) => <CheckoutCartItem key={item.itemType === "custom_hamper" ? item.cartItemId : item.sku?._id || item.cartItemId} item={item} />)}</div>
+            <div className="hpco-costs">
+              <SummaryRow label="Subtotal" value={formatCurrency(checkoutSubtotal)} />
+              {promoLoading && <SummaryRow label="Code" value="Checking..." />}
+              {!promoLoading && activePartnerReferral?.referralCode && partnerDiscountPercent > 0 && <SummaryRow label={`Partner code (${activePartnerReferral.referralCode})`} value={`-${formatCurrency(estimatedPartnerDiscount)}`} green />}
+              {!promoLoading && activePromotion?.code && promotionQuoteLoading && <SummaryRow label={`Promotion (${activePromotion.code})`} value="Calculating..." />}
+              {!promoLoading && activePromotion?.code && !promotionQuoteLoading && estimatedPromotionSavings > 0 && <SummaryRow label={`Promotion (${activePromotion.code})`} value={`-${formatCurrency(estimatedPromotionSavings)}`} green />}
+              <SummaryRow label="Shipping" value="Free" green />
             </div>
-
-
-
-            <div className="border-t border-black/[0.07] bg-[#FCFAF7] p-5 sm:px-6 xl:px-7">
-
-              <button
-
-                type="submit"
-
-                disabled={
-
-                  paying ||
-
-                  loading ||
-
-                  promoLoading ||
-
-                  promotionQuoteLoading ||
-
-                  deliveryLoading ||
-
-                  !deliveryEstimate?.canCheckout ||
-
-                  !deliveryEstimate?.expectedDeliveryDate ||
-
-                  !addresses.length ||
-
-                  (isBuyNow && !buyNowIntent)
-
-                }
-
-                className="flex h-[58px] w-full items-center justify-center rounded-[14px] bg-[#F47822] px-5 text-[12px] font-extrabold uppercase tracking-[0.08em] text-white transition hover:bg-[#171717] disabled:cursor-not-allowed disabled:opacity-50"
-
-              >
-
-                {paying ? "Processing..." : "Continue to Payment"}
-
-              </button>
-
-
-
-              <div className="mt-4 flex items-center justify-center gap-2 text-black/35">
-
-                <LockIcon />
-
-                <span className="text-[10px] font-semibold">
-
-                  Secure payment
-
-                </span>
-
-              </div>
-
-            </div>
-
+            {partnerReferral?.referralCode && !promoLoading && (
+              <div className="hpco-promo-applied"><CheckoutIcon name="tag"/><div><strong>{partnerReferral.referralCode}</strong><span>Partner code applied. Remove to use another code.</span></div><button type="button" className="hpco-text-action" disabled={paying} onClick={handleRemovePartnerPromo}>Remove</button></div>
+            )}
+            {!partnerReferral?.referralCode && !promoLoading && (
+              <div className="hpco-promo"><PromoCodeField value={promoCode} onChange={setPromoCode} onApplied={handleAppliedPromo} onClear={handleClearPromo} initialResult={appliedPromo} disabled={paying} /></div>
+            )}
+            {activePromotion?.code && promotionQuote && <p className="hpco-savings" role="status">You save {formatCurrency(estimatedPromotionSavings)} with {activePromotion.code}.</p>}
+            {promoWarning && <p className="hpco-warning" role="status">{promoWarning}</p>}
+            <div className="hpco-total" aria-live="polite"><span>Total</span><div>{estimatedPartnerDiscount + estimatedPromotionSavings > 0 && <s>{formatCurrency(checkoutSubtotal)}</s>}<strong>{formatCurrency(estimatedCheckoutTotal)}</strong></div></div>
+            {error && <p className="hpco-error" role="alert">{error}</p>}
+            {!isBuyNow && cart.hasUnavailableItems && <p className="hpco-warning" role="alert">Some items are unavailable. Review your cart before paying.</p>}
+            <button type="submit" className="hpco-pay" disabled={paying || loading || cartLoading || promoLoading || promotionQuoteLoading || deliveryLoading || !deliveryEstimate?.canCheckout || !deliveryEstimate?.expectedDeliveryDate || !addresses.length || !addressId || (isBuyNow && !buyNowIntent) || (!isBuyNow && cart.hasUnavailableItems) || (activePromotion?.code && !promotionQuote)}>
+              {paying ? <span className="hpco-spinner"/> : <CheckoutIcon name="lock"/>}<span>{paying ? "Processing..." : "Continue to payment"}</span><CheckoutIcon name="arrow"/>
+            </button>
+            <div className="hpco-payment-note"><CheckoutIcon name="lock" /> Secure payment via Razorpay</div>
           </aside>
-
         </form>
-
-      </section>
-
+      </div>
     </main>
-
   );
-
 };
-
-
 
 const CheckoutCartItem = ({ item }) => {
-
   const isCustom = item.itemType === "custom_hamper";
-
-
-
-  if (isCustom) {
-
-    const container = item.customHamper?.container;
-
-    const selected = item.customHamper?.items || [];
-
-    const image = container?.images?.[0]?.url;
-
-
-
-    return (
-
-      <div className="flex items-start gap-4">
-
-        <div className="flex h-[82px] w-[82px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-[#F4EFEA]">
-
-          {image ? (
-
-            <img
-
-              src={image}
-
-              alt={container?.name || "Custom Hamper"}
-
-              className="h-full w-full object-cover"
-
-            />
-
-          ) : (
-
-            <GiftIcon />
-
-          )}
-
-        </div>
-
-
-
-        <div className="min-w-0 flex-1">
-
-          <div className="flex flex-wrap items-center gap-2">
-
-            <p className="text-[13px] font-extrabold leading-5 text-[#24201C]">
-
-              Custom Hamper
-
-            </p>
-
-
-
-            <span className="rounded-full bg-[#FFF1E8] px-2.5 py-1 text-[8px] font-extrabold uppercase tracking-[0.07em] text-[#F47822]">
-
-              Build Your Own
-
-            </span>
-
-          </div>
-
-
-
-          <p className="mt-1 text-[11px] font-semibold text-black/42">
-
-            {container?.name || "Custom Hamper Box"}
-
-          </p>
-
-
-
-          {selected.length > 0 && (
-
-            <p className="mt-2 line-clamp-2 text-[10px] font-medium leading-5 text-black/35">
-
-              {selected
-
-                .slice(0, 3)
-
-                .map(
-
-                  (selection) =>
-
-                    `${selection.component?.name || "Hamper item"} × ${selection.quantity}`
-
-                )
-
-                .join(" · ")}
-
-              {selected.length > 3 ? ` · +${selected.length - 3} more` : ""}
-
-            </p>
-
-          )}
-
-
-
-          <p className="mt-2 text-[10px] font-semibold text-black/35">
-
-            Qty: {item.quantity}
-
-          </p>
-
-        </div>
-
-
-
-        <p className="shrink-0 text-[13px] font-extrabold text-[#171717]">
-
-          {formatCurrency(item.lineTotal)}
-
-        </p>
-
-      </div>
-
-    );
-
-  }
-
-
-
-  const image =
-
-    item.sku?.images?.[0]?.url ||
-
-    item.product?.images?.[0]?.url;
-
-
-
+  const container = item.customHamper?.container;
+  const selected = item.customHamper?.items || [];
+  const image = isCustom ? container?.images?.[0]?.url : item.sku?.images?.[0]?.url || item.product?.images?.[0]?.url;
+  const name = isCustom ? "Custom Hamper" : item.product?.name || "Gift";
+  const variant = isCustom ? container?.name || "Custom Hamper Box" : item.sku?.name;
   return (
-
-    <div className="flex items-center gap-4">
-
-      <div className="flex h-[82px] w-[82px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-[#F4EFEA]">
-
-        {image ? (
-
-          <img
-
-            src={image}
-
-            alt={item.product?.name || "Gift"}
-
-            className="h-full w-full object-cover"
-
-          />
-
-        ) : (
-
-          <GiftIcon />
-
-        )}
-
+    <article className="hpco-item">
+      <div className="hpco-item-media">{image ? <img src={image} alt={variant || name} decoding="async" loading="lazy" /> : <CheckoutIcon name="gift" />}</div>
+      <div className="hpco-item-info"><div className="hpco-item-line"><strong>{name}</strong><span className="hpco-item-price">{formatCurrency(item.lineTotal)}</span></div>{variant && <p>{variant}</p>}<p>Qty: {item.quantity}</p>
+        {isCustom && selected.length > 0 && <details className="hpco-details"><summary>What's inside ({selected.length})</summary><ul>{selected.map((selection, index) => <li key={selection.component?._id || selection.componentId || index}>{selection.component?.name || "Hamper item"} × {selection.quantity}</li>)}</ul></details>}
       </div>
-
-
-
-      <div className="min-w-0 flex-1">
-
-        <p className="line-clamp-2 text-[13px] font-extrabold leading-5 text-[#24201C]">
-
-          {item.product?.name || "Gift"}
-
-        </p>
-
-
-
-        {item.sku?.name && (
-
-          <p className="mt-1 text-[10px] font-semibold text-black/38">
-
-            {item.sku.name}
-
-          </p>
-
-        )}
-
-
-
-        <p className="mt-2 text-[10px] font-semibold text-black/35">
-
-          Qty: {item.quantity}
-
-        </p>
-
-      </div>
-
-
-
-      <p className="shrink-0 text-[13px] font-extrabold text-[#171717]">
-
-        {formatCurrency(item.lineTotal)}
-
-      </p>
-
-    </div>
-
+    </article>
   );
-
 };
 
-
-
-const CheckoutField = ({ label, children }) => (
-
-  <label className="block">
-
-    <span className="block text-[10px] font-extrabold uppercase tracking-[0.1em] text-black/42">
-
-      {label}
-
-    </span>
-
-
-
-    <div className="mt-2 flex h-[54px] items-center rounded-[14px] border border-black/[0.1] bg-[#FCFAF7] px-4 transition focus-within:border-[#F47822] focus-within:bg-white">
-
-      {children}
-
-    </div>
-
-  </label>
-
-);
-
-
-
-const SummaryRow = ({ label, value, green = false }) => (
-
-  <div className="mb-4 flex items-center justify-between gap-4 last:mb-0">
-
-    <span className="text-[12px] font-semibold text-black/48">{label}</span>
-
-
-
-    <span
-
-      className={`text-right text-[12px] font-extrabold ${
-
-        green ? "text-emerald-600" : "text-[#171717]"
-
-      }`}
-
-    >
-
-      {value}
-
-    </span>
-
-  </div>
-
-);
-
-
-
-const AddressSkeleton = () => (
-
-  <div className="rounded-[18px] border border-black/[0.06] bg-white p-5">
-
-    <div className="h-4 w-28 animate-pulse rounded bg-black/[0.07]" />
-
-    <div className="mt-4 h-4 w-4/5 animate-pulse rounded bg-black/[0.04]" />
-
-    <div className="mt-2 h-4 w-2/3 animate-pulse rounded bg-black/[0.04]" />
-
-  </div>
-
-);
-
-
-
-const GiftIcon = () => (
-
-  <svg
-
-    viewBox="0 0 24 24"
-
-    fill="none"
-
-    stroke="currentColor"
-
-    strokeWidth="1.5"
-
-    strokeLinecap="round"
-
-    strokeLinejoin="round"
-
-    className="h-6 w-6 text-[#F47822]/50"
-
-  >
-
-    <path d="M4 10h16v10H4V10Z" />
-
-    <path d="M3 7h18v4H3V7ZM12 7v13" />
-
-  </svg>
-
-);
-
-
-
-const LockIcon = () => (
-
-  <svg
-
-    viewBox="0 0 24 24"
-
-    fill="none"
-
-    stroke="currentColor"
-
-    strokeWidth="1.6"
-
-    strokeLinecap="round"
-
-    strokeLinejoin="round"
-
-    className="h-4 w-4"
-
-  >
-
-    <rect x="5" y="10" width="14" height="10" rx="2" />
-
-    <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-
-  </svg>
-
-);
-
-
+const SummaryRow = ({ label, value, green = false }) => <div className={`hpco-cost-row ${green ? "is-accent" : ""}`}><span>{label}</span><strong>{value}</strong></div>;
+
+const CheckoutIcon = ({ name }) => {
+  const paths = {
+    back: <path d="M19 12H5m6-6-6 6 6 6" />,
+    arrow: <path d="M5 12h14m-6-6 6 6-6 6" />,
+    pin: <><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></>,
+    plus: <path d="M12 5v14M5 12h14"/>,
+    edit: <><path d="m14 5 5 5M4 20l5-1L20 8a2 2 0 0 0-5-5L4 14l-1 6Z"/></>,
+    person: <><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></>,
+    truck: <><path d="M3 5h12v13H3zM15 9h4l3 4v5h-7"/><circle cx="7" cy="19" r="2" fill="currentColor" stroke="none"/><circle cx="19" cy="19" r="2" fill="currentColor" stroke="none"/></>,
+    message: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></>,
+    lock: <><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></>,
+    check: <path d="m5 12 4 4 10-10"/>,
+    tag: <><path d="M3 4h8l10 10-7 7L3 10Z"/><circle cx="7.5" cy="8" r="1"/></>,
+    gift: <><rect x="4" y="10" width="16" height="11" rx="1"/><rect x="3" y="6" width="18" height="4" rx="1"/><path d="M12 6v15m0-15C5 6 5 0 9 2c2 1 3 4 3 4s1-3 3-4c4-2 4 4-3 4Z"/></>,
+  };
+  return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
+};
 
 export default Checkout;

@@ -295,8 +295,7 @@ const useTightlyCroppedLogo = (source) => {
 
 // Collection routes use existing /gifts filter contracts: Diwali, Wedding,
 // Corporate and Festival correspond to the actual sidebar category slugs.
-// Premium has no category in the current sidebar; use price-high discovery
-// instead of linking to a non-existent category and showing zero hampers.
+// Hamper One has its own live luxury catalogue, not price-high sorting.
 const HAMPER_DROPDOWN = [
   {
     label: "All Hampers",
@@ -342,8 +341,8 @@ const HAMPER_DROPDOWN = [
   },
   {
     label: "Premium Hampers",
-    subtitle: "Elevated luxury gifting selections",
-    to: "/gifts?sort=price-high",
+    subtitle: "Exclusive Hamper One luxury editions",
+    to: "/hamper-one",
   },
 ];
 

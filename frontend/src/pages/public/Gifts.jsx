@@ -375,27 +375,14 @@ const Gifts = () => {
   // ======================================================
   useEffect(() => {
     let active = true;
-    const loadFilters = async () => {
-      const [categoryResult, collectionResult] = await Promise.allSettled([
-        api.get("/catalog/categories"),
-        api.get("/catalog/collections"),
-      ]);
-      if (!active) return;
-      if (categoryResult.status === "fulfilled") {
-        setCategories(Array.isArray(categoryResult.value.data?.categories)
-          ? categoryResult.value.data.categories : []);
-      } else {
-        console.error("Gift categories load error:", categoryResult.reason);
-      }
-      if (collectionResult.status === "fulfilled") {
-        setCollections(Array.isArray(collectionResult.value.data?.collections)
-          ? collectionResult.value.data.collections : []);
-      } else {
-        console.error("Gift collections load error:", collectionResult.reason);
-      }
-    };
-    void loadFilters();
-    return () => { active = false; };
+    const controller = new AbortController();
+    api.get("/catalog/categories?availableOnly=true&productLine=hamporium", { signal: controller.signal })
+      .then(({ data }) => { if (active) setCategories(Array.isArray(data?.categories) ? data.categories : []); })
+      .catch(error => { if (active) console.error("Gift categories load error:", error); });
+    api.get("/catalog/collections", { signal: controller.signal })
+      .then(({ data }) => { if (active) setCollections(Array.isArray(data?.collections) ? data.collections : []); })
+      .catch(error => { if (active) console.error("Gift collections load error:", error); });
+    return () => { active = false; controller.abort(); };
   }, []);
 
   // ======================================================
@@ -403,12 +390,17 @@ const Gifts = () => {
   // ======================================================
   useEffect(() => {
     let active = true;
+    const controller = new AbortController();
     const loadProducts = async () => {
       setLoading(true);
       setCatalogueError("");
       setReviewMap({});
       try {
-        const response = await api.get(`/catalog/products?${searchParams.toString()}`);
+        // Keep standard Shop Hampers separate from the exclusive Hamper One line.
+        // Preserve all existing search, category, sorting and pagination params.
+        const catalogueParams = new URLSearchParams(searchParams);
+        catalogueParams.set("productLine", "hamporium");
+        const response = await api.get(`/catalog/products?${catalogueParams.toString()}`, { signal: controller.signal });
         if (!active) return;
         const loadedProducts = Array.isArray(response.data?.products)
           ? response.data.products : [];
@@ -418,23 +410,12 @@ const Gifts = () => {
 
         // Ratings enhance the cards but must never delay category filtering.
         if (!loadedProducts.length) return;
-        void Promise.allSettled(loadedProducts.map((product) =>
-          api.get(`/reviews/product/${product._id}`, { params: { page: 1, limit: 1 } })
-        )).then((results) => {
-          if (!active) return;
-          const nextReviewMap = {};
-          results.forEach((result, index) => {
-            const product = loadedProducts[index];
-            if (!product?._id || result.status !== "fulfilled") return;
-            const summary = result.value.data?.summary;
-            if (!summary) return;
-            nextReviewMap[product._id] = {
-              averageRating: Number(summary.averageRating || 0),
-              totalReviews: Number(summary.totalReviews || 0),
-            };
-          });
-          setReviewMap(nextReviewMap);
-        });
+        const ids = loadedProducts.map(product => product._id).filter(Boolean);
+        if (ids.length) void api.get("/reviews/product-summaries", {
+          params: { ids: ids.join(",") }, signal: controller.signal,
+        }).then(({ data }) => {
+          if (active) setReviewMap(data?.summaries || {});
+        }).catch(() => { /* Ratings never block browsing. */ });
       } catch (error) {
         console.error("Gift catalogue load error:", error);
         if (active) {
@@ -448,7 +429,7 @@ const Gifts = () => {
       }
     };
     void loadProducts();
-    return () => { active = false; };
+    return () => { active = false; controller.abort(); };
   }, [searchParams, retryToken]);
 
   // ======================================================
@@ -2365,7 +2346,7 @@ const FilterPanel = ({
 }) => (
   <form className="hp-filter-shell" onSubmit={(event) => { event.preventDefault(); onApply(); }}>
     <div className="hp-filter-inner">
-      <FilterSection title="Search">
+      <div className="hp-filter-section">
         <input
           type="search"
           value={filters.search}
@@ -2380,8 +2361,9 @@ const FilterPanel = ({
           }
           placeholder="Search hampers..."
           className="hp-filter-search"
+          aria-label="Search hampers"
         />
-      </FilterSection>
+      </div>
 
       <FilterSection title="Categories">
         <FilterChoice

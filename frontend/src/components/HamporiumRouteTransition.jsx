@@ -213,6 +213,12 @@ export const runHamporiumUiTransition = (onCovered) => {
 
 export const runHamporiumRouteTransition = (to, navigate) => {
   if (typeof navigate !== "function") return false;
+  // Browsing must not wait for the decorative ribbon. These pages have
+  // their own loading skeletons, so start their fetch as soon as clicked.
+  if (typeof to === "string" && /^\/(?:gifts|custom-hamper|products)(?:[/?#]|$)/.test(to)) {
+    navigate(to);
+    return true;
+  }
   return runHamporiumUiTransition(() => navigate(to));
 };
 

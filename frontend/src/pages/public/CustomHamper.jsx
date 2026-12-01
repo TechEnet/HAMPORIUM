@@ -154,6 +154,8 @@ const categoryThumbnailUrl = (url) => {
   return url.replace("/image/upload/", "/image/upload/f_auto,q_auto,w_96,h_96,c_fill/");
 };
 
+const EMPTY_RANKS = Object.freeze({});
+
 const CustomHamper = () => {
   const navigate = useNavigate();
   const navigateWithRibbon = (to) =>
@@ -183,12 +185,20 @@ const CustomHamper = () => {
     : "other";
 
   const [containers, setContainers] = useState([]);
+  const [popularityState, setPopularityState] = useState({ key: null, rows: {} });
+  const [recommendationState, setRecommendationState] = useState({ key: null, rows: {} });
   const [contentComponents, setContentComponents] = useState([]);
   const [decorativeComponents, setDecorativeComponents] = useState([]);
   const [containerId, setContainerId] = useState("");
   const [selectedItems, setSelectedItems] = useState([]);
   const [selectedDecorations, setSelectedDecorations] = useState([]);
   const [configuration, setConfiguration] = useState(null);
+  const [validatedKey, setValidatedKey] = useState("");
+  const validationKey = JSON.stringify([channel, containerId, selectedItems, selectedDecorations]);
+  const configurationCurrent = validatedKey === validationKey;
+  const recommendationKey = `${channel}|${containerId}`;
+  const recommendationRows = recommendationState.key === recommendationKey ? recommendationState.rows : EMPTY_RANKS;
+  const popularityRows = popularityState.key === channel ? popularityState.rows : EMPTY_RANKS;
   const [personalization, setPersonalization] = useState(
     emptyPersonalization
   );
@@ -206,6 +216,7 @@ const CustomHamper = () => {
   const [decorationPage, setDecorationPage] = useState(1);
 
   const [loading, setLoading] = useState(true);
+  const [boxesReady, setBoxesReady] = useState(false);
   const [validating, setValidating] = useState(false);
   const [selectionPending, setSelectionPending] = useState(false);
   const [addingToCart, setAddingToCart] = useState(false);
@@ -584,8 +595,8 @@ const CustomHamper = () => {
       }
 
       const recommendationPriority = (component) => {
-        if (component.recommendation?.source === "container") return 2;
-        if (component.recommendation?.source === "overall") return 1;
+        if (recommendationRows[component._id]?.source === "container") return 2;
+        if (recommendationRows[component._id]?.source === "overall") return 1;
         return 0;
       };
 
@@ -597,8 +608,8 @@ const CustomHamper = () => {
       }
 
       const recommendationScoreDiff =
-        Number(right.recommendation?.score || 0) -
-        Number(left.recommendation?.score || 0);
+        Number(recommendationRows[right._id]?.score || 0) -
+        Number(recommendationRows[left._id]?.score || 0);
 
       if (recommendationScoreDiff !== 0) {
         return recommendationScoreDiff;
@@ -608,6 +619,7 @@ const CustomHamper = () => {
     });
   }, [
     contentComponents,
+    recommendationRows,
     search,
     categoryFilter,
     subcategoryFilter,
@@ -823,51 +835,65 @@ const CustomHamper = () => {
   }, [personalization]);
 
   useEffect(() => {
+    // Editing waits for the saved cart line instead of downloading twice.
+    if (isEditingCartHamper && !editCartItem) {
+      setLoading(false);
+      return undefined;
+    }
+    const controller = new AbortController();
+    let active = true;
     const loadBuilderData = async () => {
       setLoading(true);
+      setBoxesReady(false);
       setError("");
+      setValidatedKey("");
+      setContainers([]);
+      setContentComponents([]);
+      setDecorativeComponents([]);
+      if (!isEditingCartHamper) {
+        setContainerId("");
+        setMobileStep(1);
+        setSelectedItems([]);
+        setSelectedDecorations([]);
+        setConfiguration(null);
+        setPersonalization(emptyPersonalization());
+        setPersonalizationError("");
+        setSelectionPending(false);
+        setEditLoading(false);
+      }
 
       try {
         // V11.1: ask the backend for the complete imported builder catalogue.
         // Normal storefront endpoints stay strict; only Custom Hamper uses this
         // broader visibility mode.
-        const containerParams = new URLSearchParams({
-          builderCatalog: "1",
-        });
-
+        const containerParams = new URLSearchParams({ builderCatalog: "1", includePopularity: "0" });
+        const componentParams = new URLSearchParams({ builderCatalog: "1" });
         if (channel) {
           containerParams.set("channel", channel);
+          componentParams.set("channel", channel);
         }
-
-        const buildComponentUrl = (hamperRole) => {
-          const params = new URLSearchParams({
-            hamperRole,
-            builderCatalog: "1",
+        const containerRequest = api.get(`/catalog/containers?${containerParams}`, { signal: controller.signal })
+          .then(response => {
+            const rows = response.data.containers || [];
+            if (active) {
+              setContainers(rows);
+              if (!isEditingCartHamper) {
+                const mobileFirstChoice = typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
+                setContainerId(mobileFirstChoice ? "" : rows[0]?._id || "");
+                setBoxesReady(true);
+              }
+            }
+            return response;
           });
-
-          if (channel) {
-            params.set("channel", channel);
-          }
-
-          return `/catalog/components?${params.toString()}`;
-        };
-
-        const [
-          containerResponse,
-          contentResponse,
-          decorationResponse,
-        ] = await Promise.all([
-          api.get(`/catalog/containers?${containerParams.toString()}`),
-          api.get(buildComponentUrl("content")),
-          api.get(buildComponentUrl("decoration")),
+        const [, componentResponse] = await Promise.all([
+          containerRequest,
+          api.get(`/catalog/components?${componentParams}`, { signal: controller.signal }),
         ]);
+        if (!active) return;
+        const rows = componentResponse.data.components || [];
+        const loadedContentComponents = rows.filter(component => (component.hamperRole || "content") === "content");
+        const loadedDecorativeComponents = rows.filter(component => component.hamperRole === "decoration");
 
-        const loadedContainers = containerResponse.data.containers || [];
-        const loadedContentComponents = contentResponse.data.components || [];
-        const loadedDecorativeComponents =
-          decorationResponse.data.components || [];
-
-        setContainers(loadedContainers);
         setContentComponents(loadedContentComponents);
         setDecorativeComponents(loadedDecorativeComponents);
 
@@ -986,27 +1012,10 @@ const CustomHamper = () => {
           }
 
           setEditLoading(false);
-        } else {
-          const mobileFirstChoice =
-            typeof window !== "undefined" &&
-            window.matchMedia("(max-width: 767px)").matches;
-
-          setContainerId(
-            mobileFirstChoice ? "" : loadedContainers[0]?._id || ""
-          );
-          setMobileStep(1);
-          setSelectedItems([]);
-          setSelectedDecorations([]);
-          setConfiguration(null);
-          setPersonalization(emptyPersonalization());
-          setPersonalizationError("");
-          setSelectionPending(false);
-
-          if (!isEditingCartHamper) {
-            setEditLoading(false);
-          }
         }
       } catch (requestError) {
+        if (!active) return;
+        controller.abort();
         setError(
           requestError.response?.data?.message ||
             "Unable to load custom hamper options"
@@ -1016,57 +1025,43 @@ const CustomHamper = () => {
           setEditLoading(false);
         }
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     loadBuilderData();
+    return () => { active = false; controller.abort(); };
   }, [channel, editCartItem, isEditingCartHamper]);
 
   useEffect(() => {
     setOrderMode(requestedMode);
   }, [requestedMode]);
 
-  // V51: Once a box is selected, refresh only the content catalogue with
-  // purchase-backed recommendations for that specific container. The existing
-  // compatibility validator remains the source of truth for whether an item can
-  // actually be added to the current configuration.
+  // Social proof never blocks the catalogue. Fetch metadata only, and keep it
+  // separate from stock/pricing/capacity state so it cannot trigger validation.
   useEffect(() => {
-    if (!containerId) return;
+    if (loading || editLoading || !containers.length) return undefined;
+    const controller = new AbortController();
+    let active = true;
+    const params = new URLSearchParams({ builderCatalog: "1", popularityOnly: "1" });
+    if (channel) params.set("channel", channel);
+    api.get(`/catalog/containers?${params}`, { signal: controller.signal })
+      .then(({ data }) => { if (active) setPopularityState({ key: channel, rows: data?.popularity || {} }); })
+      .catch(() => {});
+    return () => { active = false; controller.abort(); };
+  }, [channel, loading, editLoading, containers.length]);
 
-    let cancelled = false;
-
-    const loadBoxRecommendations = async () => {
-      try {
-        const params = new URLSearchParams({
-          hamperRole: "content",
-          builderCatalog: "1",
-          recommendForContainer: containerId,
-        });
-
-        if (channel) {
-          params.set("channel", channel);
-        }
-
-        const response = await api.get(
-          `/catalog/components?${params.toString()}`
-        );
-
-        if (!cancelled) {
-          setContentComponents(response.data?.components || []);
-        }
-      } catch {
-        // Recommendation data is enhancement-only. Keep the already-loaded
-        // catalogue and the existing physical-fit flow if this request fails.
-      }
-    };
-
-    loadBoxRecommendations();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [containerId, channel]);
+  useEffect(() => {
+    if (loading || editLoading || mobileStep === 1 || !containerId || !contentComponents.length) return undefined;
+    const controller = new AbortController();
+    let active = true;
+    const params = new URLSearchParams({ hamperRole: "content", builderCatalog: "1", recommendForContainer: containerId, recommendationsOnly: "1" });
+    if (channel) params.set("channel", channel);
+    api.get(`/catalog/components?${params}`, { signal: controller.signal })
+      .then(({ data }) => { if (active) setRecommendationState({ key: recommendationKey, rows: data?.recommendations || {} }); })
+      .catch(() => {});
+    return () => { active = false; controller.abort(); };
+  }, [recommendationKey, channel, containerId, loading, editLoading, mobileStep === 1, contentComponents.length]);
 
   useEffect(() => {
     if (!isMobileWizard) return;
@@ -1088,9 +1083,16 @@ const CustomHamper = () => {
   }, [channel]);
 
   useEffect(() => {
-    if (!containerId) {
+    if (loading || editLoading || !containerId) {
       setConfiguration(null);
+      setValidatedKey("");
+      setValidating(false);
       return;
+    }
+
+    if (mobileStep === 1) {
+      setValidating(false);
+      return undefined;
     }
 
     // Imported procurement boxes can be real catalogue boxes while still
@@ -1117,9 +1119,10 @@ const CustomHamper = () => {
     }
 
     let cancelled = false;
+    const controller = new AbortController();
+    setValidating(true);
 
     const timer = window.setTimeout(async () => {
-      setValidating(true);
 
       try {
         const response = await api.post(
@@ -1132,16 +1135,19 @@ const CustomHamper = () => {
               (component) => component._id
             ),
             channel: channel || undefined,
-          }
+          },
+          { signal: controller.signal }
         );
 
         if (!cancelled) {
           setConfiguration(response.data.configuration || null);
+          setValidatedKey(validationKey);
           setError("");
         }
       } catch (requestError) {
         if (!cancelled) {
           setConfiguration(null);
+          setValidatedKey("");
           setError(
             requestError.response?.data?.message ||
               "Unable to validate this hamper"
@@ -1157,9 +1163,14 @@ const CustomHamper = () => {
 
     return () => {
       cancelled = true;
+      controller.abort();
       window.clearTimeout(timer);
     };
   }, [
+    loading,
+    editLoading,
+    mobileStep === 1,
+    validationKey,
     containerId,
     selectedContainer,
     selectedItems,
@@ -1229,7 +1240,7 @@ const CustomHamper = () => {
     const currentQuantity = selectedMap.get(component._id) || 0;
     const candidate = candidateMap.get(String(component._id));
 
-    if (selectionPending || validating || !configuration) return;
+    if (selectionPending || validating || !configuration || !configurationCurrent) return;
     if (component.builderStatus?.selectable === false) return;
 
     if (
@@ -1433,7 +1444,7 @@ const CustomHamper = () => {
     if (
       !containerId ||
       selectedItems.length === 0 ||
-      !configuration?.orderable
+      (!configurationCurrent || !configuration?.orderable)
     ) {
       setCartError(
         isEditingCartHamper
@@ -1498,7 +1509,7 @@ const CustomHamper = () => {
     if (
       !containerId ||
       selectedItems.length === 0 ||
-      !configuration?.orderable
+      (!configurationCurrent || !configuration?.orderable)
     ) {
       setCartError(
         "Choose at least one hamper item and make sure the hamper is Ready before requesting a quotation."
@@ -1566,13 +1577,14 @@ const CustomHamper = () => {
     }
   };
 
-  if (loading || editLoading) {
+  if (editLoading || (loading && (!boxesReady || isEditingCartHamper || mobileStep !== 1))) {
     return <CustomHamperSkeleton />;
   }
 
   const canAddToCart =
     Boolean(containerId) &&
     selectedItems.length > 0 &&
+    configurationCurrent &&
     Boolean(configuration?.orderable) &&
     !validating &&
     !selectionPending &&
@@ -1581,6 +1593,7 @@ const CustomHamper = () => {
   const canRequestQuote =
     Boolean(containerId) &&
     selectedItems.length > 0 &&
+    configurationCurrent &&
     Boolean(configuration?.orderable) &&
     Boolean(bulkRequiredDate) &&
     Number.isInteger(Number(bulkQuantity)) &&
@@ -3766,7 +3779,7 @@ const CustomHamper = () => {
                     {containers.map((container) => (
                       <div key={container._id} className="min-w-0">
                         <V7ContainerCard
-                          container={container}
+                          container={{ ...container, popularity: popularityRows[container._id] || null }}
                           active={container._id === containerId}
                           onClick={() => {
                             if (container._id === containerId) return;
@@ -3860,7 +3873,7 @@ const CustomHamper = () => {
                           checking={validating || selectionPending}
                           fitLeft={Number(candidate?.maxAdditionalQuantity || 0)}
                           recommendation={
-                            cannotAddMore ? null : component.recommendation || null
+                            cannotAddMore ? null : recommendationRows[component._id] || null
                           }
                           onMinus={() => decrementItem(component)}
                           onPlus={() => incrementItem(component)}

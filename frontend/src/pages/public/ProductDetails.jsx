@@ -299,6 +299,7 @@ const ProductDetails = () => {
     ======================================================= */
     useEffect(() => {
         let active = true;
+        const controller = new AbortController();
         const loadProduct = async () => {
             setLoading(true);
             setError("");
@@ -310,7 +311,7 @@ const ProductDetails = () => {
             setDeliveryResult(null);
             setDeliveryError("");
             try {
-                const response = await api.get(`/catalog/products/${slug}`);
+                const response = await api.get(`/catalog/products/${slug}`, { signal: controller.signal });
                 const loadedProduct = response.data
                     ?.product;
                 if (!active)
@@ -343,7 +344,7 @@ const ProductDetails = () => {
             }
         };
         void loadProduct();
-        return () => { active = false; };
+        return () => { active = false; controller.abort(); };
     }, [slug]);
     /* =======================================================
        PRODUCT VIEW ANALYTICS
