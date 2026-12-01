@@ -339,6 +339,18 @@ const RouteLoading = () => (
 );
 const LazyRoute = ({ page: Page }) => {
   const { pathname } = useLocation();
+
+  // Home must suspend at PublicLayout, not here. This keeps the homepage
+  // footer out of the first paint until the actual Home chunk has committed.
+  if (Page === Home) {
+    return (
+      <RouteLoadBoundary resetKey={pathname}>
+        <Page />
+        <HomeFirstPaintScroll />
+      </RouteLoadBoundary>
+    );
+  }
+
   return <RouteLoadBoundary resetKey={pathname}><Suspense fallback={<RouteLoading />}><Page /></Suspense></RouteLoadBoundary>;
 };
 const renderRoute = (page) => <LazyRoute page={page} />;
@@ -390,27 +402,38 @@ const RouteIntentPrefetch = () => {
   return null;
 };
 
+// Navigation resets must be instant and synchronous, not a visible animation.
+const resetPageScroll = () => {
+  window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  const targets = new Set([
+    document.scrollingElement,
+    document.getElementById("root"),
+    ...document.querySelectorAll("main, [role='main']"),
+  ]);
+  for (const element of targets) {
+    if (element && (element.scrollTop || element.scrollLeft)) {
+      element.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
+  }
+};
+
 const ScrollToTop = () => {
   const location = useLocation();
   useLayoutEffect(() => {
     if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
   }, []);
   useLayoutEffect(() => {
-    // Reset document and known content scrollers, not every element in the DOM.
-    const reset = () => {
-      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-      const root = document.getElementById("root");
-      const targets = [root, ...document.querySelectorAll("main, [role='main']")];
-      for (const element of targets) {
-        if (element && (element.scrollTop || element.scrollLeft)) {
-          element.scrollTo({ top: 0, left: 0, behavior: "instant" });
-        }
-      }
-    };
-    reset();
-    const frame = requestAnimationFrame(reset);
-    return () => cancelAnimationFrame(frame);
+    resetPageScroll();
   }, [location.pathname, location.search, location.hash, location.key]);
+  return null;
+};
+
+// Runs only when Home's actual Suspense content commits, before paint.
+// No timeout, repeated scroll listener or forced scroll after the page is ready.
+const HomeFirstPaintScroll = () => {
+  useLayoutEffect(() => {
+    resetPageScroll();
+  }, []);
   return null;
 };
 
