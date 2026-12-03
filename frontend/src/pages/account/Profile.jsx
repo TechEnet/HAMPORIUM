@@ -1,5 +1,5 @@
 
-// HAMPORIUM Customer Profile — clean ecommerce account layout.
+// HAMPORIUM Customer Profile V2 - compact premium account workspace.
 // Replace: frontend/src/pages/account/Profile.jsx
 // Keeps existing /users/me PATCH and embedded AddressManager intact.
 // Account navigation already lives in AccountLayout.jsx; do not duplicate it here.
@@ -74,32 +74,29 @@ const Profile = () => {
     <main className="hmp-account-profile">
       <style>{PROFILE_CSS}</style>
 
-      <header className="hmp-ap-heading">
-        <div>
-          <p className="hmp-ap-overline">MY ACCOUNT</p>
-          <h1>My Profile</h1>
-          <p className="hmp-ap-subtitle">Manage your personal details and addresses.</p>
-        </div>
-      </header>
-
-      <div className="hmp-ap-user" aria-label="Account details">
-        <span className="hmp-ap-avatar" aria-hidden="true">{initials}</span>
-        <div className="hmp-ap-user-info">
-          <strong>{user?.name || "Customer"}</strong>
-          <span>{user?.email || "Your HAMPORIUM account"}</span>
-        </div>
-      </div>
+      <h1 className="hmp-ap-sr-only" data-type="small">My Profile</h1>
 
       <section className="hmp-ap-section" aria-labelledby="hmp-ap-personal-heading">
+        <div className="hmp-ap-user" aria-label="Account details">
+          <span className="hmp-ap-avatar" aria-hidden="true">{initials || "C"}</span>
+          <div className="hmp-ap-user-info">
+            <span className="hmp-ap-account-label">Your account</span>
+            <strong>{user?.name || "Customer"}</strong>
+          </div>
+          <span className="hmp-ap-user-decoration" aria-hidden="true"><UserIcon /></span>
+        </div>
         <div className="hmp-ap-section-head">
-          <h2 id="hmp-ap-personal-heading">Personal Information</h2>
+          <div className="hmp-ap-heading-group">
+            <span className="hmp-ap-heading-icon"><UserIcon /></span>
+            <h2 id="hmp-ap-personal-heading" data-type="small">Personal information</h2>
+          </div>
           {!editing && (
             <button type="button" className="hmp-ap-link" onClick={beginEdit}>
-              <PencilIcon /> Edit
+              <PencilIcon /> Edit details
             </button>
           )}
         </div>
-
+        <div className="hmp-ap-section-body">
         {message && (
           <p className="hmp-ap-message is-success" role="status">
             <CheckIcon /> {message}
@@ -168,19 +165,20 @@ const Profile = () => {
         ) : (
           <dl className="hmp-ap-details">
             <div>
-              <dt>Full Name</dt>
+              <dt><UserIcon /> Full name</dt>
               <dd>{user?.name || "Not added"}</dd>
             </div>
             <div>
-              <dt>Phone Number</dt>
+              <dt><PhoneIcon /> Phone number</dt>
               <dd>{user?.phone || "Not added"}</dd>
             </div>
             <div className="hmp-ap-email-detail">
-              <dt>Email Address</dt>
+              <dt><MailIcon /> Email address</dt>
               <dd>{user?.email || "Not available"}</dd>
             </div>
           </dl>
         )}
+        </div>
       </section>
 
       {/* Reuse the original address manager. No API or modal changes. */}
@@ -210,186 +208,102 @@ const Icon = ({ children }) => (
 const PencilIcon = () => (
   <Icon><path d="m15 5 4 4M4 20l4.5-.9L19.5 8.1a2.12 2.12 0 0 0-3-3L5.4 16.2 4 20Z" /></Icon>
 );
+const UserIcon = () => <Icon><circle cx="12" cy="8" r="3.5" /><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2" /></Icon>;
+const PhoneIcon = () => <Icon><path d="M8 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-3l-5-2-2 2a13 13 0 0 1-6-6l2-2-2-5Z" /></Icon>;
+const MailIcon = () => <Icon><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></Icon>;
 const CheckIcon = () => <Icon><path d="m5 12 4 4L19 6" /></Icon>;
 const AlertIcon = () => <Icon><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 17h.01" /></Icon>;
 
 const PROFILE_CSS = `
   .hmp-account-profile {
-    --hmp-ap-ink: #252525;
-    --hmp-ap-secondary: #6f6f6f;
-    --hmp-ap-rule: #dededb;
-    --hmp-ap-accent: #d76b24;
-    width: 100%;
-    max-width: 1080px;
-    margin: 0 auto;
-    padding: 0 0 52px;
-    font-family: 'Manrope', Arial, sans-serif;
-    color: var(--hmp-ap-ink);
-    -webkit-font-smoothing: antialiased;
+    --ap-ink:#292B26; --ap-muted:#68685F; --ap-line:#E6E2D9;
+    --ap-gold:#967744; --ap-paper:#FFFFFF; --ap-soft:#F8F6F1;
+    display:grid; gap:18px; width:100%; min-width:0; max-width:1400px;
+    margin:0 auto; padding:0 0 40px; color:var(--ap-ink);
+    font-family:var(--hmp-font, 'Manrope', Arial, sans-serif); font-size:14px; line-height:1.5;
   }
-  .hmp-account-profile *,
-  .hmp-account-profile *::before,
-  .hmp-account-profile *::after { box-sizing: border-box; }
-
-  /* Clean, borderless page heading — no separate card. */
-  .hmp-ap-heading { margin: 4px 0 24px; }
-  .hmp-ap-overline {
-    margin: 0 0 8px;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: .13em;
-    color: #9d7f53;
+  .hmp-account-profile *,.hmp-account-profile *::before,.hmp-account-profile *::after {box-sizing:border-box;}
+  .hmp-account-profile .hmp-ap-sr-only {position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;padding:0!important;margin:-1px!important;border:0!important;}
+  .hmp-account-profile :is(a,button,input,select,textarea):focus-visible {outline:2px solid #A48650;outline-offset:3px;}
+  .hmp-ap-section {min-width:0;background:var(--ap-paper);border:1px solid var(--ap-line);border-radius:14px;box-shadow:0 3px 16px #292B2605;}
+  .hmp-ap-user {position:relative;display:flex;align-items:center;gap:16px;min-width:0;padding:20px clamp(18px,3vw,30px);background:linear-gradient(112deg,#23251F,#373B30);border-radius:13px 13px 0 0;color:#FAF8F4;isolation:isolate;overflow:hidden;}
+  .hmp-ap-user::after {content:'';position:absolute;z-index:-1;right:-32px;top:-115px;width:280px;height:280px;border:1px solid #CBB48425;border-radius:50%;box-shadow:0 0 0 23px #CBB4840A,0 0 0 46px #CBB48408;pointer-events:none;}
+  .hmp-ap-avatar {display:grid;place-items:center;width:56px;height:56px;flex:0 0 56px;border-radius:50%;background:#E8D6B4;color:#3A3225;border:1px solid #F6E5C2;font-size:20px;font-weight:600;line-height:1;}
+  .hmp-ap-user-info {display:grid;gap:3px;min-width:0;flex:1;}
+  .hmp-ap-user-info .hmp-ap-account-label {font-size:11px;color:#D6C8AC;line-height:1.5;}
+  html body #root .hmp-account-profile .hmp-ap-user-info strong {font-size:19px!important;line-height:1.4!important;font-weight:600!important;letter-spacing:0!important;overflow-wrap:anywhere;color:#FAF8F4;}
+  .hmp-ap-user-decoration {display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border:1px solid #D6C8AC40;border-radius:10px;color:#D6C8AC;}
+  .hmp-ap-user-decoration svg {width:22px;height:22px;}
+  .hmp-ap-section-head {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:15px clamp(18px,3vw,26px);border-bottom:1px solid var(--ap-line);}
+  .hmp-ap-heading-group {display:flex;align-items:center;gap:10px;min-width:0;}
+  .hmp-ap-heading-icon {display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;background:#F1EBDF;color:var(--ap-gold);border-radius:9px;}
+  html body #root .hmp-account-profile .hmp-ap-section-head h2,
+  html body #root .hmp-account-profile .hmp-ap-addresses > section > div:first-of-type h2 {font-size:16px!important;line-height:1.4!important;font-weight:600!important;letter-spacing:0!important;margin:0!important;text-wrap:wrap;}
+  .hmp-ap-section-body {padding:20px clamp(18px,3vw,26px) 24px;min-width:0;}
+  .hmp-ap-link,.hmp-ap-save,.hmp-ap-cancel {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:9px 14px;border:1px solid #DCD6C9;border-radius:8px;background:#fff;color:#524934;cursor:pointer;transition:background .2s,border-color .2s;color:#514735;}
+  html body #root .hmp-account-profile .hmp-ap-section button:is(.hmp-ap-link,.hmp-ap-save,.hmp-ap-cancel):not([aria-label]):not([title]),
+  html body #root .hmp-account-profile .hmp-ap-section button:is(.hmp-ap-link,.hmp-ap-save,.hmp-ap-cancel) {font-size:13px!important;font-weight:600!important;line-height:1.4!important;letter-spacing:0!important;text-transform:none!important;}
+  .hmp-ap-link:hover,.hmp-ap-cancel:hover {background:#F5F1E8;border-color:#BAA57E;}
+  .hmp-ap-details,.hmp-ap-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px;margin:0;}
+  .hmp-ap-details > div {min-width:0;padding:14px 15px;border:1px solid #EAE7DF;background:#FAF9F6;border-radius:9px;}
+  .hmp-ap-details dt,.hmp-ap-email-row > span,.hmp-ap-field > span {display:flex;align-items:center;gap:7px;margin:0 0 8px;color:var(--ap-muted);font-size:12px;font-weight:500;line-height:1.5;}
+  .hmp-ap-details dt svg {color:var(--ap-gold);flex:none;}
+  .hmp-ap-details dd {margin:0;color:var(--ap-ink);font-size:14px;font-weight:600;line-height:1.5;overflow-wrap:anywhere;}
+  .hmp-ap-field {display:block;min-width:0;}
+  html body #root .hmp-account-profile .hmp-ap-field input {display:block;width:100%;min-width:0;height:44px;padding:10px 13px;border:1px solid #DDD8CE;border-radius:8px;background:#fff;color:var(--ap-ink);font-size:16px!important;font-weight:400!important;line-height:1.4!important;letter-spacing:0!important;}
+  .hmp-ap-field input:focus {border-color:#A48650;outline:none;box-shadow:0 0 0 3px #B79B6A20;}
+  .hmp-ap-field input:disabled {opacity:.65;cursor:wait;}
+  .hmp-ap-email-row {margin-top:16px;padding:13px 15px;border:1px solid #EAE7DF;border-radius:9px;background:#FAF9F6;min-width:0;}
+  html body #root .hmp-account-profile .hmp-ap-email-row strong {display:block;font-size:14px!important;font-weight:600!important;overflow-wrap:anywhere;}
+  html body #root .hmp-account-profile .hmp-ap-email-row small {display:block;margin-top:4px;font-size:12px!important;letter-spacing:0!important;color:var(--ap-muted);line-height:1.5!important;}
+  .hmp-ap-actions {display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:18px;}
+  .hmp-ap-save {background:#252823;color:#fff;border-color:#252823;min-width:132px;min-height:44px;}
+  .hmp-ap-save:hover:not(:disabled) {background:#404337;border-color:#404337;}
+  .hmp-ap-save:disabled,.hmp-ap-cancel:disabled {opacity:.55;cursor:wait;}
+  html body #root .hmp-account-profile p.hmp-ap-message {display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:11px 13px;border-radius:8px;font-size:13px!important;line-height:1.5!important;letter-spacing:0!important;}
+  .hmp-ap-message svg {flex:none;}
+  .hmp-ap-message.is-success {color:#216B48;background:#EDF7F0;}
+  .hmp-ap-message.is-error {color:#A33230;background:#FFF0EE;}
+  /* Style the embedded address list without changing its APIs, form or modal. */
+  .hmp-ap-addresses {min-width:0;}
+  .hmp-account-profile .hmp-ap-addresses > section {margin:0!important;padding:0 20px 18px!important;background:#fff;border:1px solid var(--ap-line)!important;border-radius:14px;box-shadow:0 3px 16px #292B2605;min-width:0;}
+  .hmp-ap-addresses > section > div:first-of-type {display:flex!important;flex-direction:row!important;flex-wrap:wrap;justify-content:space-between;align-items:center!important;gap:12px!important;margin:0 -20px;padding:16px 20px!important;border-bottom:1px solid var(--ap-line);}
+  .hmp-ap-addresses > section > div:first-of-type > div > p:first-child {display:none;}
+  .hmp-ap-addresses > section > div:first-of-type > div {min-width:0;}
+  html body #root .hmp-account-profile .hmp-ap-addresses > section button:not([aria-label]):not([title]):not([class*="price"]),
+  html body #root .hmp-account-profile .hmp-ap-addresses > section button {font-size:13px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;}
+  .hmp-ap-addresses > section > div:first-of-type > button {padding:9px 13px!important;min-height:40px;border:1px solid #DCD6C9;border-radius:8px;color:#514735;background:#fff;}
+  .hmp-ap-addresses > section .address-link:hover {transform:none;}
+  .hmp-ap-addresses > section .address-link::after {display:none;}
+  .hmp-ap-addresses > section article {display:flex!important;flex-wrap:wrap;align-items:flex-start!important;gap:14px 20px!important;padding:17px!important;margin-top:12px;border:1px solid var(--ap-line)!important;border-radius:9px;background:#FAF9F6;min-width:0;}
+  .hmp-ap-addresses > section article > div:first-child {flex:0 1 112px;min-width:0;}
+  .hmp-ap-addresses > section article > div:nth-child(2) {flex:1 1 min(100%,230px);min-width:0;}
+  .hmp-ap-addresses > section article > div:last-child {display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;flex-wrap:wrap;}
+  .hmp-ap-addresses > section article > div:last-child button {min-height:34px;padding:6px 10px;border:1px solid var(--ap-line);border-radius:6px;background:#fff;}
+  html body #root .hmp-account-profile .hmp-ap-addresses > section article p {font-size:13px!important;line-height:1.6!important;letter-spacing:0!important;overflow-wrap:anywhere;}
+  html body #root .hmp-account-profile .hmp-ap-addresses > section article > div:nth-child(2) > p:first-child {font-size:14px!important;font-weight:600!important;}
+  html body #root .hmp-account-profile .hmp-ap-addresses > section article > div:first-child > p {font-size:11px!important;font-weight:600!important;letter-spacing:0!important;}
+  .hmp-ap-addresses > section > button {border:0!important;min-height:155px!important;padding:22px 12px;}
+  html body #root .hmp-account-profile .hmp-ap-addresses > section > button p {font-size:13px!important;line-height:1.5!important;letter-spacing:0!important;}
+  html body #root .hmp-account-profile .hmp-ap-addresses > section > button p:first-of-type {font-size:15px!important;font-weight:600!important;}
+  /* Address modal headings also resist the global marketing heading scale. */
+  html body #root .hmp-account-profile .hmp-ap-addresses h3 {font-size:17px!important;font-weight:600!important;line-height:1.4!important;letter-spacing:0!important;}
+  @media(max-width:600px){
+    .hmp-account-profile {gap:14px;padding-bottom:30px;}
+    .hmp-ap-user {padding:17px 16px;gap:12px;}
+    .hmp-ap-avatar {width:48px;height:48px;flex-basis:48px;font-size:17px;}
+    .hmp-ap-user-decoration {display:none;}
+    html body #root .hmp-account-profile .hmp-ap-user-info strong {font-size:17px!important;}
+    .hmp-ap-section-head,.hmp-ap-section-body {padding:14px 15px;}
+    .hmp-ap-details,.hmp-ap-fields {grid-template-columns:1fr;gap:10px;}
+    .hmp-ap-details > div {padding:12px 13px;}
+    .hmp-account-profile .hmp-ap-addresses > section {padding:0 14px 14px!important;}
+    .hmp-ap-addresses > section > div:first-of-type {margin:0 -14px;padding:13px 14px!important;}
+    .hmp-ap-addresses > section article {padding:13px!important;gap:10px!important;}
+    .hmp-ap-addresses > section article > div:first-child {flex:1 1 100%;}
+    .hmp-ap-addresses > section article > div:last-child {flex:1 1 100%;}
   }
-  .hmp-ap-heading h1 {
-    margin: 0;
-    font-size: clamp(26px, 2.8vw, 34px);
-    font-weight: 750;
-    letter-spacing: -.035em;
-    line-height: 1.2;
-  }
-  .hmp-ap-subtitle { margin: 7px 0 0; color: var(--hmp-ap-secondary); font-size: 13px; line-height: 1.6; }
-
-  /* Simple customer row, not a banner/card. */
-  .hmp-ap-user {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    padding: 0 0 25px;
-    border-bottom: 1px solid var(--hmp-ap-rule);
-  }
-  .hmp-ap-avatar {
-    display: grid;
-    place-items: center;
-    width: 54px;
-    height: 54px;
-    flex: 0 0 54px;
-    border: 1px solid rgba(183,155,106,.36);
-    border-radius: 50%;
-    background: #f1e9db;
-    color: #6b4b22;
-    font-size: 17px;
-    font-weight: 800;
-  }
-  .hmp-ap-user-info { display:flex; flex-direction:column; min-width:0; gap:3px; }
-  .hmp-ap-user-info strong { font-size: 17px; font-weight: 750; line-height: 1.35; overflow-wrap: anywhere; }
-  .hmp-ap-user-info span { color: var(--hmp-ap-secondary); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
-
-  .hmp-ap-section { padding: 27px 0 32px; border-bottom: 1px solid var(--hmp-ap-rule); }
-  .hmp-ap-section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 25px; }
-  .hmp-ap-section-head h2 { margin: 0; font-size: 19px; font-weight: 750; line-height: 1.3; letter-spacing: -.02em; }
-  .hmp-ap-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    border: 0;
-    padding: 8px 1px;
-    background: none;
-    color: #ad5b22;
-    font: 700 13px 'Manrope', Arial, sans-serif;
-    cursor: pointer;
-  }
-  .hmp-ap-link:hover { color: #7e3c12; text-decoration: underline; text-underline-offset: 4px; }
-  .hmp-ap-link:focus-visible, .hmp-ap-save:focus-visible, .hmp-ap-cancel:focus-visible {
-    outline: 2px solid var(--hmp-ap-accent); outline-offset: 3px;
-  }
-
-  /* View mode: readable values and simple row separation. */
-  .hmp-ap-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 32px; margin: 0; }
-  .hmp-ap-details > div { min-width:0; }
-  .hmp-ap-details dt, .hmp-ap-email-row > span {
-    display: block;
-    margin-bottom: 8px;
-    color: #737373;
-    font-size: 12px;
-    font-weight: 600;
-  }
-  .hmp-ap-details dd {
-    margin: 0;
-    color: #292929;
-    font-size: 14px;
-    font-weight: 650;
-    line-height: 1.55;
-    overflow-wrap: anywhere;
-  }
-  .hmp-ap-email-detail { grid-column: 1 / -1; }
-
-  /* Edit mode: plain ecommerce inputs, no surrounding cards. */
-  .hmp-ap-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 24px; max-width:820px; }
-  .hmp-ap-field { display:block; min-width:0; }
-  .hmp-ap-field > span { display:block; margin-bottom:8px; color:#525252; font-size:12px; font-weight:700; }
-  .hmp-ap-field input {
-    display: block;
-    width: 100%;
-    height: 45px;
-    padding: 10px 13px;
-    border: 1px solid #d4d2cd;
-    border-radius: 4px;
-    background: #fff;
-    color: #252525;
-    outline: none;
-    font: 600 13px 'Manrope', Arial, sans-serif;
-    transition: border-color .2s ease, box-shadow .2s ease;
-  }
-  .hmp-ap-field input:focus { border-color: #ad7b43; box-shadow: 0 0 0 2px rgba(183,155,106,.12); }
-  .hmp-ap-field input::placeholder { color:#aaa6a0; font-weight:400; }
-  .hmp-ap-field input:disabled { opacity:.65; cursor:wait; }
-  .hmp-ap-email-row { margin-top: 24px; min-width: 0; }
-  .hmp-ap-email-row strong { display:block; font-size:14px; font-weight:650; overflow-wrap:anywhere; }
-  .hmp-ap-email-row small { display:block; margin-top:5px; color:#898989; font-size:11px; }
-  .hmp-ap-actions { display:flex; align-items:center; flex-wrap:wrap; gap:16px; margin-top:25px; }
-  .hmp-ap-save {
-    min-height:43px; min-width:142px; border:1px solid #292929; border-radius:4px; padding:10px 20px;
-    background:#292929; color:#fff; font:700 12px 'Manrope',Arial,sans-serif; cursor:pointer;
-    transition: background .2s ease, border-color .2s ease;
-  }
-  .hmp-ap-save:hover:not(:disabled) { background:#ad5b22; border-color:#ad5b22; }
-  .hmp-ap-save:disabled, .hmp-ap-cancel:disabled { opacity:.5; cursor:wait; }
-  .hmp-ap-cancel { border:0; padding:10px 6px; background:none; color:#626262; font:650 12px 'Manrope',Arial,sans-serif; cursor:pointer; }
-  .hmp-ap-cancel:hover { color:#292929; text-decoration:underline; }
-  .hmp-ap-message { display:flex; align-items:center; gap:8px; margin:0 0 19px; font-size:12px; font-weight:650; line-height:1.5; }
-  .hmp-ap-message.is-success { color:#277646; }
-  .hmp-ap-message.is-error { color:#b43e32; }
-
-  /* AddressManager already renders its list and modal; flatten its embed. */
-  .hmp-ap-addresses { margin-top:0; }
-  .hmp-ap-addresses > section {
-    margin: 0 !important;
-    padding: 29px 0 0 !important;
-    border: 0 !important;
-    background: transparent;
-  }
-  .hmp-ap-addresses > section > div:first-of-type { align-items:center; gap:12px; padding-bottom:17px; }
-  .hmp-ap-addresses > section > div:first-of-type p:first-child { font-size:10px; letter-spacing:.12em; }
-  .hmp-ap-addresses > section > div:first-of-type h2 {
-    margin-top:6px;
-    font-family:'Manrope',Arial,sans-serif !important;
-    font-size:19px !important;
-    line-height:1.3 !important;
-    letter-spacing:-.02em !important;
-    font-weight:750 !important;
-  }
-  .hmp-ap-addresses > section > div:first-of-type button {
-    color:#ad5b22;
-    font-size:12px;
-    font-weight:750;
-    letter-spacing:0;
-  }
-  @media (max-width:640px) {
-    .hmp-account-profile { padding-bottom:42px; }
-    .hmp-ap-heading { margin:0 0 20px; }
-    .hmp-ap-user { padding-bottom:21px; }
-    .hmp-ap-section { padding-top:24px; padding-bottom:28px; }
-    .hmp-ap-section-head { margin-bottom:21px; }
-    .hmp-ap-section-head h2, .hmp-ap-addresses > section > div:first-of-type h2 { font-size:18px !important; }
-    .hmp-ap-details, .hmp-ap-fields { grid-template-columns:1fr; gap:20px; }
-    .hmp-ap-email-detail { grid-column:auto; }
-    .hmp-ap-avatar { width:48px; height:48px; flex-basis:48px; font-size:15px; }
-    .hmp-ap-user-info strong { font-size:15px; }
-    .hmp-ap-addresses > section > div:first-of-type { align-items:start; }
-  }
-  @media (prefers-reduced-motion:reduce) {
-    .hmp-account-profile * { animation:none !important; transition:none !important; }
-  }
+  @media(prefers-reduced-motion:reduce){.hmp-account-profile * {animation:none!important;transition:none!important;}}
 `;
 
 export default Profile;

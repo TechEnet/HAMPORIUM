@@ -29,7 +29,7 @@ const SupportTicketDetails = () => {
   useEffect(() => {
     setLoading(true);
     void load();
-  }, [ticketId]);
+  }, [ticketId]); 
 
   useEffect(() => {
     threadEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
