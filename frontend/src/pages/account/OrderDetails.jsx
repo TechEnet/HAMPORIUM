@@ -117,11 +117,194 @@ const SectionHeading = ({ icon, title, action }) => (
   <div className="od2-section-heading">
     <div className="flex min-w-0 items-center gap-3">
       {icon && <span className="od2-heading-icon"><Icon name={icon} size={19} /></span>}
-      <h2 className="od2-section-title">{title}</h2>
+      <h2 data-type="small" className="od2-section-title">{title}</h2>
     </div>
     {action}
   </div>
 );
+
+const ORDER_DETAILS_CSS = `
+        .od2-root{color:#232831;font-family:'Manrope',Inter,Arial,sans-serif;font-size:14px;line-height:1.55;overflow-x:clip}
+        .od2-root *{box-sizing:border-box}
+        .od2-root a,.od2-root button{transition:background-color .2s,color .2s,border-color .2s,box-shadow .2s}
+        .od2-root a:focus-visible,.od2-root button:focus-visible,.od2-root summary:focus-visible,.od2-root textarea:focus-visible{outline:3px solid #f4a569;outline-offset:3px}
+        .od2-muted{color:#666e78}
+        .od2-light{color:#7d848b}
+        .od2-top{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:18px}
+        .od2-simple-link{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:#415064;font-size:13px;text-decoration:none}
+        .od2-simple-link:hover{color:#da6b19}
+        .od2-headline{font-weight:800;font-size:clamp(27px,3vw,36px);letter-spacing:-.04em;line-height:1.25;margin:0}
+        .od2-id{font-size:13px;color:#5b6470;overflow-wrap:anywhere;font-weight:600}
+        .od2-primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#232b36;color:#fff;border:1px solid #232b36;border-radius:9px;padding:11px 17px;font-size:13px;font-weight:700;text-decoration:none;min-height:44px}
+        .od2-primary:hover{background:#111820;color:#fff}
+        .od2-outline{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#fff;color:#29323d;border:1px solid #dfe2e6;border-radius:9px;padding:10px 14px;font-size:13px;font-weight:700;min-height:42px;text-decoration:none}
+        .od2-outline:hover{border-color:#ee9d52;color:#bb5b16;background:#fff9f3}
+        .od2-outline:disabled,.od2-primary:disabled{opacity:.48;cursor:not-allowed}
+        .od2-status{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:800;line-height:1.35;white-space:normal}
+        .od2-status-dot{width:7px;height:7px;flex:none;border-radius:50%;background:currentColor}
+        .od2-status-success{color:#116340;background:#e8f7ee}
+        .od2-status-danger{color:#b42325;background:#fff0f0}
+        .od2-status-info{color:#1c5ca8;background:#eaf2ff}
+        .od2-status-warning{color:#9e5710;background:#fff4e3}
+        .od2-status-neutral{color:#515d6b;background:#f0f1f3}
+        .od2-summary{background:#f8f9fa;border:1px solid #eaeced;border-radius:12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:20px 24px;margin:22px 0 28px}
+        .od2-meta-label{color:#67707a;font-size:12px;font-weight:600;margin-bottom:5px}
+        .od2-meta-value{font-size:15px;font-weight:800;line-height:1.45;overflow-wrap:anywhere}
+        .od2-section{min-width:0;margin-bottom:26px}
+        .od2-section-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:17px}
+        .od2-section-title{font-weight:800;font-size:19px;line-height:1.35;letter-spacing:-.025em;margin:0}
+        .od2-heading-icon{display:inline-flex;align-items:center;justify-content:center;color:#ca6d24;background:#fff3e8;width:34px;height:34px;border-radius:9px;flex:none}
+        .od2-surface{background:#fff;border:1px solid #e9ebef;border-radius:12px;padding:22px}
+        .od2-content{display:grid;grid-template-columns:minmax(0,1fr) 335px;align-items:start;gap:22px}
+        .od2-main-column,.od2-aside{min-width:0}
+        .od2-step-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+        .od2-step{min-width:0;position:relative;padding-top:7px}
+        .od2-step:not(:last-child):after{content:'';height:2px;position:absolute;top:18px;left:38px;right:-2px;background:#e7e9eb}
+        .od2-step.od2-step-done:not(:last-child):after{background:#64a782}
+        .od2-step-circle{width:25px;height:25px;border-radius:50%;border:2px solid #d8dde2;display:flex;align-items:center;justify-content:center;color:#7b8490;background:#fff;position:relative;z-index:1;font-size:11px;font-weight:800}
+        .od2-step-done .od2-step-circle{background:#198154;border-color:#198154;color:#fff}
+        .od2-step-name{font-size:12px;font-weight:800;margin-top:12px;line-height:1.5;overflow-wrap:break-word}
+        .od2-step-time{font-size:11px;color:#7a818a;margin-top:4px;line-height:1.5}
+        .od2-disclosure{border-top:1px solid #eef0f2;margin-top:19px;padding-top:12px}
+        .od2-disclosure summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:15px;padding:6px 0;cursor:pointer;color:#415064;font-weight:700;font-size:13px}
+        .od2-disclosure summary::-webkit-details-marker{display:none}
+        .od2-disclosure summary svg{transition:transform .2s}
+        .od2-disclosure[open] summary svg{transform:rotate(180deg)}
+        .od2-item{display:grid;grid-template-columns:90px minmax(0,1fr) auto;align-items:start;gap:17px;padding:19px 0}
+        .od2-item+.od2-item{border-top:1px solid #f0f1f3}
+        .od2-item-image{width:90px;height:90px;object-fit:cover;border-radius:9px;border:1px solid #eeece8;background:#f8f4ef}
+        .od2-item-fallback{width:90px;height:90px;border-radius:9px;background:#fcf5e9;display:flex;justify-content:center;align-items:center;color:#bd873d}
+        .od2-item-title{font-size:15px;font-weight:800;line-height:1.5;margin:0 0 5px}
+        .od2-item-price{font-size:16px;line-height:1.4;font-weight:800;white-space:nowrap}
+        .od2-item-meta{font-size:12px;color:#68717b;line-height:1.7}
+        .od2-small-heading{font-size:13px;font-weight:800;color:#36404e}
+        .od2-details-line{font-size:12px;color:#66717b;line-height:1.7;margin-top:4px}
+        .od2-aside-panel{background:#fff;border:1px solid #e9ebef;border-radius:12px;padding:21px}
+        .od2-aside-title{font-size:15px;font-weight:800;display:flex;align-items:center;gap:9px;margin:0 0 14px}
+        .od2-aside-block+.od2-aside-block{margin-top:23px;padding-top:21px;border-top:1px solid #eef0f2}
+        .od2-aside-copy{font-size:13px;color:#53606d;line-height:1.8;overflow-wrap:anywhere}
+        .od2-notice{border-radius:9px;padding:12px 15px;font-size:13px;font-weight:600;margin:12px 0}
+        .od2-notice-error{background:#fff2f0;color:#a92825}
+        .od2-notice-success{background:#edf9f0;color:#17643b}
+        .od2-error-screen{padding:70px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;color:#57616b}
+        .od2-error-screen h1{font-size:24px;font-weight:800;color:#232831}
+        .od2-error-screen .od2-primary{margin-top:15px}
+        .od2-loading{width:100%;animation:od2Pulse 1.4s ease-in-out infinite alternate;background:#f0f1f3;border-radius:8px}
+        @keyframes od2Pulse{to{opacity:.48}}
+        @media(prefers-reduced-motion:reduce){.od2-root *{animation:none!important;transition:none!important}}
+      
+        /* V3: consistent account-width layout, brand palette, no decorative page title. */
+        .od2-root{--od-paper:#fff;--od-border:#e5e0d8;--od-ink:#26241f;--od-muted:#6b665e;--od-gap:20px;container:od-page / inline-size;color:var(--od-ink);font-family:var(--hmp-font,Montserrat,Arial,sans-serif);font-size:13px;line-height:1.6;overflow:visible;width:100%;min-width:0;max-width:100%;padding:0 0 36px}
+        .od2-root :where(p,h1,h2,h3):not([class]){margin:0}
+        .od2-root :where(a,button,summary){-webkit-tap-highlight-color:transparent}
+        .od2-root svg{flex-shrink:0}
+        .od2-root .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+        .od2-top{gap:10px;margin:0 0 14px;min-height:36px;align-items:center}
+        .od2-simple-link{color:#534b3e;font-weight:600;line-height:1.4;min-height:32px;max-width:100%;overflow-wrap:anywhere}
+        .od2-simple-link:hover{color:#91682b}
+        .od2-overview{border:1px solid var(--od-border);border-radius:12px;background:var(--od-paper);overflow:hidden;margin-bottom:var(--od-gap)}
+        .od2-overview-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 20px;padding:18px 22px}
+        .od2-order-identity{min-width:0;flex:1 1 210px}
+        .od2-root .od2-id{font-size:16px;font-weight:650;color:var(--od-ink);line-height:1.45;overflow-wrap:anywhere;letter-spacing:-.02em}
+        .od2-order-date{font-size:12px;color:var(--od-muted);margin-top:4px!important;line-height:1.5}
+        .od2-overview-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:9px;min-width:0;max-width:100%}
+        .od2-outline,.od2-primary{font-size:12px;font-weight:600;min-height:40px;border-radius:7px;padding:9px 12px;max-width:100%;white-space:normal;text-align:center}
+        .od2-outline{color:#403a32;border-color:#ddd6ca;background:#fff}
+        .od2-outline:hover{color:#403a32;border-color:#b79b6a;background:#faf8f4}
+        .od2-primary{background:#161715;border-color:#161715}
+        .od2-status{font-size:11px;font-weight:650;padding:5px 9px;gap:6px;max-width:100%;overflow-wrap:anywhere}
+        .od2-summary{margin:0;padding:0;gap:0;border:0;border-top:1px solid var(--od-border);border-radius:0;background:#faf8f4;grid-template-columns:repeat(4,minmax(0,1fr))}
+        .od2-summary>div{padding:15px 20px;min-width:0}
+        .od2-summary>div+div{border-left:1px solid var(--od-border)}
+        .od2-root .od2-meta-label{font-size:11px;font-weight:500;color:var(--od-muted);margin:0 0 7px}
+        .od2-meta-value{font-size:14px;font-weight:650;color:var(--od-ink);line-height:1.5;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+        .od2-content{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--od-gap);align-items:start}
+        .od2-main-column,.od2-aside{min-width:0;display:grid;gap:var(--od-gap);align-content:start}
+        .od2-main-column{container:od-main / inline-size}
+        .od2-section,.od2-aside-block{min-width:0;margin:0;background:var(--od-paper);border:1px solid var(--od-border);border-radius:12px;overflow-wrap:anywhere}
+        .od2-section-heading{padding:15px 20px;margin:0;border-bottom:1px solid #eee9e1;min-height:60px;gap:10px}
+        .od2-section-title,.od2-aside-title{font-size:15px;font-weight:650;line-height:1.4;letter-spacing:-.015em;color:var(--od-ink)}
+        .od2-heading-icon{background:#f4eee3;color:#8b6c36;width:32px;height:32px;border-radius:8px}
+        .od2-surface{min-width:0;border:0;border-radius:0;padding:18px 20px;background:transparent}
+        .od2-muted,.od2-light,.od2-item-meta,.od2-aside-copy,.od2-details-line{color:var(--od-muted)}
+        .od2-small-heading{font-size:12px;font-weight:650;color:#403a32}
+        .od2-tracking-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 20px}
+        .od2-tracking-top .od2-muted{font-size:12px;line-height:1.5;margin-top:4px}
+        .od2-step-grid{display:flex;flex-direction:column;gap:0;padding:2px 0 0}
+        .od2-step{min-width:0;position:relative;padding:0 0 18px 40px;min-height:58px}
+        .od2-step:last-child{padding-bottom:0;min-height:40px}
+        .od2-step:not(:last-child):after{width:2px;height:auto;top:27px;bottom:0;left:13px;right:auto;background:#e6e0d7}
+        .od2-step-circle{position:absolute;top:0;left:0;width:28px;height:28px;border-color:#ded8cd;color:#766d60}
+        .od2-step-done .od2-step-circle{background:#23754b;border-color:#23754b;color:white}
+        .od2-root .od2-step-name{margin:1px 0 3px;font-size:12px;font-weight:650;line-height:1.45}
+        .od2-root .od2-step-time{font-size:11px;line-height:1.45;color:var(--od-muted);overflow-wrap:anywhere}
+        .od2-delivery-note{display:flex;align-items:center;gap:8px;margin-top:18px!important;padding-top:14px;border-top:1px solid #eee9e1;color:var(--od-muted);font-size:12px}
+        .od2-disclosure{border-color:#eee9e1;margin-top:13px;padding-top:8px}
+        .od2-disclosure summary{font-size:12px;font-weight:600;color:#67543a;line-height:1.5}
+        .od2-item{grid-template-columns:76px minmax(0,1fr) minmax(0,auto);align-items:start;gap:14px;padding:17px 0}
+        .od2-item:first-child{padding-top:0}.od2-item:last-child{padding-bottom:0}
+        .od2-item+.od2-item{border-color:#eee9e1}
+        .od2-item-image,.od2-item-fallback{width:76px;height:76px;border-radius:8px;background:#faf8f4;object-fit:contain;border:1px solid #eee9e1}
+        .od2-root .od2-item-title{font-size:13px;font-weight:650;margin:0 0 5px;line-height:1.5;overflow-wrap:anywhere}
+        .od2-root .od2-item-price{font-size:14px;font-weight:650;line-height:1.5;text-align:right;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+        .od2-item-meta{font-size:11.5px;overflow-wrap:anywhere}
+        .od2-aside-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--od-gap);border:0;padding:0;background:transparent}
+        .od2-aside-block,.od2-aside-block+.od2-aside-block{padding:17px 18px;margin:0;border:1px solid var(--od-border)}
+        .od2-root .od2-aside-title{margin:0 0 12px;font-size:14px}
+        .od2-aside-title svg{color:#8b6c36}
+        .od2-aside-copy{font-size:12px;line-height:1.7}
+        /* Use compact tax summary; remove only the redundant inner frame, not tax rows. */
+        .od2-payment-block>section{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important}
+        .od2-payment-block>section>div>div{gap:10px;min-width:0}
+        .od2-payment-block>section>div>div>span{min-width:0;overflow-wrap:anywhere;font-size:12px;line-height:1.55}
+        .od2-payment-block>section>div>div>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+        .od2-payment-block>section>div>div:last-child>div{gap:10px}
+        .od2-payment-block>section>div>div:last-child>div>span{font-size:13px;overflow-wrap:anywhere;text-align:right}
+        .od2-payment-block>section>div>div:last-child>div>span:first-child{text-align:left}
+        .od2-payment-block>section>p{margin-top:9px;font-size:10px;line-height:1.6}
+        .od2-root .od2-notice{margin:0 0 14px;overflow-wrap:anywhere}
+        /* V5: account headings are compact UI labels, not editorial hero titles.
+           The site-wide #root heading rules use !important. Match that scope
+           only inside Order Details, preserving semantic headings and other pages. */
+        html body #root .od2-root h2.od2-section-title {
+          font-size:16px!important;font-weight:600!important;line-height:1.4!important;
+          letter-spacing:-.01em!important;text-wrap:wrap;margin:0;
+        }
+        html body #root .od2-root h2.od2-aside-title {
+          font-size:15px!important;font-weight:600!important;line-height:1.4!important;
+          letter-spacing:-.01em!important;text-wrap:wrap;
+        }
+        html body #root .od2-root h3.od2-item-title {
+          font-size:14px!important;font-weight:600!important;line-height:1.5!important;
+          letter-spacing:0!important;text-wrap:wrap;
+        }
+        html body #root .od2-root .od2-error-screen h1 {
+          font-size:20px!important;font-weight:600!important;line-height:1.4!important;
+          letter-spacing:-.01em!important;text-wrap:wrap;
+        }
+        @media(max-width:640px){
+          html body #root .od2-root h2.od2-section-title{font-size:15px!important}
+          html body #root .od2-root h2.od2-aside-title{font-size:14px!important}
+          html body #root .od2-root .od2-error-screen h1{font-size:18px!important}
+        }
+        /* V4: compact, opt-in cancellation disclosure; submitted status remains visible. */
+        .od2-cancellation{display:grid;justify-items:start;gap:10px;min-width:0}
+        .od2-cancellation>.od2-section,.od2-cancellation>#od2-cancellation-form{width:100%;min-width:0}
+        .od2-cancellation>#od2-cancellation-form[hidden]{display:none!important}
+        .od2-root .od2-cancellation-toggle{gap:9px;min-height:44px;max-width:100%;color:#8b453e;border-color:#e4d7d3;background:#fff;cursor:pointer}
+        .od2-root .od2-cancellation-toggle:hover{color:#783830;background:#fcf7f5;border-color:#c99e96}
+        .od2-root .od2-cancellation-toggle:disabled{cursor:not-allowed}
+        .od2-cancellation-chevron{transition:transform .2s ease}
+        .od2-cancellation-toggle[aria-expanded="true"] .od2-cancellation-chevron{transform:rotate(180deg)}
+        .od2-skeleton-line{border-radius:5px;background:#eeeae3;animation:od2Pulse 1.4s ease-in-out infinite alternate}
+        @container od-page (min-width:860px){.od2-content{grid-template-columns:minmax(0,1fr) minmax(270px,32%)} }
+        @container od-page (min-width:590px) and (max-width:859px){.od2-aside-panel{grid-template-columns:repeat(2,minmax(0,1fr))}.od2-payment-block{grid-row:span 2}}
+        @container od-page (max-width:589px){.od2-root .od2-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.od2-summary>div{padding:13px 15px}.od2-summary>div:nth-child(3){border-left:0}.od2-summary>div:nth-child(n+3){border-top:1px solid var(--od-border)}.od2-overview-head{padding:15px}.od2-overview-actions{justify-content:flex-start}.od2-order-identity{flex-basis:100%}.od2-section-heading{padding:13px 15px}.od2-surface{padding:15px}.od2-aside-block,.od2-aside-block+.od2-aside-block{padding:15px}}
+        @container od-main (min-width:560px){.od2-step-grid.od2-step-horizontal{display:grid;grid-template-columns:repeat(var(--od-steps),minmax(0,1fr));gap:0}.od2-step-horizontal .od2-step{padding:0 7px 0 0;min-height:0}.od2-step-horizontal .od2-step-circle{position:relative;top:auto;left:auto;margin-bottom:10px}.od2-step-horizontal .od2-step:not(:last-child):after{height:2px;width:auto;left:27px;right:-1px;top:13px;bottom:auto}}
+        @container od-main (max-width:420px){.od2-item{grid-template-columns:64px minmax(0,1fr);gap:8px 12px}.od2-item-image,.od2-item-fallback{width:64px;height:64px}.od2-root .od2-item-price{grid-column:2;text-align:left;margin:0}.od2-section-heading{gap:8px}.od2-tracking-top{align-items:flex-start}}
+        @media(prefers-reduced-motion:reduce){.od2-root *{animation:none!important;transition:none!important}}
+
+`;
 
 const OrderDetails = () => {
   const { orderId } = useParams();
@@ -262,12 +445,12 @@ const OrderDetails = () => {
 
   if (loading) return <OrderDetailsLoading />;
   if (!order) return (
-    <div className="od2-error-screen" role="alert">
+    <div className="od2-root"><style>{ORDER_DETAILS_CSS}</style><div className="od2-error-screen" role="alert">
       <Icon name="info" size={30} />
-      <h1>Order details unavailable</h1>
+      <h1 data-type="small">Order details unavailable</h1>
       <p>{error || "We couldn't find this order."}</p>
       <Link to="/account/orders" className="od2-primary">Back to my orders <Icon name="arrow" size={17} /></Link>
-    </div>
+    </div></div>
   );
 
   const paymentSuccessful = ["paid", "partially_refunded", "refunded"].includes(order.paymentStatus);
@@ -282,79 +465,7 @@ const OrderDetails = () => {
 
   return (
     <main className="od2-root w-full min-w-0 pb-12">
-      <style>{`
-        .od2-root{color:#232831;font-family:'Manrope',Inter,Arial,sans-serif;font-size:14px;line-height:1.55;overflow-x:clip}
-        .od2-root *{box-sizing:border-box}
-        .od2-root a,.od2-root button{transition:background-color .2s,color .2s,border-color .2s,box-shadow .2s}
-        .od2-root a:focus-visible,.od2-root button:focus-visible,.od2-root summary:focus-visible,.od2-root textarea:focus-visible{outline:3px solid #f4a569;outline-offset:3px}
-        .od2-muted{color:#666e78}
-        .od2-light{color:#7d848b}
-        .od2-top{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:18px}
-        .od2-simple-link{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:#415064;font-size:13px;text-decoration:none}
-        .od2-simple-link:hover{color:#da6b19}
-        .od2-headline{font-weight:800;font-size:clamp(27px,3vw,36px);letter-spacing:-.04em;line-height:1.25;margin:0}
-        .od2-id{font-size:13px;color:#5b6470;overflow-wrap:anywhere;font-weight:600}
-        .od2-primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#232b36;color:#fff;border:1px solid #232b36;border-radius:9px;padding:11px 17px;font-size:13px;font-weight:700;text-decoration:none;min-height:44px}
-        .od2-primary:hover{background:#111820;color:#fff}
-        .od2-outline{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#fff;color:#29323d;border:1px solid #dfe2e6;border-radius:9px;padding:10px 14px;font-size:13px;font-weight:700;min-height:42px;text-decoration:none}
-        .od2-outline:hover{border-color:#ee9d52;color:#bb5b16;background:#fff9f3}
-        .od2-outline:disabled,.od2-primary:disabled{opacity:.48;cursor:not-allowed}
-        .od2-status{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:800;line-height:1.35;white-space:normal}
-        .od2-status-dot{width:7px;height:7px;flex:none;border-radius:50%;background:currentColor}
-        .od2-status-success{color:#116340;background:#e8f7ee}
-        .od2-status-danger{color:#b42325;background:#fff0f0}
-        .od2-status-info{color:#1c5ca8;background:#eaf2ff}
-        .od2-status-warning{color:#9e5710;background:#fff4e3}
-        .od2-status-neutral{color:#515d6b;background:#f0f1f3}
-        .od2-summary{background:#f8f9fa;border:1px solid #eaeced;border-radius:12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:20px 24px;margin:22px 0 28px}
-        .od2-meta-label{color:#67707a;font-size:12px;font-weight:600;margin-bottom:5px}
-        .od2-meta-value{font-size:15px;font-weight:800;line-height:1.45;overflow-wrap:anywhere}
-        .od2-section{min-width:0;margin-bottom:26px}
-        .od2-section-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:17px}
-        .od2-section-title{font-weight:800;font-size:19px;line-height:1.35;letter-spacing:-.025em;margin:0}
-        .od2-heading-icon{display:inline-flex;align-items:center;justify-content:center;color:#ca6d24;background:#fff3e8;width:34px;height:34px;border-radius:9px;flex:none}
-        .od2-surface{background:#fff;border:1px solid #e9ebef;border-radius:12px;padding:22px}
-        .od2-content{display:grid;grid-template-columns:minmax(0,1fr) 335px;align-items:start;gap:22px}
-        .od2-main-column,.od2-aside{min-width:0}
-        .od2-step-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-        .od2-step{min-width:0;position:relative;padding-top:7px}
-        .od2-step:not(:last-child):after{content:'';height:2px;position:absolute;top:18px;left:38px;right:-2px;background:#e7e9eb}
-        .od2-step.od2-step-done:not(:last-child):after{background:#64a782}
-        .od2-step-circle{width:25px;height:25px;border-radius:50%;border:2px solid #d8dde2;display:flex;align-items:center;justify-content:center;color:#7b8490;background:#fff;position:relative;z-index:1;font-size:11px;font-weight:800}
-        .od2-step-done .od2-step-circle{background:#198154;border-color:#198154;color:#fff}
-        .od2-step-name{font-size:12px;font-weight:800;margin-top:12px;line-height:1.5;overflow-wrap:break-word}
-        .od2-step-time{font-size:11px;color:#7a818a;margin-top:4px;line-height:1.5}
-        .od2-disclosure{border-top:1px solid #eef0f2;margin-top:19px;padding-top:12px}
-        .od2-disclosure summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:15px;padding:6px 0;cursor:pointer;color:#415064;font-weight:700;font-size:13px}
-        .od2-disclosure summary::-webkit-details-marker{display:none}
-        .od2-disclosure summary svg{transition:transform .2s}
-        .od2-disclosure[open] summary svg{transform:rotate(180deg)}
-        .od2-item{display:grid;grid-template-columns:90px minmax(0,1fr) auto;align-items:start;gap:17px;padding:19px 0}
-        .od2-item+.od2-item{border-top:1px solid #f0f1f3}
-        .od2-item-image{width:90px;height:90px;object-fit:cover;border-radius:9px;border:1px solid #eeece8;background:#f8f4ef}
-        .od2-item-fallback{width:90px;height:90px;border-radius:9px;background:#fcf5e9;display:flex;justify-content:center;align-items:center;color:#bd873d}
-        .od2-item-title{font-size:15px;font-weight:800;line-height:1.5;margin:0 0 5px}
-        .od2-item-price{font-size:16px;line-height:1.4;font-weight:800;white-space:nowrap}
-        .od2-item-meta{font-size:12px;color:#68717b;line-height:1.7}
-        .od2-small-heading{font-size:13px;font-weight:800;color:#36404e}
-        .od2-details-line{font-size:12px;color:#66717b;line-height:1.7;margin-top:4px}
-        .od2-aside-panel{background:#fff;border:1px solid #e9ebef;border-radius:12px;padding:21px}
-        .od2-aside-title{font-size:15px;font-weight:800;display:flex;align-items:center;gap:9px;margin:0 0 14px}
-        .od2-aside-block+.od2-aside-block{margin-top:23px;padding-top:21px;border-top:1px solid #eef0f2}
-        .od2-aside-copy{font-size:13px;color:#53606d;line-height:1.8;overflow-wrap:anywhere}
-        .od2-notice{border-radius:9px;padding:12px 15px;font-size:13px;font-weight:600;margin:12px 0}
-        .od2-notice-error{background:#fff2f0;color:#a92825}
-        .od2-notice-success{background:#edf9f0;color:#17643b}
-        .od2-error-screen{padding:70px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;color:#57616b}
-        .od2-error-screen h1{font-size:24px;font-weight:800;color:#232831}
-        .od2-error-screen .od2-primary{margin-top:15px}
-        .od2-loading{width:100%;animation:od2Pulse 1.4s ease-in-out infinite alternate;background:#f0f1f3;border-radius:8px}
-        @keyframes od2Pulse{to{opacity:.48}}
-        @media(max-width:1180px){.od2-content{grid-template-columns:minmax(0,1fr) 300px;gap:16px}.od2-surface{padding:18px}.od2-aside-panel{padding:17px}}
-        @media(max-width:990px){.od2-content{grid-template-columns:minmax(0,1fr)}.od2-aside{position:static}.od2-aside-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.od2-aside-block+.od2-aside-block{margin:0;padding:0;border:0}.od2-aside-block:first-child{grid-column:1/-1}}
-        @media(max-width:640px){.od2-headline{font-size:27px}.od2-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;padding:17px;margin:18px 0 24px}.od2-surface{padding:17px 14px}.od2-section{margin-bottom:21px}.od2-step-grid{display:flex;flex-direction:column;gap:0;padding:2px 0}.od2-step{padding:1px 0 18px 41px;min-height:62px}.od2-step:not(:last-child):after{height:auto;width:2px;left:12px;top:28px;bottom:0;right:auto}.od2-step-circle{position:absolute;top:1px;left:0}.od2-step-name{margin-top:0;font-size:13px}.od2-step-time{font-size:12px}.od2-item{grid-template-columns:70px minmax(0,1fr);gap:12px}.od2-item-image,.od2-item-fallback{width:70px;height:70px}.od2-item-price{grid-column:2;white-space:normal;margin-top:-6px}.od2-aside-panel{display:block;padding:17px}.od2-aside-block+.od2-aside-block{margin-top:20px;padding-top:18px;border-top:1px solid #eef0f2}}
-        @media(prefers-reduced-motion:reduce){.od2-root *{animation:none!important;transition:none!important}}
-      `}</style>
+      <style>{ORDER_DETAILS_CSS}</style>
 
       <nav className="od2-top" aria-label="Order navigation">
         <Link to="/account/orders" className="od2-simple-link"><Icon name="back" size={17} /> All orders</Link>
@@ -363,13 +474,14 @@ const OrderDetails = () => {
         </Link>
       </nav>
 
-      <header className="flex min-w-0 flex-wrap items-start justify-between gap-5">
-        <div className="min-w-0">
-          <h1 className="od2-headline">Order details</h1>
-          <p className="od2-id mt-2">Order #{order.orderNumber || order._id}</p>
-          <p className="od2-muted mt-1 text-[13px]">Placed on {formatDate(order.createdAt, true)}</p>
+      <div className="od2-overview">
+      <header className="od2-overview-head">
+        <div className="od2-order-identity">
+          <h1 className="sr-only">Order details</h1>
+          <p className="od2-id">Order #{order.orderNumber || order._id}</p>
+          <p className="od2-order-date">Placed on {formatDate(order.createdAt, true)}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="od2-overview-actions">
           <StatusBadge status={customerStatus} />
           {paymentSuccessful && (
             <button type="button" className="od2-outline" onClick={handleInvoiceDownload} disabled={invoiceDownloading}>
@@ -384,6 +496,7 @@ const OrderDetails = () => {
         <Meta label="Items ordered" value={`${itemCount} ${itemCount === 1 ? "item" : "items"}`} />
         <Meta label="Estimated delivery" value={order.deliveryDate ? formatDate(order.deliveryDate) : "To be confirmed"} />
         <Meta label="Payment" value={<StatusBadge status={order.paymentStatus} />} />
+      </div>
       </div>
 
       {error && <div className="od2-notice od2-notice-error" role="alert">{error}</div>}
@@ -420,6 +533,7 @@ const OrderDetails = () => {
 
           {cancellationVisible && (
             <CancellationSection
+              key={order._id}
               cancellation={cancellation}
               canRequest={canRequestCancellation}
               reason={cancellationReason}
@@ -435,27 +549,27 @@ const OrderDetails = () => {
 
         <aside className="od2-aside" aria-label="Order payment and delivery information">
           <div className="od2-aside-panel">
-            <section className="od2-aside-block">
-              <h2 className="od2-aside-title"><Icon name="receipt" size={19} /> Payment summary</h2>
-              <OrderTaxSummary order={order} />
+            <section className="od2-aside-block od2-payment-block">
+              <h2 data-type="small" className="od2-aside-title"><Icon name="receipt" size={19} /> Payment summary</h2>
+              <OrderTaxSummary order={order} compact />
             </section>
             <section className="od2-aside-block">
-              <h2 className="od2-aside-title"><Icon name="user" size={19} /> Recipient</h2>
+              <h2 data-type="small" className="od2-aside-title"><Icon name="user" size={19} /> Recipient</h2>
               <p className="font-bold text-[14px]">{order.recipient?.fullName || "Not provided"}</p>
               <p className="od2-aside-copy mt-1">{order.recipient?.phone || "Phone not provided"}</p>
             </section>
             <section className="od2-aside-block">
-              <h2 className="od2-aside-title"><Icon name="location" size={19} /> Delivery address</h2>
+              <h2 data-type="small" className="od2-aside-title"><Icon name="location" size={19} /> Delivery address</h2>
               <p className="od2-aside-copy">{formatAddress(order.deliveryAddress)}</p>
             </section>
             {order.giftMessage && (
               <section className="od2-aside-block">
-                <h2 className="od2-aside-title"><Icon name="star" size={19} /> Gift message</h2>
+                <h2 data-type="small" className="od2-aside-title"><Icon name="star" size={19} /> Gift message</h2>
                 <p className="od2-aside-copy whitespace-pre-wrap">{order.giftMessage}</p>
               </section>
             )}
             <section className="od2-aside-block">
-              <h2 className="od2-aside-title"><Icon name="help" size={19} /> Need assistance?</h2>
+              <h2 data-type="small" className="od2-aside-title"><Icon name="help" size={19} /> Need assistance?</h2>
               <div className="flex flex-col items-start gap-3">
                 <Link className="od2-simple-link" to={`/account/support?orderId=${encodeURIComponent(order._id)}`}>Order support <Icon name="arrow" size={16} /></Link>
                 <Link className="od2-simple-link" to="/account/notifications">Notifications <Icon name="arrow" size={16} /></Link>
@@ -480,7 +594,7 @@ const TrackingSection = ({ tracking, loading, order, customerStatus }) => {
   const shipments = tracking?.shipments || [];
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div className="od2-tracking-top">
         <div>
           <p className="od2-small-heading">Current status</p>
           <p className="od2-muted mt-1 text-[13px]">Track your order progress and shipment updates.</p>
@@ -497,7 +611,7 @@ const TrackingSection = ({ tracking, loading, order, customerStatus }) => {
       ) : (
         <>
           {timeline.length > 0 && (
-            <div className="od2-step-grid">
+            <div className={`od2-step-grid ${timeline.length <= 5 ? "od2-step-horizontal" : ""}`} style={{ "--od-steps": timeline.length }}>
               {timeline.map((entry, index) => (
                 <div key={entry.key || index} className={`od2-step ${entry.completed ? "od2-step-done" : ""}`}>
                   <span className="od2-step-circle">{entry.completed ? <Icon name="check" size={15} /> : index + 1}</span>
@@ -549,7 +663,7 @@ const TrackingSection = ({ tracking, loading, order, customerStatus }) => {
           )}
         </>
       )}
-      <p className="od2-muted mt-5 flex items-center gap-2 text-[12px]">
+      <p className="od2-delivery-note">
         <Icon name="calendar" size={16} />
         {order.deliveryDate ? `Expected delivery: ${formatDate(order.deliveryDate)}` : "Delivery date will be updated soon"}
       </p>
@@ -667,50 +781,77 @@ const ReviewSection = ({ order, reviewableItems, reviewingProductId, setReviewin
   </section>
 );
 
-const CancellationSection = ({ cancellation, canRequest, reason, setReason, acknowledged, setAcknowledged, working, onSubmit }) => (
-  <section className="od2-section">
-    <SectionHeading icon="info" title="Cancellation" />
-    <div className="od2-surface">
-      {cancellation?.status && cancellation.status !== "none" && (
-        <div className="mb-4">
-          <StatusBadge status={cancellation.status} />
-          {cancellation.reason && <p className="od2-aside-copy mt-3">Reason: {cancellation.reason}</p>}
-          {cancellation.reviewNote && <p className="od2-aside-copy mt-2">Review note: {cancellation.reviewNote}</p>}
-          {cancellation.requestedAt && <p className="od2-muted mt-2 text-[12px]">Requested on {formatDate(cancellation.requestedAt, true)}</p>}
+const CancellationSection = ({ cancellation, canRequest, reason, setReason, acknowledged, setAcknowledged, working, onSubmit }) => {
+  const [expanded, setExpanded] = useState(false);
+  const hasStatus = Boolean(cancellation?.status && cancellation.status !== "none");
+
+  return (
+    <section className="od2-cancellation" aria-label="Cancellation">
+      {hasStatus && (
+        <div className="od2-section">
+          <SectionHeading icon="info" title="Cancellation status" />
+          <div className="od2-surface">
+            <div className="od2-cancellation-status">
+              <StatusBadge status={cancellation.status} />
+              {cancellation.reason && <p className="od2-aside-copy mt-3">Reason: {cancellation.reason}</p>}
+              {cancellation.reviewNote && <p className="od2-aside-copy mt-2">Review note: {cancellation.reviewNote}</p>}
+              {cancellation.requestedAt && <p className="od2-muted mt-2 text-[12px]">Requested on {formatDate(cancellation.requestedAt, true)}</p>}
+            </div>
+          </div>
         </div>
       )}
       {canRequest && (
-        <form onSubmit={onSubmit}>
-          <label htmlFor="od2-cancellation-reason" className="block font-bold text-[13px] mb-2">Reason for cancellation</label>
-          <textarea id="od2-cancellation-reason" rows={3} maxLength={1000} value={reason}
-            onChange={(event) => setReason(event.target.value)}
-            placeholder="Tell us why you want to cancel this order."
-            className="w-full rounded-lg border border-[#dce0e3] bg-white p-3 text-[14px] leading-6 text-[#232831] outline-none focus:border-[#d98033] resize-y" />
-          <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-[12px] leading-5 text-amber-950">
-            <input type="checkbox" required checked={acknowledged} onChange={(event) => setAcknowledged(event.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-[#ba6d27]" />
-            <span>I understand that submitting a voluntary cancellation request does not initiate an automatic refund. Applicable consumer rights remain unaffected.</span>
-          </label>
-          <button type="submit" className="od2-outline mt-3" disabled={working || !acknowledged}>
-            {working ? "Submitting request..." : "Request cancellation"}
-            <Icon name="arrow" size={16} />
+        <>
+          <button
+            type="button"
+            className="od2-outline od2-cancellation-toggle"
+            aria-expanded={expanded}
+            aria-controls="od2-cancellation-form"
+            disabled={working}
+            onClick={() => setExpanded((previous) => !previous)}
+          >
+            <Icon name="info" size={16} />
+            {expanded ? "Close cancellation form" : "Request cancellation"}
+            <Icon name="chevron" size={15} className="od2-cancellation-chevron" />
           </button>
-        </form>
+          <div id="od2-cancellation-form" hidden={!expanded}>
+            <div className="od2-section">
+              <div className="od2-surface">
+                <form onSubmit={onSubmit}>
+                  <label htmlFor="od2-cancellation-reason" className="block font-bold text-[13px] mb-2">Reason for cancellation</label>
+                  <textarea id="od2-cancellation-reason" rows={3} maxLength={1000} value={reason}
+                    onChange={(event) => setReason(event.target.value)}
+                    placeholder="Tell us why you want to cancel this order."
+                    className="w-full rounded-lg border border-[#dce0e3] bg-white p-3 text-[14px] leading-6 text-[#232831] outline-none focus:border-[#d98033] resize-y" />
+                  <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-[12px] leading-5 text-amber-950">
+                    <input type="checkbox" required checked={acknowledged} onChange={(event) => setAcknowledged(event.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-[#ba6d27]" />
+                    <span>I understand that submitting a voluntary cancellation request does not initiate an automatic refund. Applicable consumer rights remain unaffected.</span>
+                  </label>
+                  <button type="submit" className="od2-outline mt-3" disabled={working || !acknowledged}>
+                    {working ? "Submitting request..." : "Request cancellation"}
+                    <Icon name="arrow" size={16} />
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </>
       )}
-    </div>
-  </section>
-);
+    </section>
+  );
+};
 
 const OrderDetailsLoading = () => (
-  <div className="w-full min-w-0 pb-12" aria-label="Loading order details" role="status">
-    <div className="h-5 w-28 animate-pulse rounded bg-[#eef0f2]" />
-    <div className="mt-7 h-10 w-64 max-w-full animate-pulse rounded bg-[#eef0f2]" />
-    <div className="mt-6 h-24 w-full animate-pulse rounded-xl bg-[#f2f3f5]" />
-    <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_335px]">
-      <div>
-        <div className="h-52 w-full animate-pulse rounded-xl bg-[#f2f3f5]" />
-        <div className="mt-5 h-44 w-full animate-pulse rounded-xl bg-[#f2f3f5]" />
-      </div>
-      <div className="h-80 w-full animate-pulse rounded-xl bg-[#f2f3f5]" />
+  <div className="od2-root" aria-label="Loading order details" role="status">
+    <style>{ORDER_DETAILS_CSS}</style>
+    <div className="od2-top"><div className="od2-skeleton-line" style={{ width: 90, height: 15 }} /><div className="od2-skeleton-line" style={{ width: 75, height: 15 }} /></div>
+    <div className="od2-overview" aria-hidden="true">
+      <div className="od2-overview-head"><div className="od2-skeleton-line" style={{ width: 210, maxWidth: "100%", height: 37 }} /><div className="od2-skeleton-line" style={{ width: 138, height: 38 }} /></div>
+      <div className="od2-summary">{[0, 1, 2, 3].map((i) => <div key={i}><div className="od2-skeleton-line" style={{ width: "70%", height: 12, marginBottom: 8 }} /><div className="od2-skeleton-line" style={{ width: "85%", height: 18 }} /></div>)}</div>
+    </div>
+    <div className="od2-content" aria-hidden="true">
+      <div className="od2-main-column">{[190, 160].map((height) => <div className="od2-section" key={height}><div className="od2-section-heading"><div className="od2-skeleton-line" style={{ width: 145, height: 19 }} /></div><div className="od2-surface"><div className="od2-skeleton-line" style={{ height }} /></div></div>)}</div>
+      <aside className="od2-aside"><div className="od2-aside-panel">{[210, 85].map((height) => <div key={height} className="od2-aside-block"><div className="od2-skeleton-line" style={{ width: "65%", height: 17, marginBottom: 15 }} /><div className="od2-skeleton-line" style={{ height }} /></div>)}</div></aside>
     </div>
   </div>
 );

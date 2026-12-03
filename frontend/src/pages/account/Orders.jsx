@@ -144,9 +144,8 @@ const Orders = () => {
         .om-page button,.om-page input,.om-page select { font:inherit; }
         .om-page a { text-decoration:none; }
         .om-page a:focus-visible,.om-page button:focus-visible,.om-page input:focus-visible,.om-page select:focus-visible { outline:3px solid #c8a04c; outline-offset:3px; }
-        .om-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; margin-bottom:21px; }
-        .om-title { font-size:clamp(26px,2.7vw,32px); font-weight:750; letter-spacing:-.035em; line-height:1.25; margin:0; }
-        .om-heading-sub { margin:5px 0 0; color:#6b7280; font-size:13px; line-height:1.5; }
+        .om-head { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:14px; margin-bottom:8px; }
+        .om-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
         .om-header-links { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
         .om-link-action { display:inline-flex; align-items:center; gap:6px; padding:9px 12px; border-radius:7px; font-weight:650; font-size:13px; color:#455468; transition:background .2s,color .2s; }
         .om-link-action:hover { color:#97691c; background:#f7f0e4; }
@@ -227,15 +226,51 @@ const Orders = () => {
           .om-minor-actions { column-gap:10px; row-gap:9px; }
           .om-actions .om-text-action { min-height:42px; }
         }
-        @media(max-width:560px) { .om-page { padding-top:0; } .om-head { align-items:flex-start; margin-bottom:16px; } .om-heading-sub { font-size:12.5px; } .om-header-links { gap:0; } .om-link-action { padding:7px 9px 7px 0; } .om-toolbar { gap:10px; } .om-search { flex:1 1 100%; width:100%; } .om-sort-wrap { width:100%; justify-content:space-between; } .om-sort { flex:1; max-width:210px; } .om-tab { padding:12px 11px 13px; } .om-tab.is-active::after { left:11px; right:11px; } .om-order-head { padding:11px 13px; align-items:flex-start; } .om-order-head-left { align-items:flex-start; gap:4px 12px; flex-direction:column; } .om-product-name { font-size:14px; } .om-price { font-size:15px; } }
+        @media(max-width:560px) { .om-page { padding-top:0; } .om-head { align-items:flex-start; margin-bottom:8px; } .om-header-links { gap:0; } .om-link-action { padding:7px 9px 7px 0; } .om-toolbar { gap:10px; } .om-search { flex:1 1 100%; width:100%; } .om-sort-wrap { width:100%; justify-content:space-between; } .om-sort { flex:1; max-width:210px; } .om-tab { padding:12px 11px 13px; } .om-tab.is-active::after { left:11px; right:11px; } .om-order-head { padding:11px 13px; align-items:flex-start; } .om-order-head-left { align-items:flex-start; gap:4px 12px; flex-direction:column; } .om-product-name { font-size:14px; } .om-price { font-size:15px; } }
+        /* Standard dashboard typography: local tokens + scoped rules prevent
+           global storefront/editorial typography from enlarging order UI. */
+        html body #root .om-page {
+          --hmp-type-hero:18px; --hmp-type-section:16px; --hmp-type-product:14px;
+          --hmp-type-body:13px; --hmp-type-button:13px; --hmp-type-price:15px;
+          --hmp-type-caption:12px; --hmp-type-navigation:13px;
+          font-size:14px; line-height:1.5;
+        }
+        html body #root .om-page .om-empty h2 {
+          font-size:16px!important; font-weight:600!important; line-height:1.4!important;
+          letter-spacing:0!important; text-wrap:wrap;
+        }
+        html body #root .om-page .om-product-name {
+          font-size:14px!important; font-weight:600!important; line-height:1.45!important;
+          letter-spacing:0!important; overflow-wrap:anywhere;
+        }
+        html body #root .om-page .om-price {
+          font-size:15px!important; font-weight:600!important; line-height:1.45!important; letter-spacing:0!important;
+        }
+        html body #root .om-page :is(.om-product-muted,.om-data,.om-meta-sub,.om-results,.om-error,.om-empty p) {
+          --hmp-type-body:12px; font-size:12px!important; font-weight:400!important; line-height:1.55!important; letter-spacing:0!important;
+        }
+        html body #root .om-page .om-empty p {--hmp-type-body:13px;font-size:13px!important}
+        html body #root .om-page .om-data strong {font-weight:600!important}
+        html body #root .om-page .om-order-id {font-size:13px!important;font-weight:600!important;line-height:1.5!important;letter-spacing:0!important}
+        html body #root .om-page .om-status {font-size:12px!important;font-weight:600!important;line-height:1.35!important;letter-spacing:0!important}
+        html body #root .om-page .om-tab-count {font-size:11px!important;font-weight:600!important;line-height:1!important;letter-spacing:0!important}
+        html body #root .om-page :is(.om-tab,.om-link-action,.om-primary,.om-text-action,.om-sort-wrap,.om-sort,.om-banner) {
+          font-size:13px!important; font-weight:600!important; line-height:1.4!important;
+          letter-spacing:0!important; text-transform:none!important;
+        }
+        html body #root .om-page .om-sort-wrap {font-weight:400!important}
+        html body #root .om-page .om-search input {font-size:14px!important;font-weight:400!important;letter-spacing:0!important;line-height:1.5!important}
+        html body #root .om-page .om-sort option {font-size:14px!important;font-weight:400!important}
+        html body #root .om-page .om-actions .om-text-action {white-space:normal;overflow-wrap:anywhere}
+        @media(max-width:640px) {
+          html body #root .om-page .om-search input, html body #root .om-page .om-sort {font-size:16px!important}
+          html body #root .om-page .om-empty h2 {font-size:15px!important}
+        }
         @media(prefers-reduced-motion:reduce) { .om-page *, .om-page *::before, .om-page *::after { animation:none !important; transition:none !important; } }
       `}</style>
 
       <header className="om-head">
-        <div>
-          <h1 className="om-title">My Orders</h1>
-          <p className="om-heading-sub">Track orders, check delivery status and manage purchases.</p>
-        </div>
+        <h1 className="om-sr-only sr-only" data-type="small">My Orders</h1>
         <div className="om-header-links">
           <Link className="om-link-action" to="/account/support"><Icon name="help" size={16}/> Help & Support</Link>
         </div>
