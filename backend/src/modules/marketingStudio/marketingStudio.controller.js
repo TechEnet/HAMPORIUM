@@ -86,10 +86,11 @@ export async function unlinkOccasionProduct(req,res,next){try{
 export async function occasionProductList(req,res,next){try{
  const occ=await Occasion.findOne({slug:req.params.slug,isPublished:true,archived:false}).select('_id name slug seoKeyword').lean();if(!occ)return bad(res,'Occasion not found',404);
  const links=await OccasionProduct.find({occasion:occ._id}).select('product').limit(500).lean();
- const products=await Product.find({_id:{$in:links.map(x=>x.product)},status:'active',minPrice:{$gt:0},...websiteImageMongoFilter()}).select('name slug images minPrice maxPrice shortDescription').limit(100).lean();
+ const eligible=await SKU.distinct('product',{product:{$in:links.map(x=>x.product)},isActive:true,price:{$gt:0}});
+ const products=await Product.find({_id:{$in:eligible},status:'active',minPrice:{$gt:0},category:{$exists:true,$ne:null},...websiteImageMongoFilter()}).select('name slug images minPrice maxPrice shortDescription').limit(100).lean();
  res.json({success:true,occasion:occ,products});
  }catch(e){next(e)}}
-export async function listPublicOccasions(req,res,next){try{const rows=await Occasion.find({isPublished:true,archived:false}).select('name code slug category priority seoKeyword').sort({priority:1,name:1}).limit(200).lean();res.json({success:true,occasions:rows});}catch(e){next(e)}}
+export async function listPublicOccasions(req,res,next){try{const rows=await Occasion.find({isPublished:true,archived:false}).select('name code slug category priority seoKeyword').sort({priority:1,name:1}).lean();res.set('Cache-Control','no-store');res.json({success:true,occasions:rows});}catch(e){next(e)}}
 export async function getPlanning(req,res,next){try{
  const names=['21A Occasion Priority','21B Occasion Navigation','21C Campaign Calendar'];
  const data={};for(const name of names)data[name]=(await datasetRows(name))||[];

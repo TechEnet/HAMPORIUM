@@ -8,6 +8,7 @@ import { inflateRawSync } from "node:zlib";
 import * as XLSXModule from "xlsx";
 
 import Product from "./product.model.js";
+import { Occasion, OccasionProduct } from "../marketingStudio/marketingStudio.model.js";
 import SKU from "./sku.model.js";
 import Category from "./category.model.js";
 import Collection from "./collection.model.js";
@@ -8136,12 +8137,21 @@ export const getProducts = asyncHandler(async (req, res) => {
     }
   }
 
-  if (search?.trim()) {
-    const safeSearch = escapeRegex(search.trim());
+  const occasionSlug = typeof req.query.occasion === "string" ? req.query.occasion.trim().slice(0,220) : "";
+  if (occasionSlug) {
+    const occasion = await Occasion.findOne({slug: occasionSlug, isPublished:true, archived:false}).select("_id").lean();
+    const linked = occasion ? await OccasionProduct.distinct("product", {occasion:occasion._id}) : [];
+    const allowed = new Set(linked.map(String));
+    filter._id.$in = activePricedProducts.filter(id => allowed.has(String(id)));
+  }
+  if (typeof search === "string" && search.trim()) {
+    const safeSearch = escapeRegex(search.trim().slice(0,180));
+    const pattern = new RegExp(safeSearch, "i");
+    const occasions = await Occasion.find({isPublished:true, archived:false, $or:[{name:pattern},{seoKeyword:pattern}]}).select("_id").lean();
+    const linked = occasions.length ? await OccasionProduct.distinct("product", {occasion:{$in:occasions.map(o=>o._id)}}) : [];
     filter.$or = [
-      { name: { $regex: safeSearch, $options: "i" } },
-      { shortDescription: { $regex: safeSearch, $options: "i" } },
-      { tags: { $regex: safeSearch, $options: "i" } },
+      { name: pattern }, { shortDescription: pattern }, { tags: pattern },
+      { _id: { $in: linked } },
     ];
   }
 
