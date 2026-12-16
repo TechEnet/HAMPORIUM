@@ -16,6 +16,7 @@ import {
 import { createPortal } from "react-dom";
 import { catalogImageUrl } from "../../utils/catalogImage.js";
 
+import {usePublicOccasions} from "../../utils/publicOccasions.js";
 import api from "../../api/api.js";
 
 import ProductCard from "../../components/ProductCard.jsx";
@@ -25,6 +26,7 @@ const DISPLAY_FONT =
   "'Cormorant Garamond', 'Playfair Display', Georgia, serif";
 
 const emptyFilters = {
+  occasion: "",
   search: "",
   category: "",
   collection: "",
@@ -39,6 +41,7 @@ const emptyFilters = {
 const FILTER_PARAM_NAMES = Object.keys(emptyFilters);
 
 const readFiltersFromParams = (params) => ({
+  occasion: params.get("occasion") || "",
   search: params.get("search") || "",
   category: params.get("category") || "",
   collection: params.get("collection") || "",
@@ -281,6 +284,7 @@ const getCatalogueMeta = ({
 // ======================================================
 
 const Gifts = () => {
+  const {occasions} = usePublicOccasions();
   const [
     searchParams,
     setSearchParams,
@@ -1848,7 +1852,7 @@ const Gifts = () => {
 
           <aside className="hidden min-w-0 pr-3 lg:block xl:pr-4 2xl:pr-5">
             <div className="sticky top-[105px] max-h-[calc(100vh-125px)] overflow-y-auto pb-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <FilterPanel
+              <FilterPanel occasions={occasions}
                 filters={
                   filters
                 }
@@ -1891,7 +1895,7 @@ const Gifts = () => {
               <SortSelect value={appliedFilters.sort} onChange={changeSort} />
             </div>
 
-            <ActiveFilters
+            <ActiveFilters occasions={occasions}
               filters={
                 appliedFilters
               }
@@ -2058,7 +2062,7 @@ const Gifts = () => {
               </button>
             </div>
 
-            <FilterPanel
+            <FilterPanel occasions={occasions}
               filters={
                 filters
               }
@@ -2445,6 +2449,7 @@ const HoverGiftCard = ({
 // =========================================================
 
 const FilterPanel = ({
+  occasions,
   filters,
   setFilters,
   categories,
@@ -2476,6 +2481,10 @@ const FilterPanel = ({
         />
       </div>
 
+      <FilterSection title="Occasions">
+        <FilterChoice name={`${groupName}-occasion`} label="All occasions" checked={!filters.occasion} onChange={()=>onInstantChange("occasion", "")} />
+        {occasions.map(o=><FilterChoice key={o.slug} name={`${groupName}-occasion`} label={o.name} checked={filters.occasion===o.slug} onChange={()=>onInstantChange("occasion",o.slug)} />)}
+      </FilterSection>
       <FilterSection title="Categories">
         <FilterChoice
           name={`${groupName}-category`}
@@ -2745,6 +2754,7 @@ const SortSelect = ({
 // =========================================================
 
 const ActiveFilters = ({
+  occasions,
   filters,
   categories,
   collections,
@@ -2762,6 +2772,7 @@ const ActiveFilters = ({
     ]?.title;
 
   const items = [
+    occasions.find(o=>o.slug===filters.occasion)?.name || filters.occasion,
     filters.search &&
       `Search: ${filters.search}`,
 

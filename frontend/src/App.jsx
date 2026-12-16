@@ -229,6 +229,8 @@ const loadCatalogAudit = () => import("./pages/admin/studio/CatalogAudit.jsx");
 const CatalogAudit = lazy(loadCatalogAudit);
 const loadOccasionGifts = () => import("./pages/public/OccasionGifts.jsx");
 const OccasionGifts = lazy(loadOccasionGifts);
+const loadOccasions = () => import("./pages/public/Occasions.jsx");
+const Occasions = lazy(loadOccasions);
 const loadCampaignLanding = () => import("./pages/public/CampaignLanding.jsx");
 const CampaignLanding = lazy(loadCampaignLanding);
 
@@ -474,6 +476,7 @@ const App = () => (
         <Route path="/gifts" element={renderRoute(Gifts)} />
 
         <Route path="/collections/:slug" element={renderRoute(Collection)} />
+        <Route path="/occasions" element={renderRoute(Occasions)} />
         <Route path="/occasions/:slug" element={renderRoute(OccasionGifts)} />
         <Route path="/campaigns/:slug" element={renderRoute(CampaignLanding)} />
 

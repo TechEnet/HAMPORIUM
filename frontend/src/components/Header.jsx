@@ -16,6 +16,7 @@ import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import api from "../api/api.js";
+import {usePublicOccasions, occasionMatches} from "../utils/publicOccasions.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useCart } from "../context/CartContext.jsx";
 import { useDeliveryLocation } from "../context/LocationContext.jsx";
@@ -23,6 +24,8 @@ import { trackSearchAnalytics } from "../utils/analytics.js";
 import { trackCustomerActivity } from "../utils/customerActivity.js";
 import HeaderNotifications from "./HeaderNotifications.jsx";
 
+import buildGiftPhoto from "../assets/images/journey_build_1.webp";
+import bulkGiftPhoto from "../assets/images/journey_bulk_1.webp";
 import logoLight from "../assets/images/logo_dark.jpeg";
 // Optional assets: avoid Linux/Vercel build failures if one filename is missing.
 const HEADER_HAMPER_ONE_ASSETS = import.meta.glob(
@@ -296,55 +299,7 @@ const useTightlyCroppedLogo = (source) => {
 // Collection routes use existing /gifts filter contracts: Diwali, Wedding,
 // Corporate and Festival correspond to the actual sidebar category slugs.
 // Hamper One has its own live luxury catalogue, not price-high sorting.
-const HAMPER_DROPDOWN = [
-  {
-    label: "All Hampers",
-    subtitle: "Explore the complete HAMPORIUM collection",
-    to: "/gifts",
-  },
-  {
-    label: "Build Your Personalised Hamper",
-    subtitle: "Build it once, then choose personal checkout or bulk quotation",
-    special: true,
-    options: [
-      {
-        label: "Personal Order",
-        subtitle: "Build your hamper and checkout normally",
-        to: "/custom-hamper",
-      },
-      {
-        label: "Bulk / Event Order",
-        subtitle: "Build the same hamper and request a quotation",
-        to: "/custom-hamper?mode=bulk",
-      },
-    ],
-  },
-  {
-    label: "Diwali Hampers",
-    subtitle: "Festive gifting for family, teams and clients",
-    to: "/gifts?category=diwali",
-  },
-  {
-    label: "Wedding Hampers",
-    subtitle: "Elegant gifting for wedding celebrations",
-    to: "/gifts?category=wedding",
-  },
-  {
-    label: "Corporate Hampers",
-    subtitle: "Ready-made gifts for teams and clients",
-    to: "/gifts?category=corporate",
-  },
-  {
-    label: "Festive Hampers",
-    subtitle: "Curated gifting for festive moments",
-    to: "/gifts?category=festival",
-  },
-  {
-    label: "Premium Hampers",
-    subtitle: "Exclusive Hamper One luxury editions",
-    to: "/hamper-one",
-  },
-];
+
 
 const POPULAR_SEARCHES = [
   "Wedding",
@@ -801,6 +756,7 @@ const Header = () => {
   const notificationsPinnedRef = useRef(false);
   const [panel, setPanel] = useState(null);
   const [renderedPanel, setRenderedPanel] = useState(null);
+  const {occasions} = usePublicOccasions(["hampers", "menu", "search"].includes(panel));
   const [headerHidden, setHeaderHidden] = useState(false);
   const [scrolledPastHero, setScrolledPastHero] = useState(false);
   const heroSectionRef = useRef(null);
@@ -824,7 +780,7 @@ const Header = () => {
   const becomePartnerPath = "/event-partners";
   const currentPagePath = `${location.pathname}${location.search || ""}`;
   const hamperMenuActive = location.pathname === "/gifts" ||
-    location.pathname.startsWith("/custom-hamper") || location.pathname.startsWith("/products");
+    location.pathname.startsWith("/custom-hamper") || location.pathname.startsWith("/products") || location.pathname.startsWith("/occasions");
   const cartCount = Math.max(0, Number(cart?.totalItems) || 0);
   const darkContent = !(isHome || isHamperOne) || scrolledPastHero || Boolean(renderedPanel);
   const source = desktop ? "desktop_header" : "mobile_header";
@@ -984,7 +940,7 @@ const Header = () => {
           ? heroSectionRef.current
           : document.querySelector(heroSelector);
         heroSectionRef.current = hero || null;
-        const headerHeight = desktop ? 73.92 : 72;
+        const headerHeight = desktop ? 68 : 64;
         const pastHero = hero
           ? hero.getBoundingClientRect().bottom <= headerHeight
           : y > Math.max(585, window.innerHeight - headerHeight);
@@ -1401,17 +1357,18 @@ const Header = () => {
               <button type="button" className="hh-close" onClick={() => closePanel()} aria-label="Close panel"><Icon name="close" /></button>
             </div>
             <div className="hh-panel-body">
-              {renderedPanel === "hampers" && <HamperMenu />}
+              {renderedPanel === "hampers" && <HamperMenu occasions={occasions} />}
               {renderedPanel === "search" && <SearchPanel
                 inputRef={searchInputRef} query={searchQuery} setQuery={setSearchQuery}
                 results={searchResults} loading={searchLoading} error={searchError}
                 retry={() => setSearchRetry((value) => value + 1)}
                 submitSearch={submitSearch} goToProduct={goToProduct} onPopular={handlePopularSearch}
-                id={instanceId}
+                id={instanceId} occasions={occasions}
               />}
               {renderedPanel === "account" && <AccountPanel {...accountProps} />}
               {renderedPanel === "menu" && <MobileMenu
                 hamperOneLogoSrc={sizedHamperOneLogo || TRANSPARENT_IMAGE}
+                occasions={occasions}
                 user={user}
                 notificationUnread={notificationUnread} onUnreadChange={setNotificationUnread}
                 onSearch={() => openPanel("search")}
@@ -1429,8 +1386,7 @@ const ActionButton = ({ label, className = "", active, controls, onClick, childr
     aria-expanded={Boolean(active)} aria-controls={controls} onClick={onClick}>{children}</button>
 );
 
-const COLLECTIONS = HAMPER_DROPDOWN.filter((item) => !item.special && item.to !== "/gifts");
-const BUILDER_OPTIONS = HAMPER_DROPDOWN.find((item) => item.special)?.options || [];
+const COLLECTIONS = [{ label: "Shop by Occasion", to: "/occasions" }];
 
 // Premium desktop gifting menu. Routes and click behavior remain unchanged.
 const LuxeGiftArt = () => (
@@ -1472,7 +1428,9 @@ const LuxeGiftArt = () => (
   </svg>
 );
 
-const HamperMenu = () => (
+const occasionMenuItems = (occasions = []) => [...COLLECTIONS, ...occasions.filter(o => o?.slug && o?.name).slice(0, 4).map(o => ({label:o.name, to:`/occasions/${encodeURIComponent(o.slug)}`}))];
+
+const HamperMenu = ({ occasions }) => (
   <nav className="hh-luxe-menu" aria-label="Explore hampers">
     <Link to="/gifts" className="hh-luxe-feature">
       <span className="hh-luxe-feature-top">
@@ -1492,19 +1450,19 @@ const HamperMenu = () => (
     <div className="hh-luxe-create">
       <p className="hh-luxe-section-label">CREATE YOUR GIFT</p>
       <div className="hh-luxe-create-links">
-        <Link to="/custom-hamper" className="hh-luxe-create-link">
-          <span className="hh-luxe-create-icon"><Icon name="spark" /></span>
+        <Link to="/custom-hamper" className="hh-luxe-create-link is-build">
+          <img className="hh-luxe-create-background" src={buildGiftPhoto} alt="" loading="lazy" decoding="async" />
           <span className="hh-luxe-create-copy">
             <strong>Build Your Own</strong>
-            <small>Personal gifting</small>
+            <small>Choose every detail</small>
           </span>
           <span className="hh-luxe-link-arrow"><Icon name="arrow" /></span>
         </Link>
-        <Link to="/custom-hamper?mode=bulk" className="hh-luxe-create-link">
-          <span className="hh-luxe-create-icon"><Icon name="stack" /></span>
+        <Link to="/custom-hamper?mode=bulk" className="hh-luxe-create-link is-bulk">
+          <img className="hh-luxe-create-background" src={bulkGiftPhoto} alt="" loading="lazy" decoding="async" />
           <span className="hh-luxe-create-copy">
             <strong>Bulk &amp; Event Gifting</strong>
-            <small>For every occasion</small>
+            <small>Gifts for groups &amp; events</small>
           </span>
           <span className="hh-luxe-link-arrow"><Icon name="arrow" /></span>
         </Link>
@@ -1514,10 +1472,10 @@ const HamperMenu = () => (
     <div className="hh-luxe-collections">
       <p className="hh-luxe-section-label">EXPLORE COLLECTIONS</p>
       <div className="hh-luxe-collection-links">
-        {COLLECTIONS.map((item, index) => (
+        {occasionMenuItems(occasions).map((item) => (
           <Link key={item.to} to={item.to} className="hh-luxe-collection-link" aria-label={item.label}>
-            <span className="hh-luxe-collection-index">{String(index + 1).padStart(2, "0")}</span>
-            <span className="hh-luxe-collection-name">{item.label.replace(/ Hampers$/, "")}</span>
+            
+            <span className="hh-luxe-collection-name">{item.label}</span>
             <Icon name="arrow" />
           </Link>
         ))}
@@ -1534,9 +1492,10 @@ const ParcelArt = () => (
   </div>
 );
 
-const SearchPanel = ({ inputRef, query, setQuery, results, loading, error, retry, submitSearch, goToProduct, onPopular, id }) => {
+const SearchPanel = ({ inputRef, query, setQuery, results, loading, error, retry, submitSearch, goToProduct, onPopular, id, occasions }) => {
   const resultRef = useRef(null);
   const ready = query.trim().length >= 2;
+  const matches = occasions.filter(o=>occasionMatches(o,query)).slice(0,8);
   return (
     <div className="hh-search-panel-content">
       <form role="search" onSubmit={submitSearch} className="hh-search-form">
@@ -1550,13 +1509,14 @@ const SearchPanel = ({ inputRef, query, setQuery, results, loading, error, retry
       </form>
       {!ready ? (
         <div className="hh-search-discover">
-          <div><p className="hh-eyebrow">Explore an occasion</p><div className="hh-popular">
-            {POPULAR_SEARCHES.map((item) => <button key={item} type="button" onClick={() => onPopular(item)}>{item}<Icon name="arrow" /></button>)}
+          <div><p className="hh-eyebrow">Explore an occasion</p><Link className="hh-text-link" to="/occasions">All occasions <Icon name="arrow" /></Link><div className="hh-popular">
+            {[...new Set([...occasions.slice(0,6).map(o=>o.name),...POPULAR_SEARCHES])].map((item) => <button key={item} type="button" onClick={() => onPopular(item)}>{item}<Icon name="arrow" /></button>)}
           </div>{query && <p className="hh-muted hh-search-hint" role="status">Type at least 2 characters to see suggestions.</p>}</div>
           <Link to="/custom-hamper" className="hh-search-bespoke"><Icon name="gift" /><strong>A gift, your way.</strong><span>Build your own hamper <Icon name="arrow" /></span></Link>
         </div>
       ) : (
         <div className="hh-search-results" aria-busy={loading}>
+          {matches.length > 0 && <div className="hh-popular" aria-label="Matching occasions">{matches.map(o=><Link className="hh-text-link" key={o.slug} to={`/occasions/${encodeURIComponent(o.slug)}`}>{o.name} <Icon name="arrow" /></Link>)}</div>}
           <div className="hh-search-meta"><span className="hh-eyebrow">{loading ? "Finding your gift" : "Matching hampers"}</span><span aria-live="polite">{loading ? "Searching..." : error ? "Search unavailable" : `${results.length} suggestion${results.length === 1 ? "" : "s"}`}</span></div>
           {loading ? <div className="hh-result-grid">{[0, 1, 2, 3].map((i) => <div key={i} className="hh-search-skeleton" aria-hidden="true"><span /><div><i /><i /></div></div>)}</div>
             : error ? <div className="hh-search-empty" role="status"><p>{error}</p><button type="button" className="hh-text-link" onClick={retry}>Try again <Icon name="arrow" /></button></div>
@@ -1635,6 +1595,7 @@ const AccountPanel = ({ user, isAdmin, isPartner, partnerPortalPath, becomePartn
 // separate Account button in the header. Keep notifications in the menu only
 // for very narrow screens where the header notification button is hidden.
 const MobileMenu = ({
+  occasions,
   hamperOneLogoSrc,
   notificationUnread,
   onUnreadChange,
@@ -1670,9 +1631,9 @@ const MobileMenu = ({
     <nav className="hh-mobile-clean-collections" aria-label="Hamper collections">
       <p className="hh-mobile-clean-label">Explore collections</p>
       <div className="hh-mobile-clean-category-grid">
-        {COLLECTIONS.map((item) => (
+        {occasionMenuItems(occasions).map((item) => (
           <Link key={item.label} to={item.to}>
-            <span>{item.label.replace(/ Hampers$/, "")}</span>
+            <span>{item.label}</span>
             <Icon name="arrow" />
           </Link>
         ))}
@@ -1726,7 +1687,7 @@ const HEADER_CSS = `
 /* V146: HAMPORIUM official 5-tone palette. */
 
 /* HAMPORIUM / Pearl Navigation. All styles are scoped to this component. */
-.hh-header,.hh-overlay { --hh-paper:#fffcf7; --hh-soft:#f5efe5; --hh-line:#e6ddcf; --hh-ink:#252119; --hh-muted:#71695d; --hh-gold:#957020; --hh-orange:#B79B6A; --hh-ease:cubic-bezier(.22,1,.36,1); --hh-height:73.92px; font-family:'Manrope',Arial,sans-serif; font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased; }
+.hh-header,.hh-overlay { --hh-paper:#fffcf7; --hh-soft:#f5efe5; --hh-line:#e6ddcf; --hh-ink:#252119; --hh-muted:#71695d; --hh-gold:#957020; --hh-orange:#B79B6A; --hh-ease:cubic-bezier(.22,1,.36,1); --hh-height:68px; font-family:'Manrope',Arial,sans-serif; font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased; }
 .hh-header *,.hh-overlay * { box-sizing:border-box; }
 .hh-header a,.hh-overlay a { text-decoration:none; color:inherit; }
 .hh-header button,.hh-overlay button,.hh-overlay input { font:inherit; }
@@ -2131,7 +2092,7 @@ const HEADER_CSS = `
   .hh-action { width:40px; }
 }
 @media (max-width:1179px) {
-  .hh-header,.hh-overlay { --hh-height:72px; }
+  .hh-header,.hh-overlay { --hh-height:64px; }
   .hh-header { --hh-v113-logo-height:125.06px; --hh-v113-logo-half-height:62.53px; --hh-v113-top-pad:6.3px; --hh-v113-ribbon-tuck:61.5px; --hh-v127-ribbon-height:19.3536px; --hh-v127-bow-offset:11px; }
   .hh-satin-ribbon-left,.hh-satin-ribbon-right,.hh-header-wave-left,.hh-header-wave-right { height:var(--hh-v127-ribbon-height); }
   .hh-bar { padding-inline:20px; gap:10px; }
@@ -2918,7 +2879,8 @@ const HEADER_CSS = `
 .hh-desktop-overlay.hh-overlay-hampers .hh-luxe-collection-links {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
-  grid-template-rows:repeat(3,minmax(0,1fr));
+  grid-template-rows:minmax(70px,auto);
+  align-content:start;
   gap:0 clamp(17px,2vw,32px);
   flex:1;
 }
@@ -3267,64 +3229,65 @@ const HEADER_CSS = `
 }
 
 
-/* V163: compact desktop Hampers dropdown only. Mobile and the main header
-   retain their original dimensions. No route, animation or API changes. */
-@media (min-width:1180px) {
-  .hh-desktop-overlay.hh-overlay-hampers .hh-luxe-menu,
-  .hh-desktop-overlay.hh-overlay-hampers .hh-luxe-feature {
-    min-height:260px;
-  }
-  .hh-desktop-overlay.hh-overlay-hampers .hh-luxe-feature {
-    padding:20px clamp(25px,3.2vw,58px);
-  }
-  .hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create,
-  .hh-desktop-overlay.hh-overlay-hampers .hh-luxe-collections {
-    padding:20px clamp(24px,3vw,55px);
-  }
-  .hh-desktop-overlay.hh-overlay-hampers .hh-luxe-section-label {
-    margin-bottom:14px!important;
-  }
-  .hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create-link {
-    min-height:78px;
-    padding-block:10px;
-  }
-  .hh-desktop-overlay.hh-overlay-hampers .hh-luxe-collection-link {
-    min-height:55px;
-    padding-block:8px;
-    gap:5px;
-  }
-  .hh-desktop-overlay.hh-overlay-hampers .hh-luxe-gift-art {
-    width:clamp(125px,11.2vw,176px);
-    top:12px;
-  }
-  .hh-desktop-overlay.hh-overlay-hampers .hh-luxe-feature-bottom {
-    gap:10px;
-  }
-  .hh-desktop-overlay.hh-overlay-hampers .hh-luxe-feature-bottom > strong {
-    font-size:clamp(28px,2.5vw,40px);
-  }
-  .hh-desktop-overlay.hh-overlay-hampers .hh-luxe-feature-action {
-    padding-top:7px;
-  }
-  .hh-desktop-overlay.hh-overlay-hampers .hh-panel-hampers > .hh-panel-top {
-    top:8px;
-  }
-}
+/* Compact header: account typography scale, live occasion shortcuts. */
+.hh-header,.hh-overlay { --hh-heading:16px; --hh-body:14px; --hh-meta:13px; --hh-status:12px; }
+.hh-header .hh-brand { top:calc(var(--hh-height) / 2 + env(safe-area-inset-top, 0px)); }
+.hh-header .hh-brand-mark { width:calc(var(--hh-v139-logo-width) * .82); height:calc(var(--hh-v139-logo-height) * .82); transform:scaleY(.95); }
+.hh-overlay .hh-panel-top h2 { font-size:var(--hh-heading)!important; line-height:1.4; font-weight:650; }
+.hh-overlay .hh-eyebrow,.hh-overlay .hh-mobile-clean-label { font-size:var(--hh-meta)!important; letter-spacing:.06em; }
+.hh-overlay .hh-text-link,.hh-overlay .hh-primary,.hh-overlay .hh-secondary,.hh-overlay .hh-account-links a,.hh-overlay .hh-popular button,.hh-overlay .hh-mobile-clean-action,.hh-overlay .hh-mobile-clean-search { font-size:var(--hh-body)!important; }
+.hh-overlay .hh-result-copy small,.hh-overlay .hh-mobile-clean-private-copy small { font-size:var(--hh-meta)!important; }
+.hh-overlay .hh-search-bespoke strong { font-size:var(--hh-heading)!important; }
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-menu,.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-feature { min-height:224px; }
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-feature,.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create,.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-collections { padding:20px 26px; }
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-section-label { font-size:13px; letter-spacing:.06em; margin-bottom:12px!important; }
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-feature-bottom > strong { font-size:clamp(26px,2.4vw,34px)!important; line-height:1.08; letter-spacing:-.025em; font-weight:650; }
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-feature-action { font-size:14px; padding-top:8px; }
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-feature-eyebrow { font-size:12px; }
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-gift-art { width:112px; top:28px; right:20px; }
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create-link { min-height:64px; padding:10px 0; }
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create-copy strong { font-size:16px!important; line-height:1.4; letter-spacing:0; }
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create-copy small { font-size:13px!important; }
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-collection-links { grid-template-rows:none; grid-auto-rows:minmax(40px,auto); gap:0 16px; }
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-collection-link { min-height:40px; padding:8px 22px 8px 0; gap:0; }
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-collection-link:first-child { grid-column:1 / -1; color:#403A32; }
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-collection-link:nth-child(2) { border-top:0; }
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-collection-name { font-size:14px!important; max-width:100%; overflow-wrap:anywhere; letter-spacing:0; }
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-collection-link:first-child .hh-luxe-collection-name { font-size:16px!important; font-weight:650; }
+.hh-mobile-clean-category-grid > a { font-size:14px!important; min-height:44px; overflow-wrap:anywhere; }
+.hh-mobile-clean-category-grid > a:first-child { grid-column:1 / -1; font-size:16px!important; font-weight:650; }
 
-/* V165: desktop header strip 10% taller than V164; keep V163 dropdown and mobile intact. */
-@media (min-width:1180px) {
-  .hh-header .hh-brand {
-    top:calc(var(--hh-height) / 2 + .4224px + env(safe-area-inset-top, 0px));
-  }
-  .hh-header .hh-brand-mark {
-    width:calc(var(--hh-v139-logo-width) * .88);
-    height:calc(var(--hh-v139-logo-height) * .88);
-  }
-  /* Keep the menu glyph and right-hand controls at their existing size.
-     Hamper One remains contained in the shorter bar via its existing max-height. */
-  .hh-header .hh-gift-trigger .hh-gift-art {
-    height:27.968px;
-  }
-}
+/* Editorial menu refresh: scoped to gifting navigation. */
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create-links {gap:9px;}
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create-link {border:1px solid #e4d9c9!important;border-radius:9px;background:#fffdf9;padding:8px!important;gap:12px;min-height:76px;}
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create-link::after,.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-collection-link::after {display:none;}
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create-icon {width:66px;height:66px;flex:0 0 66px;border-radius:6px;overflow:hidden;padding:0;background:#eee5d8;}
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create-icon img {width:100%;height:100%;object-fit:cover;}
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create-link:hover {background:#f1e7d7;}
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-collection-links {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-collection-link {border:1px solid #e4d9c9!important;border-radius:6px;padding:9px 26px 9px 10px;min-height:42px;background:#fffdf9;}
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-collection-link:first-child {background:#30291f;color:#fff8eb;min-height:54px;padding-left:14px;}
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-collection-link:first-child > .hh-icon {color:#e3c28c;}
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-collection-link:not(:first-child):hover {background:#eee3d1;}
+.hh-mobile-clean-category-grid > a {border:1px solid #dfd3c1;border-radius:7px;background:#fffdf9;}
+.hh-mobile-clean-category-grid > a:first-child {background:#30291f;color:#fff8eb;}
+.hh-mobile-clean-category-grid > a:first-child .hh-icon {color:#e3c28c;}
+@media(prefers-reduced-motion:reduce){.hh-luxe-create-link,.hh-luxe-collection-link,.hh-luxe-create-icon {transition:none!important;}}
 
+/* V4: larger signature parcel and immersive gifting cards. */
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-gift-art {width:clamp(156px,14vw,218px);top:25px;right:8px;}
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-feature-bottom > strong {max-width:60%;position:relative;}
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create-links {gap:9px;}
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create-link {isolation:isolate;overflow:hidden;min-height:78px;padding:14px 16px!important;border:1px solid #bca47e!important;border-radius:8px;background:#302820;color:#fff9ef;}
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create-background {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 48%;z-index:-2;transition:transform .35s ease;pointer-events:none;}
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create-link.is-bulk .hh-luxe-create-background {object-position:center 58%;}
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create-link::before {content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(23,19,15,.94),rgba(23,19,15,.83) 56%,rgba(23,19,15,.48));pointer-events:none;}
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create-link:hover,.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create-link:focus-visible {background:#302820;color:#fff9ef;border-color:#d8ba83!important;}
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create-link:hover .hh-luxe-create-background {transform:scale(1.045);}
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create-copy strong {color:#fff9ef;font-weight:650;line-height:1.35;}
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create-copy small {color:#f1e4cf;line-height:1.4;}
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create-link .hh-luxe-link-arrow {color:#f5d9a5;border:1px solid #e7c99580;border-radius:50%;width:30px;height:30px;flex-basis:30px;}
+.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create-link:hover .hh-luxe-link-arrow {transform:translateX(2px);background:#ffffff15;}
+@media(min-width:1180px) and (max-width:1359px){.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-gift-art {width:148px;right:0;top:31px;}.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-feature-bottom > strong {max-width:65%;}.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create-link {padding:12px!important;}}
+@media(prefers-reduced-motion:reduce){.hh-desktop-overlay.hh-overlay-hampers .hh-luxe-create-background {transition:none;transform:none!important;}}
 `;
