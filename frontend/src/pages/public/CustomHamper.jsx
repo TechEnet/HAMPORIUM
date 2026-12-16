@@ -243,6 +243,26 @@ const CustomHamper = () => {
       : false
   );
   const mobileFlowRef = useRef(null);
+  const boxGridRef = useRef(null);
+  useEffect(() => {
+    if (mobileStep !== 1 || !boxGridRef.current) return undefined;
+    const grid = boxGridRef.current;
+    const fitRows = () => {
+      // Use document position so scrolling does not resize cards mid-browse.
+      const top = grid.getBoundingClientRect().top + window.scrollY;
+      const height = Math.floor((window.innerHeight - top - 16 - 12) / 2 * 0.97);
+      grid.style.setProperty("--box-row-height", `${height}px`);
+    };
+    fitRows();
+    window.addEventListener("resize", fitRows);
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(fitRows) : null;
+    if (mobileFlowRef.current) observer?.observe(mobileFlowRef.current);
+    return () => {
+      window.removeEventListener("resize", fitRows);
+      observer?.disconnect();
+    };
+  }, [mobileStep, containers.length]);
+
 
   useEffect(() => {
     if (typeof window === "undefined") return undefined;
@@ -3060,6 +3080,21 @@ const CustomHamper = () => {
           box-shadow: 0 0 0 1px rgba(183,155,106,.55), 0 14px 32px rgba(22,23,21,.095), 0 4px 14px rgba(183,155,106,.12);
         }
 
+        /* Step 1 only: fit two complete box rows into the desktop viewport. */
+        @media (min-width: 1024px) {
+          [data-hamper-boxes-grid="true"] { gap: 16px; }
+          [data-hamper-boxes-grid="true"] .v85-box-card {
+            height: clamp(190px, var(--box-row-height, calc((100dvh - 194px) * 0.485)), 330px);
+            grid-template-rows: minmax(0, 1fr) 112px;
+          }
+          [data-hamper-boxes-grid="true"] .v83-content { padding: 6px 10px; }
+          [data-hamper-boxes-grid="true"] .v83-title { flex-shrink: 0; }
+          [data-hamper-boxes-grid="true"] .v83-actions { flex-shrink: 0; }
+          [data-hamper-boxes-grid="true"] .v83-btn { min-height: 30px; }
+          [data-hamper-boxes-grid="true"] .v83-price { font-size: 16px; }
+          [data-hamper-boxes-grid="true"] .v83-rule { flex-shrink: 0; margin: 2px 0; }
+        }
+
         /* V82: layered photo crossfade; reduced-motion override below. */
         @keyframes v82GalleryFadeIn { from { opacity: 0; } to { opacity: 1; } }
         .v82-gallery-fade { animation: v82GalleryFadeIn .42s cubic-bezier(.22,1,.36,1) both; }
@@ -3761,7 +3796,7 @@ const CustomHamper = () => {
                 {containers.length === 0 ? (
                   <V7Empty>No custom hamper boxes are available right now.</V7Empty>
                 ) : (
-                  <div data-hamper-boxes-grid="true" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5 lg:grid-cols-4 2xl:grid-cols-5">
+                  <div ref={boxGridRef} data-hamper-boxes-grid="true" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5 lg:grid-cols-4 2xl:grid-cols-5">
                     {containers.map((container) => (
                       <div key={container._id} className="min-w-0">
                         <V7ContainerCard
