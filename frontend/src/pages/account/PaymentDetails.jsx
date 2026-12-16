@@ -1,3 +1,4 @@
+import "./accountTypography.css";
 import { useEffect, useState } from "react";
 import {
   Link,
@@ -74,7 +75,7 @@ const PaymentDetails = () => {
 
   if (!payment) {
     return (
-      <div className="border-l-2 border-red-500 pl-4 text-[13px] font-semibold text-red-600">
+      <div className="hat-payment-error border-l-2 border-red-500 pl-4 hat-body font-semibold text-red-600">
         {error ||
           "Payment not found"}
       </div>
@@ -183,7 +184,7 @@ const PaymentDetails = () => {
 
       <Link
         to="/account/payments"
-        className="pd-link text-[11px] font-extrabold uppercase tracking-[0.08em] text-black/45"
+        className="pd-link hat-action font-extrabold uppercase tracking-[0.08em] text-black/65"
       >
         ← Payments
       </Link>
@@ -195,7 +196,7 @@ const PaymentDetails = () => {
       <section className="pd-hero mt-7 border-y border-black/[0.09] py-9 sm:py-11">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#936B17]">
+            <p className="hat-meta font-bold uppercase tracking-[0.16em] text-[#936B17]">
               Transaction
             </p>
 
@@ -204,7 +205,7 @@ const PaymentDetails = () => {
                 fontFamily:
                   DISPLAY_FONT,
               }}
-              className="mt-2 text-[52px] font-semibold leading-[0.88] tracking-[-0.055em] sm:text-[66px]"
+              className="mt-2 hat-heading font-semibold leading-[0.88] tracking-[-0.055em] hat-heading"
             >
               Payment{" "}
               <span className="pd-title-gold italic">
@@ -212,7 +213,7 @@ const PaymentDetails = () => {
               </span>
             </h1>
 
-            <p className="mt-5 text-[12px] font-medium text-black/40">
+            <p className="mt-5 hat-meta font-medium text-black/65">
               {formatDate(
                 payment.createdAt,
                 true
@@ -228,7 +229,7 @@ const PaymentDetails = () => {
       </section>
 
       {error && (
-        <p className="mt-5 border-l-2 border-red-500 pl-4 text-[12px] font-semibold text-red-600">
+        <p className="mt-5 border-l-2 border-red-500 pl-4 hat-body font-semibold text-red-600">
           {error}
         </p>
       )}
@@ -275,7 +276,7 @@ const PaymentDetails = () => {
                 fontFamily:
                   DISPLAY_FONT,
               }}
-              className="text-[32px] font-semibold tracking-[-0.025em]"
+              className="hat-heading font-semibold tracking-[-0.025em]"
             >
               Transaction information
             </h2>
@@ -319,7 +320,7 @@ const PaymentDetails = () => {
           </div>
 
           {payment.errorDescription && (
-            <p className="mt-6 border-l-2 border-red-500 pl-4 text-[12px] leading-6 text-red-600">
+            <p className="mt-6 border-l-2 border-red-500 pl-4 hat-body leading-6 text-red-600">
               {payment.errorDescription}
             </p>
           )}
@@ -328,7 +329,7 @@ const PaymentDetails = () => {
             {payment.order?._id && (
               <Link
                 to={`/account/orders/${payment.order._id}`}
-                className="pd-link text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#181715]"
+                className="pd-link hat-action font-extrabold uppercase tracking-[0.08em] text-[#181715]"
               >
                 View order
                 <span>→</span>
@@ -347,7 +348,7 @@ const PaymentDetails = () => {
               />
             </div>
           ) : (
-            <p className="border-t border-black/[0.09] py-6 text-[12px] font-medium text-black/40">
+            <p className="border-t border-black/[0.09] py-6 hat-meta font-medium text-black/65">
               Tax information unavailable.
             </p>
           )}
@@ -373,7 +374,7 @@ const HeroValue = ({
         : ""
     }`}
   >
-    <p className="text-[10px] font-semibold text-black/35">
+    <p className="hat-meta font-semibold text-black/65">
       {label}
     </p>
 
@@ -382,7 +383,7 @@ const HeroValue = ({
         fontFamily:
           DISPLAY_FONT,
       }}
-      className="mt-2 break-words text-[27px] font-semibold capitalize tracking-[-0.02em]"
+      className="mt-2 break-words hat-price font-semibold capitalize tracking-[-0.02em]"
     >
       {value}
     </p>
@@ -398,11 +399,11 @@ const Info = ({
   value,
 }) => (
   <div className="border-b border-black/[0.07] py-5">
-    <p className="text-[10px] font-semibold text-black/35">
+    <p className="hat-meta font-semibold text-black/65">
       {label}
     </p>
 
-    <p className="mt-2 break-all text-[13px] font-semibold capitalize leading-6 text-black/70">
+    <p className="mt-2 break-all hat-body font-semibold capitalize leading-6 text-black/70">
       {value}
     </p>
   </div>
@@ -459,8 +460,8 @@ const PaymentStatusText = ({
       <span
         className={`font-bold capitalize ${color} ${
           large
-            ? "text-[14px]"
-            : "text-[12px]"
+            ? "hat-status"
+            : "hat-status"
         }`}
       >
         {String(

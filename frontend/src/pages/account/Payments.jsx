@@ -1,3 +1,4 @@
+import "./accountTypography.css";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -563,7 +564,7 @@ const Payments = () => {
           <div>
             <p
               className="
-                text-[11px]
+                hat-meta
                 font-bold
                 uppercase
                 tracking-[0.16em]
@@ -580,12 +581,12 @@ const Payments = () => {
               }}
               className="
                 mt-2
-                text-[56px]
+                hat-heading
                 font-semibold
                 leading-[0.88]
                 tracking-[-0.055em]
 
-                sm:text-[70px]
+                hat-heading
               "
             >
               My{" "}
@@ -616,9 +617,9 @@ const Payments = () => {
                 className="
                   mb-1
                   block
-                  text-[10px]
+                  hat-meta
                   font-semibold
-                  text-black/35
+                  text-black/65
                 "
               >
                 Status
@@ -644,7 +645,7 @@ const Payments = () => {
                   border-black/[0.16]
                   bg-transparent
                   px-0
-                  text-[12px]
+                  hat-field
                   font-semibold
                   text-black/65
                   outline-none
@@ -692,7 +693,7 @@ const Payments = () => {
             border-l-2
             border-red-500
             pl-4
-            text-[12px]
+            hat-body
             font-semibold
             text-red-600
           "
@@ -757,11 +758,11 @@ const Payments = () => {
               }
               className="
                 text-link
-                text-[11px]
+                hat-action
                 font-bold
                 uppercase
                 tracking-[0.08em]
-                text-black/50
+                text-black/65
 
                 disabled:pointer-events-none
                 disabled:opacity-25
@@ -772,9 +773,9 @@ const Payments = () => {
 
             <span
               className="
-                text-[11px]
+                hat-meta
                 font-semibold
-                text-black/35
+                text-black/65
               "
             >
               {
@@ -799,11 +800,11 @@ const Payments = () => {
               }
               className="
                 text-link
-                text-[11px]
+                hat-action
                 font-bold
                 uppercase
                 tracking-[0.08em]
-                text-black/50
+                text-black/65
 
                 disabled:pointer-events-none
                 disabled:opacity-25
@@ -948,7 +949,7 @@ const PaymentRow = ({
         >
           <p
             className="
-              text-[11px]
+              hat-meta
               font-semibold
               text-[#936B13]
             "
@@ -972,12 +973,12 @@ const PaymentRow = ({
                 payment-name
                 mt-2
                 max-w-[540px]
-                text-[27px]
+                hat-heading
                 font-semibold
                 leading-[1]
                 tracking-[-0.025em]
 
-                sm:text-[30px]
+                hat-heading
               "
             >
               {productName}
@@ -996,9 +997,9 @@ const PaymentRow = ({
           >
             <p
               className="
-                text-[11px]
+                hat-meta
                 font-medium
-                text-black/40
+                text-black/65
               "
             >
               {formatDate(
@@ -1016,9 +1017,9 @@ const PaymentRow = ({
 
                 <p
                   className="
-                    text-[11px]
+                    hat-meta
                     font-semibold
-                    text-black/40
+                    text-black/65
                   "
                 >
                   +
@@ -1054,10 +1055,10 @@ const PaymentRow = ({
             {payment.method && (
               <p
                 className="
-                  text-[12px]
+                  hat-meta
                   font-semibold
                   capitalize
-                  text-black/45
+                  text-black/65
                 "
               >
                 {String(
@@ -1078,9 +1079,9 @@ const PaymentRow = ({
         <div>
           <p
             className="
-              text-[10px]
+              hat-meta
               font-semibold
-              text-black/35
+              text-black/65
             "
           >
             Amount
@@ -1093,7 +1094,7 @@ const PaymentRow = ({
             }}
             className="
               mt-1
-              text-[30px]
+              hat-price
               font-semibold
               tracking-[-0.025em]
               text-[#181715]
@@ -1115,11 +1116,11 @@ const PaymentRow = ({
           className="
             text-link
             w-fit
-            text-[11px]
+            hat-action
             font-extrabold
             uppercase
             tracking-[0.08em]
-            text-black/55
+            text-black/65
           "
         >
           Details
@@ -1222,7 +1223,7 @@ const PaymentStatusText = ({
 
       <span
         className={`
-          text-[12px]
+          hat-status
           font-bold
           capitalize
           ${text}
@@ -1288,7 +1289,7 @@ const EmptyPayments = () => (
             DISPLAY_FONT,
         }}
         className="
-          text-[42px]
+          hat-heading
           font-semibold
           tracking-[-0.035em]
         "
@@ -1310,7 +1311,7 @@ const EmptyPayments = () => (
         className="
           text-link
           mt-7
-          text-[12px]
+          hat-action
           font-extrabold
           uppercase
           tracking-[0.08em]

@@ -12,10 +12,6 @@ import { useAuth } from "../../context/AuthContext.jsx";
 import { useCart } from "../../context/CartContext.jsx";
 import { useDeliveryLocation } from "../../context/LocationContext.jsx";
 import formatCurrency from "../../utils/formatCurrency.js";
-import {
-  runHamporiumRouteTransition,
-  runHamporiumUiTransition,
-} from "../../components/HamporiumRouteTransition.jsx";
 
 const DISPLAY_FONT =
   "'Cormorant Garamond', 'Playfair Display', Georgia, serif";
@@ -155,8 +151,6 @@ const EMPTY_RANKS = Object.freeze({});
 
 const CustomHamper = () => {
   const navigate = useNavigate();
-  const navigateWithRibbon = (to) =>
-    runHamporiumRouteTransition(to, navigate);
   const { user } = useAuth();
   const { addCustomHamper, updateCustomHamper } = useCart();
   const { deliveryLocation } = useDeliveryLocation();
@@ -233,7 +227,6 @@ const CustomHamper = () => {
   const [bulkDeliveryLocations, setBulkDeliveryLocations] = useState("");
   const [bulkNotes, setBulkNotes] = useState("");
   const [requestingQuote, setRequestingQuote] = useState(false);
-  const [deliveryJourney, setDeliveryJourney] = useState("idle");
 
   // Desktop header hides while scrolling down and returns while scrolling up.
   // Keep the sticky builder controls attached to that same motion: when the
@@ -338,7 +331,7 @@ const CustomHamper = () => {
 
     if (!user) {
       setEditLoading(false);
-      navigateWithRibbon("/login");
+      navigate("/login");
       return undefined;
     }
 
@@ -1434,7 +1427,7 @@ const CustomHamper = () => {
 
   const handleAddToCart = async () => {
     if (!user) {
-      navigateWithRibbon("/login");
+      navigate("/login");
       return;
     }
 
@@ -1452,11 +1445,9 @@ const CustomHamper = () => {
     }
 
     setAddingToCart(true);
-    setDeliveryJourney("packing");
     setCartError("");
 
     try {
-      await new Promise((resolve) => window.setTimeout(resolve, 900));
 
       const payload = {
         containerId,
@@ -1480,11 +1471,8 @@ const CustomHamper = () => {
         });
       }
 
-      setDeliveryJourney("shipping");
-      await new Promise((resolve) => window.setTimeout(resolve, 1600));
-      navigateWithRibbon("/cart");
+      navigate("/cart");
     } catch (requestError) {
-      setDeliveryJourney("idle");
       setCartError(
         requestError.response?.data?.message ||
           requestError.message ||
@@ -1499,7 +1487,7 @@ const CustomHamper = () => {
 
   const handleRequestQuotation = async () => {
     if (!user) {
-      navigateWithRibbon("/login");
+      navigate("/login");
       return;
     }
 
@@ -1562,7 +1550,7 @@ const CustomHamper = () => {
         throw new Error("RFQ was created but its ID was not returned.");
       }
 
-      navigateWithRibbon(`/account/corporate/rfqs/${rfqId}`);
+      navigate(`/account/corporate/rfqs/${rfqId}`);
     } catch (requestError) {
       setCartError(
         requestError.response?.data?.message ||
@@ -1625,19 +1613,17 @@ const CustomHamper = () => {
 
     if (safeStep === mobileStep) return;
 
-    runHamporiumUiTransition(() => {
-      setMobileStep(safeStep);
-      setCartError("");
+    setMobileStep(safeStep);
+    setCartError("");
 
-      if (typeof window !== "undefined") {
-        window.requestAnimationFrame(() => {
-          mobileFlowRef.current?.scrollIntoView({
-            behavior: "auto",
-            block: "start",
-          });
+    if (typeof window !== "undefined") {
+      window.requestAnimationFrame(() => {
+        mobileFlowRef.current?.scrollIntoView({
+          behavior: "auto",
+          block: "start",
         });
-      }
-    });
+      });
+    }
   };
 
   // A data-pending imported box may still be selected to browse the Excel
@@ -3826,7 +3812,6 @@ const CustomHamper = () => {
                   configuration={configuration}
                   canIncreaseAnyItem={canIncreaseAnyItem}
                   validating={validating || selectionPending}
-                  journeyState={deliveryJourney}
                 />
 
                 <div className="lg:hidden">
@@ -4015,7 +4000,7 @@ const CustomHamper = () => {
                             <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={uploadingAsset || personalization.assets.length >= 4} onChange={handlePersonalizationUpload} className="hidden" />
                           </label>
                         ) : (
-                          <button type="button" onClick={() => navigateWithRibbon("/login")} className="h-11 rounded-xl bg-[#171717] px-4 text-[11px] font-black uppercase tracking-[0.08em] text-white">Login to upload</button>
+                          <button type="button" onClick={() => navigate("/login")} className="h-11 rounded-xl bg-[#171717] px-4 text-[11px] font-black uppercase tracking-[0.08em] text-white">Login to upload</button>
                         )}
                         <span className="text-[11px] font-semibold text-black/30">{personalization.assets.length}/4 images · max 5 MB</span>
                       </div>
@@ -4146,7 +4131,6 @@ const CustomHamper = () => {
                     cartError={cartError}
                     canAddToCart={canPrimaryAction}
                     addingToCart={primaryBusy}
-                    deliveryJourney={deliveryJourney}
                     user={user}
                     isEditingCartHamper={isEditingCartHamper}
                     orderMode={orderMode}
@@ -4205,7 +4189,6 @@ const CustomHamper = () => {
                     cartError={cartError}
                     canAddToCart={canPrimaryAction}
                     addingToCart={primaryBusy}
-                    deliveryJourney={deliveryJourney}
                     user={user}
                     isEditingCartHamper={isEditingCartHamper}
                     orderMode={orderMode}
@@ -4242,7 +4225,6 @@ const CustomHamper = () => {
                   cartError={cartError}
                   canAddToCart={canPrimaryAction}
                   addingToCart={primaryBusy}
-                  deliveryJourney={deliveryJourney}
                   user={user}
                   isEditingCartHamper={isEditingCartHamper}
                   orderMode={orderMode}
@@ -5862,7 +5844,6 @@ const V7Studio = ({
   cartError,
   canAddToCart,
   addingToCart,
-  deliveryJourney = "idle",
   user,
   isEditingCartHamper = false,
   orderMode = "personal",
@@ -5899,7 +5880,6 @@ const V7Studio = ({
             configuration={configuration}
             canIncreaseAnyItem={canIncreaseAnyItem}
             validating={validating}
-            journeyState={deliveryJourney}
           />
         )}
 
@@ -5969,13 +5949,9 @@ const V7Studio = ({
           {addingToCart
             ? orderMode === "bulk"
               ? "Submitting request…"
-              : deliveryJourney === "shipping"
-                ? "Sending for delivery…"
-                : deliveryJourney === "packing"
-                  ? "Packing hamper…"
-                  : isEditingCartHamper
-                    ? "Saving changes…"
-                    : "Adding…"
+              : isEditingCartHamper
+                ? "Saving changes…"
+                : "Adding…"
             : user
               ? orderMode === "bulk"
                 ? "Request quotation"
@@ -7218,7 +7194,6 @@ const V7OpenTop3D = ({
   selectedItemCount,
   selectedDecorationCount,
   fillPercent,
-  journeyState = "idle",
   compact = false,
 }) => {
   const [liveItems, setLiveItems] = useState(() => previewItems.map((item) => ({ ...item, phase: "stable" })));
@@ -7228,9 +7203,7 @@ const V7OpenTop3D = ({
   const timersRef = useRef([]);
 
   const roundedFill = Math.min(100, Math.round(Number(fillPercent || 0)));
-  const isPacking = journeyState === "packing";
-  const isShipping = journeyState === "shipping";
-  const sealed = roundedFill >= 100 || isPacking || isShipping;
+  const sealed = roundedFill >= 100;
   const dropping = boxEntryPhase === "drop";
   const opening = boxEntryPhase === "opening";
   const lidClosed = sealed || dropping;
@@ -7298,9 +7271,9 @@ const V7OpenTop3D = ({
     <div className={`v60-live-stage relative isolate overflow-hidden rounded-[22px] border border-black/[0.055] bg-[radial-gradient(circle_at_50%_20%,#fff_0%,#fbf9f5_42%,#f1ece5_72%,#e8e0d6_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,.98),0_16px_38px_rgba(39,27,14,.06)] ${compact ? "min-h-[165px]" : "min-h-[320px] sm:min-h-[380px] xl:min-h-[430px]"}`}>
       <div aria-hidden="true" className="absolute inset-x-[10%] bottom-[5%] h-[54px] rounded-full bg-black/[0.12] blur-[26px]" />
 
-      {(packingNote || isPacking || isShipping) && (
+      {packingNote && (
         <div className="v60-packing-note absolute left-1/2 top-3 z-[160] max-w-[82%] -translate-x-1/2 truncate rounded-full border border-[#C7A254]/25 bg-white/95 px-3 py-1.5 text-[10px] font-black text-black/55 shadow-[0_8px_22px_rgba(0,0,0,.07)] backdrop-blur-xl sm:text-[11px]">
-          {isShipping ? "Hamper packed - preparing delivery" : isPacking ? "Finishing your hamper" : packingNote}
+          {packingNote}
         </div>
       )}
 
@@ -7314,7 +7287,7 @@ const V7OpenTop3D = ({
           className={`v78-box-world absolute left-1/2 z-10 ${worldSize}`}
         >
           <div
-            className={`relative h-full w-full [transform-style:preserve-3d] ${dropping ? "animate-[v79CenterFreeFall_.92s_cubic-bezier(.18,.88,.24,1.02)_both]" : ""} ${isShipping ? "animate-[v79ShipAway_1.45s_cubic-bezier(.3,.75,.18,1)_forwards]" : ""}`}
+            className={`relative h-full w-full [transform-style:preserve-3d] ${dropping ? "animate-[v79CenterFreeFall_.92s_cubic-bezier(.18,.88,.24,1.02)_both]" : ""}`}
             style={{ "--v79-drop-start": compact ? "-220px" : "-390px" }}
           >
           <div aria-hidden="true" className="absolute bottom-[1%] left-1/2 h-[10%] w-[82%] -translate-x-1/2 rounded-full bg-black/30 blur-[14px]" />
@@ -7387,11 +7360,6 @@ const V7OpenTop3D = ({
             </div>
           </div>
 
-          {isShipping && (
-            <div className="absolute left-1/2 top-0 z-[170] -translate-x-1/2 rounded-full border border-[#D8B052]/25 bg-[#0B0B0C] px-3 py-1.5 text-[10px] font-black uppercase tracking-[.07em] text-[#F2D17A] shadow-[0_12px_24px_rgba(0,0,0,.16)]">
-              Packed - heading to you
-            </div>
-          )}
           </div>
         </div>
       )}
@@ -7401,7 +7369,7 @@ const V7OpenTop3D = ({
           <div className="h-1 flex-1 overflow-hidden rounded-full bg-black/[0.075]">
             <div className="h-full rounded-full bg-gradient-to-r from-[#9A6A18] via-[#D5AD57] to-[#F0D58F] transition-[width] duration-500 ease-out" style={{ width: `${roundedFill}%` }} />
           </div>
-          <span className="w-[42px] shrink-0 text-right text-[12px] font-black text-black/45">{isShipping ? "Ready" : `${roundedFill}%`}</span>
+          <span className="w-[42px] shrink-0 text-right text-[12px] font-black text-black/45">{`${roundedFill}%`}</span>
         </div>
       )}
     </div>

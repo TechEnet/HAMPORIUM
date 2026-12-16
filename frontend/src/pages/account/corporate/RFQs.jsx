@@ -1,3 +1,4 @@
+import "../accountTypography.css";
 import {
   useEffect,
   useState,
@@ -8,9 +9,6 @@ import {
 } from "react-router-dom";
 
 import api from "../../../api/api.js";
-
-const DISPLAY_FONT =
-  "'Cormorant Garamond', 'Playfair Display', Georgia, serif";
 
 const formatDate = (value) => {
   if (!value) return "—";
@@ -71,486 +69,139 @@ const RFQs = () => {
   }, []);
 
   return (
-    <main
-      className="rfqs-page mx-auto w-full max-w-[1420px] pb-16 text-[#181715]"
-      style={{
-        fontFamily:
-          "'Manrope', Arial, sans-serif",
-      }}
-    >
-      <style>{`
-        .rfqs-page {
-          --rfq-orange: #F47822;
-          --rfq-gold: #C49A2B;
-          --rfq-deep-gold: #916B17;
-          --rfq-ink: #181715;
-        }
-
-        .rfq-hero {
-          position: relative;
-          isolation: isolate;
-          overflow: hidden;
-        }
-
-        .rfq-hero::after {
-          content: "RFQ";
-          position: absolute;
-          right: 0;
-          top: -32px;
-          z-index: -1;
-
-          font-family: ${DISPLAY_FONT};
-          font-size: clamp(110px, 15vw, 220px);
-          font-style: italic;
-          font-weight: 600;
-          line-height: .85;
-
-          color: rgba(196,154,43,.042);
-          pointer-events: none;
-        }
-
-        .rfq-gold {
-          background:
-            linear-gradient(
-              120deg,
-              #936B16,
-              #D1A83B 48%,
-              #A67A1B
-            );
-
-          -webkit-background-clip: text;
-          background-clip: text;
-          color: transparent;
-        }
-
-        .rfq-row {
-          position: relative;
-          isolation: isolate;
-        }
-
-        .rfq-row::before {
-          content: "";
-          position: absolute;
-          inset: 0;
-          z-index: -1;
-
-          background:
-            linear-gradient(
-              90deg,
-              rgba(244,120,34,.026),
-              rgba(196,154,43,.017),
-              transparent 74%
-            );
-
-          opacity: 0;
-          transition: opacity .35s ease;
-        }
-
-        .rfq-row:hover::before {
-          opacity: 1;
-        }
-
-        .rfq-link {
-          position: relative;
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-
-          transition:
-            color .3s ease,
-            transform .3s cubic-bezier(.22,1,.36,1);
-        }
-
-        .rfq-link::after {
-          content: "";
-          position: absolute;
-          left: 0;
-          bottom: -5px;
-
-          width: 0;
-          height: 1px;
-
-          background:
-            linear-gradient(
-              90deg,
-              var(--rfq-orange),
-              var(--rfq-gold)
-            );
-
-          transition:
-            width .35s cubic-bezier(.22,1,.36,1);
-        }
-
-        .rfq-link:hover {
-          color: var(--rfq-orange);
-          transform: translateX(2px);
-        }
-
-        .rfq-link:hover::after {
-          width: 100%;
-        }
-
-        .rfq-primary {
-          position: relative;
-          overflow: hidden;
-          transition:
-            transform .3s cubic-bezier(.22,1,.36,1),
-            background-color .3s ease;
-        }
-
-        .rfq-primary::after {
-          content: "";
-          position: absolute;
-          inset: 0;
-
-          background:
-            linear-gradient(
-              110deg,
-              transparent 33%,
-              rgba(255,255,255,.22) 50%,
-              transparent 67%
-            );
-
-          transform: translateX(-140%);
-          transition: transform .7s cubic-bezier(.16,1,.3,1);
-        }
-
-        .rfq-primary:hover {
-          transform: translateY(-2px);
-        }
-
-        .rfq-primary:hover::after {
-          transform: translateX(140%);
-        }
-
-        @media (max-width: 767px) {
-          .rfq-hero::after {
-            right: -20px;
-            top: 5px;
-            font-size: 130px;
-          }
-        }
-      `}</style>
-
-      {/* =====================================================
-          HEADER
-      ===================================================== */}
-
-      <header className="rfq-hero border-b border-black/[0.09] pb-8">
-        <div className="flex flex-col gap-7 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#916B17]">
-              Business Gifting
-            </p>
-
-            <h1
-              style={{
-                fontFamily: DISPLAY_FONT,
-              }}
-              className="mt-2 text-[56px] font-semibold leading-[0.88] tracking-[-0.055em] sm:text-[70px]"
-            >
-              Bulk{" "}
-              <span className="rfq-gold italic">
-                Requests.
-              </span>
-            </h1>
-
-            <p className="mt-5 max-w-[620px] text-[12px] font-medium leading-6 text-black/40">
-              Track your bulk, event and corporate gifting requirements.
-            </p>
-          </div>
-
-          <Link
-            to="/account/corporate/rfqs/new"
-            className="rfq-primary inline-flex min-h-[46px] w-fit items-center justify-center gap-4 bg-[#181715] px-6 text-[10px] font-extrabold uppercase tracking-[0.09em] text-white hover:bg-[#F47822]"
-          >
-            New Request
-            <span className="text-[16px]">→</span>
-          </Link>
-        </div>
+    <main className="rfqs-page">
+      <style>{LIST_CSS}</style>
+      <header className="cl-toolbar">
+        <h1 className="cl-sr-only sr-only">Bulk requests</h1>
+        <span className="cl-count">{loading ? "Loading…" : error ? "" : `${rfqs.length} request${rfqs.length === 1 ? "" : "s"}`}</span>
+        <Link to="/account/corporate/rfqs/new" className="cl-btn cl-primary"><ListIcon name="plus" /> New request</Link>
       </header>
-
-      {/* =====================================================
-          ERROR
-      ===================================================== */}
-
-      {error && (
-        <p className="mt-5 border-l-2 border-red-500 pl-4 text-[12px] font-semibold text-red-600">
-          {error}
-        </p>
-      )}
-
-      {/* =====================================================
-          CONTENT
-      ===================================================== */}
-
-      {loading ? (
-        <RFQsLoading />
-      ) : rfqs.length === 0 ? (
-        <EmptyRFQs />
-      ) : (
-        <section>
-          <div className="hidden grid-cols-[190px_minmax(280px,1.4fr)_130px_170px_150px_auto] gap-8 border-b border-black/[0.09] py-4 text-[10px] font-semibold uppercase tracking-[0.08em] text-black/30 lg:grid">
-            <span>Request</span>
-            <span>Requirement</span>
-            <span>Quantity</span>
-            <span>Delivery</span>
-            <span>Status</span>
-            <span />
+      {error && <div className="cl-error" role="alert"><ListIcon name="alert" />{error}</div>}
+      {loading ? <ListLoading /> : error ? null : rfqs.length === 0 ? <EmptyList /> : (
+        <section aria-label="Bulk requests">
+          <div className="cl-table-head" aria-hidden="true"><span>Request</span><span>Requirement</span><span>Quantity</span><span>Delivery</span><span>Status</span><span>Action</span></div>
+          <div className="cl-list">
+            {rfqs.map((rfq) => <RFQRow key={rfq._id} rfq={rfq} />)}
           </div>
-
-          {rfqs.map((rfq) => (
-            <RFQRow
-              key={rfq._id}
-              rfq={rfq}
-            />
-          ))}
         </section>
       )}
     </main>
   );
 };
 
-/* =========================================================
-   ROW
-========================================================= */
-
-const RFQRow = ({ rfq }) => (
-  <article className="rfq-row border-b border-black/[0.09] py-7 lg:py-8">
-    <div className="grid gap-6 lg:grid-cols-[190px_minmax(280px,1.4fr)_130px_170px_150px_auto] lg:items-center lg:gap-8">
-      {/* REQUEST */}
-
-      <div>
-        <p className="text-[11px] font-bold text-[#916B17]">
-          {rfq.rfqId}
-        </p>
-
-        <p className="mt-2 text-[11px] font-medium text-black/35">
-          {formatDate(rfq.createdAt)}
-        </p>
-      </div>
-
-      {/* REQUIREMENT */}
-
-      <div className="min-w-0">
-        <Link
-          to={`/account/corporate/rfqs/${rfq._id}`}
-        >
-          <h2
-            style={{
-              fontFamily: DISPLAY_FONT,
-            }}
-            className="text-[28px] font-semibold leading-[0.96] tracking-[-0.025em] transition hover:text-[#916B17]"
-          >
-            {rfq.title || "Bulk Gifting Requirement"}
-          </h2>
-        </Link>
-
-        {rfq.companyName && (
-          <p className="mt-2 text-[11px] font-medium text-black/40">
-            {rfq.companyName}
-          </p>
-        )}
-      </div>
-
-      {/* QUANTITY */}
-
-      <Meta
-        label="Quantity"
-        value={rfq.quantity || "—"}
-      />
-
-      {/* DELIVERY */}
-
-      <Meta
-        label="Delivery"
-        value={formatDate(
-          rfq.requiredDeliveryDate
-        )}
-      />
-
-      {/* STATUS */}
-
-      <div>
-        <span className="mb-2 block text-[10px] font-semibold text-black/30 lg:hidden">
-          Status
-        </span>
-
-        <RFQStatus
-          status={rfq.status}
-        />
-      </div>
-
-      {/* ACTION */}
-
-      <Link
-        to={`/account/corporate/rfqs/${rfq._id}`}
-        className="rfq-link w-fit text-[11px] font-extrabold uppercase tracking-[0.08em] text-black/55 lg:justify-self-end"
-      >
-        View
-        <span className="text-[15px]">→</span>
-      </Link>
-    </div>
-  </article>
-);
-
-/* =========================================================
-   META
-========================================================= */
-
-const Meta = ({
-  label,
-  value,
-}) => (
-  <div>
-    <span className="mb-2 block text-[10px] font-semibold text-black/30 lg:hidden">
-      {label}
-    </span>
-
-    <p className="text-[12px] font-semibold text-black/60">
-      {value}
-    </p>
-  </div>
-);
-
-/* =========================================================
-   STATUS
-========================================================= */
-
-const RFQStatus = ({ status }) => {
-  const value =
-    normalizeStatus(status);
-
-  let dot =
-    "bg-[#C49A2B]";
-
-  let color =
-    "text-[#916B17]";
-
-  if (
-    value.includes("approved") ||
-    value.includes("accepted") ||
-    value.includes("completed")
-  ) {
-    dot =
-      "bg-emerald-500";
-
-    color =
-      "text-emerald-700";
-  } else if (
-    value.includes("rejected") ||
-    value.includes("cancel")
-  ) {
-    dot =
-      "bg-red-500";
-
-    color =
-      "text-red-600";
-  } else if (
-    value.includes("quoted") ||
-    value.includes("review")
-  ) {
-    dot =
-      "bg-blue-500";
-
-    color =
-      "text-blue-700";
-  } else if (
-    value.includes("draft") ||
-    value.includes("submitted") ||
-    value.includes("pending")
-  ) {
-    dot =
-      "bg-[#F47822]";
-
-    color =
-      "text-[#C55A10]";
-  }
-
+const RFQRow = ({ rfq }) => {
+  const detailUrl = `/account/corporate/rfqs/${rfq._id}`;
   return (
-    <div className="flex items-center gap-2">
-      <span
-        className={`h-[7px] w-[7px] shrink-0 rounded-full ${dot}`}
-      />
-
-      <span
-        className={`text-[12px] font-bold capitalize ${color}`}
-      >
-        {String(
-          status || "Pending"
-        ).replace(/[_-]/g, " ")}
-      </span>
-    </div>
+    <article className="cl-row">
+      <div className="cl-cell cl-identity">
+        <span className="cl-id">{rfq.rfqId || "—"}</span>
+        <span className="cl-secondary">{formatDate(rfq.createdAt)}</span>
+      </div>
+      <div className="cl-cell cl-requirement">
+        <h2 className="cl-title" data-type="small"><Link to={detailUrl}>{rfq.title || "Bulk Gifting Requirement"}</Link></h2>
+        {rfq.companyName && <span className="cl-secondary">{rfq.companyName}</span>}
+      </div>
+      <div className="cl-cell"><span className="cl-label">Quantity</span><span className="cl-value">{rfq.quantity || "—"}</span></div>
+      <div className="cl-cell"><span className="cl-label">Delivery</span><span className="cl-value">{formatDate(rfq.requiredDeliveryDate)}</span></div>
+      <div className="cl-cell"><span className="cl-label">Status</span><ListStatus status={rfq.status} /></div>
+      <div className="cl-action"><Link className="cl-btn" to={detailUrl}>View request <ListIcon /></Link></div>
+    </article>
   );
 };
 
-/* =========================================================
-   EMPTY
-========================================================= */
+const ListStatus = ({ status }) => {
+  const value = normalizeStatus(status);
+  let tone = "neutral";
+  if (["approved", "accepted", "completed"].some((word) => value.includes(word))) tone = "success";
+  else if (["rejected", "cancel"].some((word) => value.includes(word))) tone = "danger";
+  else if (["quoted", "review"].some((word) => value.includes(word))) tone = "info";
+  else if (["draft", "submitted", "pending"].some((word) => value.includes(word))) tone = "warning";
+  return <span className={`cl-status cl-status--${tone}`}>{String(status || "Pending").replace(/[_-]/g, " ")}</span>;
+};
 
-const EmptyRFQs = () => (
-  <div className="relative flex min-h-[420px] items-center justify-center overflow-hidden border-b border-black/[0.09] text-center">
-    <span
-      style={{
-        fontFamily: DISPLAY_FONT,
-      }}
-      className="pointer-events-none absolute text-[190px] font-semibold italic leading-none text-[#C49A2B]/[0.04]"
-    >
-      RFQ
-    </span>
-
-    <div className="relative z-10">
-      <h2
-        style={{
-          fontFamily: DISPLAY_FONT,
-        }}
-        className="text-[42px] font-semibold tracking-[-0.035em]"
-      >
-        No requests{" "}
-        <span className="italic text-[#A77B1D]">
-          yet.
-        </span>
-      </h2>
-
-      <p className="mx-auto mt-3 max-w-[420px] text-[12px] leading-6 text-black/38">
-        Create a bulk gifting request and your commercial quotation will appear once reviewed.
-      </p>
-
-      <Link
-        to="/account/corporate/rfqs/new"
-        className="rfq-link mt-7 text-[12px] font-extrabold uppercase tracking-[0.08em]"
-      >
-        Create request
-        <span>→</span>
-      </Link>
-    </div>
+const EmptyList = () => (
+  <div className="cl-empty">
+    <span className="cl-empty-icon"><ListIcon name="file" size={32} /></span>
+    <h2 className="cl-empty-title" data-type="small">No requests yet</h2>
+    <span className="cl-secondary">Create a bulk gifting request to receive a quotation.</span>
+    <Link to="/account/corporate/rfqs/new" className="cl-btn cl-primary">Create request <ListIcon /></Link>
   </div>
 );
 
-/* =========================================================
-   LOADING
-========================================================= */
-
-const RFQsLoading = () => (
-  <div>
-    {[1, 2, 3].map((item) => (
-      <div
-        key={item}
-        className="grid min-h-[150px] animate-pulse gap-6 border-b border-black/[0.07] py-8 lg:grid-cols-[190px_1.4fr_130px_170px_150px_70px]"
-      >
-        <div>
-          <div className="h-3 w-32 bg-black/[0.04]" />
-          <div className="mt-4 h-3 w-24 bg-black/[0.03]" />
-        </div>
-
-        <div className="h-8 w-72 max-w-full bg-black/[0.05]" />
-        <div className="h-4 w-16 bg-black/[0.035]" />
-        <div className="h-4 w-24 bg-black/[0.035]" />
-        <div className="h-4 w-20 bg-black/[0.035]" />
-        <div className="h-4 w-14 bg-black/[0.035]" />
-      </div>
-    ))}
+const ListLoading = () => (
+  <div className="cl-list" role="status" aria-label="Loading">
+    {[1, 2, 3].map((item) => <div className="cl-skeleton" key={item} aria-hidden="true" />)}
   </div>
 );
+
+const ListIcon = ({ name = "arrow", size = 16 }) => {
+  const paths = {
+    arrow: <path d="M4 12h15m-6-6 6 6-6 6" />,
+    plus: <path d="M12 5v14M5 12h14" />,
+    file: <><path d="M6 3h8l4 4v14H6zM14 3v5h5M9 12h6M9 16h6" /></>,
+    alert: <><circle cx="12" cy="12" r="9" /><path d="M12 7v6m0 4h.01" /></>,
+  };
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
+};
+
+const LIST_CSS = `
+  .rfqs-page { width:100%; max-width:1420px; min-width:0; margin:0 auto; padding:0 0 36px; color:#252923; container-type:inline-size; container-name:corp-list; font-size:var(--hat-body) !important; }
+  .rfqs-page *, .rfqs-page *::before, .rfqs-page *::after { box-sizing:border-box; }
+  .rfqs-page .cl-sr-only { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; margin:-1px!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; clip-path:inset(50%)!important; white-space:nowrap!important; border:0!important; }
+  .rfqs-page .cl-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:0 0 14px; }
+  .rfqs-page .cl-count { color:#555c55; font-size:var(--hat-meta)!important; line-height:1.5; font-weight:500!important; }
+  .rfqs-page .cl-btn { display:inline-flex; justify-content:center; align-items:center; gap:8px; min-height:42px; max-width:100%; padding:10px 15px; border:1px solid #d8d7d0; border-radius:8px; background:#fff; color:#343930; text-decoration:none; font-size:var(--hat-action)!important; font-weight:600!important; line-height:1.4!important; letter-spacing:0!important; text-transform:none; text-align:center; cursor:pointer; transition:background .18s,border-color .18s; }
+  .rfqs-page .cl-btn svg { flex-shrink:0; }
+  .rfqs-page .cl-btn:hover { background:#f8f5ee; border-color:#b8a27b; }
+  .rfqs-page .cl-primary { background:#292d26; border-color:#292d26; color:#fff!important; }
+  .rfqs-page .cl-primary:hover { background:#454a3e; border-color:#454a3e; }
+  .rfqs-page a:focus-visible { outline:2px solid #967342; outline-offset:3px; }
+  .rfqs-page .cl-list { display:grid; gap:12px; min-width:0; }
+  .rfqs-page .cl-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px 18px; min-width:0; padding:16px; border:1px solid #e1e1db; border-radius:11px; background:#fff; align-items:start; transition:border-color .18s,box-shadow .18s; }
+  .rfqs-page .cl-row:hover { border-color:#c7bba5; box-shadow:0 4px 16px rgba(35,34,28,.04); }
+  .rfqs-page .cl-cell { min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:4px; overflow-wrap:anywhere; }
+  .rfqs-page .cl-identity { grid-column:1/-1; padding-bottom:12px; border-bottom:1px solid #eeede9; flex-direction:row; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:5px 12px; }
+  .rfqs-page .cl-requirement { grid-column:1/-1; }
+  .rfqs-page .cl-action { grid-column:1/-1; padding-top:12px; border-top:1px solid #eeede9; }
+  .rfqs-page .cl-action .cl-btn { width:100%; }
+  .rfqs-page .cl-label { color:#646961; font-size:var(--hat-meta)!important; line-height:1.4!important; font-weight:500!important; letter-spacing:0!important; }
+  .rfqs-page .cl-id { color:#725522; font-size:var(--hat-meta)!important; font-weight:600!important; line-height:1.5!important; }
+  .rfqs-page .cl-secondary { color:#5f665f; font-size:var(--hat-body)!important; line-height:1.5!important; font-weight:400!important; letter-spacing:0!important; overflow-wrap:anywhere; }
+  html body #root .rfqs-page .cl-title, .rfqs-page .cl-title { margin:0!important; color:#252923; font-family:inherit!important; font-size:var(--hat-heading)!important; line-height:1.45!important; font-weight:600!important; letter-spacing:0!important; text-wrap:wrap!important; overflow-wrap:anywhere; }
+  .rfqs-page .cl-title a { color:inherit; text-decoration:none; }
+  .rfqs-page .cl-title a:hover { color:#785b29; text-decoration:underline; text-underline-offset:3px; }
+  .rfqs-page .cl-value { color:#30372f; font-size:var(--hat-body)!important; font-weight:600!important; line-height:1.5!important; }
+  .rfqs-page .cl-status { display:inline-flex; align-items:center; gap:6px; max-width:100%; padding:5px 9px; border:1px solid transparent; border-radius:6px; font-size:var(--hat-status)!important; line-height:1.45!important; font-weight:600!important; text-transform:capitalize; overflow-wrap:anywhere; }
+  .rfqs-page .cl-status::before { content:''; flex:0 0 6px; width:6px; height:6px; background:currentColor; border-radius:50%; }
+  .rfqs-page .cl-status--success { color:#236540; background:#eaf5ed; border-color:#d5e9da; }
+  .rfqs-page .cl-status--danger { color:#a63232; background:#fff0ef; border-color:#f5d8d6; }
+  .rfqs-page .cl-status--info { color:#255d94; background:#edf4fb; border-color:#dce8f4; }
+  .rfqs-page .cl-status--warning { color:#865312; background:#fff4df; border-color:#f3e3c6; }
+  .rfqs-page .cl-status--neutral { color:#59615a; background:#f0f2ef; border-color:#e2e5e0; }
+  .rfqs-page .cl-table-head { display:none; }
+  .rfqs-page .cl-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; text-align:center; min-height:240px; padding:30px 18px; background:#fff; border:1px solid #e1e1db; border-radius:11px; }
+  .rfqs-page .cl-empty-icon { width:62px; height:62px; border:1px solid #e9decb; border-radius:17px; background:#f8f3e9; color:#8a6b37; display:grid; place-items:center; }
+  html body #root .rfqs-page .cl-empty-title, .rfqs-page .cl-empty-title { margin:0!important; font-size:var(--hat-heading)!important; font-weight:600!important; line-height:1.45!important; letter-spacing:0!important; color:#252923; }
+  .rfqs-page .cl-empty .cl-secondary { max-width:390px; margin:0; }
+  .rfqs-page .cl-empty .cl-btn { margin-top:4px; }
+  .rfqs-page .cl-error { display:flex; align-items:flex-start; gap:9px; padding:13px 15px; margin:0 0 14px; border:1px solid #f1ceca; border-radius:8px; background:#fff5f4; color:#9d302c; font-size:var(--hat-body)!important; line-height:1.5; }
+  .rfqs-page .cl-error svg { flex-shrink:0; }
+  .rfqs-page .cl-skeleton { height:96px; border:1px solid #e5e5df; border-radius:11px; background:linear-gradient(100deg,#f2f1ee 20%,#faf9f6 40%,#f2f1ee 60%); background-size:220% 100%; animation:cl-shimmer 1.5s linear infinite; }
+  @keyframes cl-shimmer { to {background-position:-220% 0;} }
+  @container corp-list (min-width:860px) {
+    .rfqs-page .cl-table-head, .rfqs-page .cl-row { grid-template-columns:minmax(108px,1fr) minmax(160px,1.65fr) minmax(64px,.55fr) minmax(100px,.9fr) minmax(112px,1fr) minmax(122px,auto); gap:12px; align-items:center; }
+    .rfqs-page .cl-table-head { display:grid; padding:0 17px 9px; color:#62685f; font-size:var(--hat-meta)!important; line-height:1.4; font-weight:600!important; }
+    .rfqs-page .cl-row { padding:17px 16px; }
+    .rfqs-page .cl-identity, .rfqs-page .cl-requirement, .rfqs-page .cl-action { grid-column:auto; padding:0; border:0; }
+    .rfqs-page .cl-identity { flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:4px; }
+    .rfqs-page .cl-row .cl-label { display:none; }
+    .rfqs-page .cl-action .cl-btn { width:100%; padding:9px 10px; }
+  }
+  @container corp-list (max-width:340px) {
+    .rfqs-page .cl-row { padding:13px; gap:12px; }
+    .rfqs-page .cl-btn { padding:9px 11px; }
+  }
+  @media (prefers-reduced-motion:reduce) { .rfqs-page *, .rfqs-page *::before, .rfqs-page *::after { animation:none!important; transition:none!important; } }
+`;
 
 export default RFQs;

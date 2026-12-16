@@ -1,3 +1,4 @@
+import "./accountTypography.css";
 import { useEffect, useRef, useState } from "react";
 import api from "../../api/api.js";
 import {
@@ -542,8 +543,8 @@ export const AddressManager = ({ embedded = false }) => {
       <section
         className={
           embedded
-            ? "mt-5 border-t border-black/[0.09] pt-9"
-            : "w-full text-[#181715]"
+            ? "hat-address-scope mt-5 border-t border-black/[0.09] pt-9"
+            : "hat-address-scope w-full text-[#181715]"
         }
       >
         {/* =================================================
@@ -552,7 +553,7 @@ export const AddressManager = ({ embedded = false }) => {
 
         <div className="flex flex-col gap-5 border-b border-black/[0.09] pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#916B17]">
+            <p className="hat-meta font-bold uppercase tracking-[0.14em] text-[#916B17]">
               Delivery
             </p>
 
@@ -561,7 +562,7 @@ export const AddressManager = ({ embedded = false }) => {
                 fontFamily:
                   DISPLAY_FONT,
               }}
-              className="mt-1 text-[38px] font-semibold leading-none tracking-[-0.03em]"
+              className="mt-1 hat-heading font-semibold leading-none tracking-[-0.03em]"
             >
               Saved addresses
             </h2>
@@ -572,7 +573,7 @@ export const AddressManager = ({ embedded = false }) => {
             onClick={
               openNewAddress
             }
-            className="address-link w-fit text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#181715]"
+            className="address-link w-fit hat-action font-extrabold uppercase tracking-[0.08em] text-[#181715]"
           >
             + Add address
           </button>
@@ -583,14 +584,14 @@ export const AddressManager = ({ embedded = false }) => {
         ================================================= */}
 
         {message && (
-          <p className="mt-5 border-l-2 border-emerald-500 pl-4 text-[12px] font-semibold text-emerald-700">
+          <p className="mt-5 border-l-2 border-emerald-500 pl-4 hat-body font-semibold text-emerald-700">
             {message}
           </p>
         )}
 
         {error &&
           !modalOpen && (
-            <p className="mt-5 border-l-2 border-red-500 pl-4 text-[12px] font-semibold text-red-600">
+            <p className="mt-5 border-l-2 border-red-500 pl-4 hat-body font-semibold text-red-600">
               {error}
             </p>
           )}
@@ -620,12 +621,12 @@ export const AddressManager = ({ embedded = false }) => {
                   fontFamily:
                     DISPLAY_FONT,
                 }}
-                className="mt-5 text-[30px] font-semibold"
+                className="mt-5 hat-heading font-semibold"
               >
                 Add your first address
               </p>
 
-              <p className="mt-2 text-[11px] font-medium text-black/35">
+              <p className="mt-2 hat-meta font-medium text-black/65">
                 Save once and reuse it during checkout.
               </p>
             </div>
@@ -660,7 +661,7 @@ export const AddressManager = ({ embedded = false }) => {
               onClick={
                 openNewAddress
               }
-              className="address-link mt-7 text-[11px] font-bold text-black/50"
+              className="address-link mt-7 hat-action font-bold text-black/65"
             >
               + Add another address
             </button>
@@ -674,7 +675,7 @@ export const AddressManager = ({ embedded = false }) => {
 
       {modalOpen && (
         <div
-          className="fixed inset-0 z-[500] flex items-center justify-center bg-black/55 p-4 backdrop-blur-[4px]"
+          className="hat-address-scope fixed inset-0 z-[500] flex items-center justify-center bg-black/55 p-4 backdrop-blur-[4px]"
           onMouseDown={(
             event
           ) => {
@@ -691,7 +692,7 @@ export const AddressManager = ({ embedded = false }) => {
 
             <div className="sticky top-0 z-20 flex items-start justify-between border-b border-black/[0.09] bg-[#FCFAF6]/95 px-6 py-5 backdrop-blur-xl sm:px-8">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#916B17]">
+                <p className="hat-meta font-bold uppercase tracking-[0.14em] text-[#916B17]">
                   {editingId
                     ? "Edit Address"
                     : "New Address"}
@@ -702,7 +703,7 @@ export const AddressManager = ({ embedded = false }) => {
                     fontFamily:
                       DISPLAY_FONT,
                   }}
-                  className="mt-1 text-[34px] font-semibold leading-none tracking-[-0.025em]"
+                  className="mt-1 hat-heading font-semibold leading-none tracking-[-0.025em]"
                 >
                   Delivery details
                 </h3>
@@ -714,7 +715,7 @@ export const AddressManager = ({ embedded = false }) => {
                   closeModal
                 }
                 aria-label="Close"
-                className="text-[26px] font-light leading-none text-black/35 transition hover:text-[#181715]"
+                className="text-[26px] font-light leading-none text-black/65 transition hover:text-[#181715]"
               >
                 ×
               </button>
@@ -729,7 +730,7 @@ export const AddressManager = ({ embedded = false }) => {
               className="px-6 py-7 sm:px-8"
             >
               {error && (
-                <p className="mb-6 border-l-2 border-red-500 pl-4 text-[12px] font-semibold text-red-600">
+                <p className="mb-6 border-l-2 border-red-500 pl-4 hat-body font-semibold text-red-600">
                   {error}
                 </p>
               )}
@@ -783,11 +784,11 @@ export const AddressManager = ({ embedded = false }) => {
               >
                 <div className="mb-6 flex flex-col gap-4 border-y border-black/[0.08] py-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="text-[12px] font-bold">
+                    <p className="hat-body font-bold">
                       Use current location
                     </p>
 
-                    <p className="mt-1 text-[10px] leading-5 text-black/38">
+                    <p className="mt-1 hat-meta leading-5 text-black/65">
                       Detect your location or enter the address manually.
                     </p>
                   </div>
@@ -800,7 +801,7 @@ export const AddressManager = ({ embedded = false }) => {
                     disabled={
                       detectingLocation
                     }
-                    className="address-link w-fit text-[10px] font-extrabold uppercase tracking-[0.07em] text-[#F47822] disabled:pointer-events-none disabled:opacity-40"
+                    className="address-link w-fit hat-action font-extrabold uppercase tracking-[0.07em] text-[#F47822] disabled:pointer-events-none disabled:opacity-40"
                   >
                     <LocationIcon />
 
@@ -831,7 +832,7 @@ export const AddressManager = ({ embedded = false }) => {
                         0) && (
                       <div className="absolute left-0 right-0 top-[65px] z-30 border border-black/[0.09] bg-white shadow-[0_18px_45px_rgba(23,23,23,.13)]">
                         {suggestionsLoading ? (
-                          <p className="px-4 py-3 text-[11px] font-medium text-black/35">
+                          <p className="px-4 py-3 hat-meta font-medium text-black/65">
                             Finding address suggestions...
                           </p>
                         ) : (
@@ -853,13 +854,13 @@ export const AddressManager = ({ embedded = false }) => {
                                 }
                                 className="block w-full border-b border-black/[0.06] px-4 py-3 text-left transition last:border-b-0 hover:bg-[#FBF6ED]"
                               >
-                                <p className="text-[12px] font-bold">
+                                <p className="hat-body font-bold">
                                   {suggestion.name ||
                                     suggestion.addressLine1 ||
                                     "Suggested address"}
                                 </p>
 
-                                <p className="mt-1 line-clamp-2 text-[10px] leading-5 text-black/40">
+                                <p className="mt-1 line-clamp-2 hat-meta leading-5 text-black/65">
                                   {suggestion.label ||
                                     suggestion.formattedAddress}
                                 </p>
@@ -950,11 +951,11 @@ export const AddressManager = ({ embedded = false }) => {
 
               <label className="mt-7 flex cursor-pointer items-center justify-between gap-5 border-y border-black/[0.08] py-4">
                 <div>
-                  <p className="text-[12px] font-bold">
+                  <p className="hat-body font-bold">
                     Default delivery address
                   </p>
 
-                  <p className="mt-1 text-[10px] text-black/35">
+                  <p className="mt-1 hat-meta text-black/65">
                     Prefer this address during checkout.
                   </p>
                 </div>
@@ -981,7 +982,7 @@ export const AddressManager = ({ embedded = false }) => {
                   disabled={
                     submitting
                   }
-                  className="address-link text-[10px] font-bold uppercase tracking-[0.08em] text-black/45 disabled:opacity-40"
+                  className="address-link hat-action font-bold uppercase tracking-[0.08em] text-black/65 disabled:opacity-40"
                 >
                   Cancel
                 </button>
@@ -991,7 +992,7 @@ export const AddressManager = ({ embedded = false }) => {
                   disabled={
                     submitting
                   }
-                  className="min-h-[44px] bg-[#181715] px-6 text-[10px] font-extrabold uppercase tracking-[0.08em] text-white transition hover:bg-[#F47822] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="min-h-[44px] bg-[#181715] px-6 hat-action font-extrabold uppercase tracking-[0.08em] text-white transition hover:bg-[#F47822] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {submitting
                     ? "Saving..."
@@ -1022,14 +1023,14 @@ const AddressRow = ({
       <div className="flex items-center gap-2 text-[#916B17]">
         <LocationIcon />
 
-        <span className="text-[12px] font-bold">
+        <span className="hat-body font-bold">
           {address.label ||
             "Address"}
         </span>
       </div>
 
       {address.isDefault && (
-        <p className="mt-2 text-[10px] font-bold uppercase tracking-[0.08em] text-[#A77B1D]">
+        <p className="mt-2 hat-meta font-bold uppercase tracking-[0.08em] text-[#A77B1D]">
           Default
         </p>
       )}
@@ -1041,16 +1042,16 @@ const AddressRow = ({
           fontFamily:
             DISPLAY_FONT,
         }}
-        className="text-[25px] font-semibold leading-none"
+        className="hat-heading font-semibold leading-none"
       >
         {address.fullName}
       </p>
 
-      <p className="mt-2 text-[11px] font-medium text-black/40">
+      <p className="mt-2 hat-meta font-medium text-black/65">
         {address.phone}
       </p>
 
-      <p className="mt-3 max-w-[720px] text-[12px] leading-6 text-black/52">
+      <p className="mt-3 max-w-[720px] hat-body leading-6 text-black/65">
         {address.addressLine1}
 
         {address.addressLine2 &&
@@ -1071,7 +1072,7 @@ const AddressRow = ({
       <button
         type="button"
         onClick={onEdit}
-        className="address-link text-[10px] font-bold uppercase tracking-[0.07em] text-black/50"
+        className="address-link hat-action font-bold uppercase tracking-[0.07em] text-black/65"
       >
         Edit
       </button>
@@ -1079,7 +1080,7 @@ const AddressRow = ({
       <button
         type="button"
         onClick={onDelete}
-        className="address-link text-[10px] font-bold uppercase tracking-[0.07em] text-red-500"
+        className="address-link hat-action font-bold uppercase tracking-[0.07em] text-red-500"
       >
         Remove
       </button>
@@ -1098,11 +1099,11 @@ const FormSection = ({
 }) => (
   <section className="mt-8 first:mt-0">
     <div className="mb-5 flex items-center gap-3">
-      <span className="font-serif text-[11px] italic text-[#C49A2B]">
+      <span className="font-serif hat-body italic text-[#C49A2B]">
         {number}
       </span>
 
-      <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-black/40">
+      <p className="hat-meta font-bold uppercase tracking-[0.12em] text-black/65">
         {title}
       </p>
 
@@ -1122,14 +1123,14 @@ const Field = ({
   ...props
 }) => (
   <label className="block">
-    <span className="text-[10px] font-semibold text-black/38">
+    <span className="hat-meta font-semibold text-black/65">
       {label}
     </span>
 
     <div className="address-field mt-2">
       <input
         {...props}
-        className="h-[44px] w-full bg-transparent px-0 text-[12px] font-semibold outline-none placeholder:text-black/25"
+        className="h-[44px] w-full bg-transparent px-0 hat-field font-semibold outline-none placeholder:text-black/25"
       />
     </div>
   </label>

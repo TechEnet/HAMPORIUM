@@ -1,3 +1,4 @@
+import "./accountTypography.css";
 import {
   useEffect,
   useState,
@@ -118,51 +119,51 @@ const MyReviews = () => {
     };
 
   return (
-    <main className="mx-auto w-full max-w-[1300px] pb-14 text-[#171717]">
+    <main className="hat-review-scope mx-auto w-full max-w-[1300px] pb-14 text-[#171717]">
       <header className="border-b border-black/[0.08] pb-7">
-        <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#A47718]">
+        <p className="hat-meta font-extrabold uppercase tracking-[0.14em] text-[#A47718]">
           Your Feedback
         </p>
 
-        <h1 className="mt-2 font-serif text-[48px] font-semibold leading-none tracking-[-0.035em]">
+        <h1 className="mt-2 font-serif hat-heading font-semibold leading-none tracking-[-0.035em]">
           My Reviews
         </h1>
 
-        <p className="mt-4 max-w-2xl text-[14px] leading-6 text-black/45">
+        <p className="mt-4 max-w-2xl hat-body leading-6 text-black/65">
           Edit or remove feedback from your delivered purchases.
         </p>
       </header>
 
       {error && (
-        <p className="mt-5 border-l-2 border-red-500 pl-4 text-[13px] font-semibold text-red-600">
+        <p className="mt-5 border-l-2 border-red-500 pl-4 hat-body font-semibold text-red-600">
           {error}
         </p>
       )}
 
       {notice && (
-        <p className="mt-5 border-l-2 border-emerald-500 pl-4 text-[13px] font-semibold text-emerald-700">
+        <p className="mt-5 border-l-2 border-emerald-500 pl-4 hat-body font-semibold text-emerald-700">
           {notice}
         </p>
       )}
 
       <section className="mt-7">
         {loading ? (
-          <div className="border-y border-black/[0.08] py-12 text-center text-[14px] text-black/40">
+          <div className="border-y border-black/[0.08] py-12 text-center hat-body text-black/65">
             Loading reviews...
           </div>
         ) : !reviews.length ? (
           <div className="border-y border-black/[0.08] py-14 text-center">
-            <p className="text-[17px] font-extrabold">
+            <p className="hat-heading font-extrabold">
               You have not posted a review yet.
             </p>
 
-            <p className="mt-2 text-[14px] text-black/40">
+            <p className="mt-2 hat-body text-black/65">
               After an order is delivered, open its details to rate the purchased product or custom hamper.
             </p>
 
             <Link
               to="/account/orders"
-              className="mt-6 inline-flex border-b border-[#F97316]/40 pb-1 text-[12px] font-extrabold uppercase tracking-[0.06em] text-[#F97316]"
+              className="mt-6 inline-flex border-b border-[#F97316]/40 pb-1 hat-action font-extrabold uppercase tracking-[0.06em] text-[#F97316]"
             >
               View Delivered Orders →
             </Link>
@@ -194,7 +195,7 @@ const MyReviews = () => {
                           ?.slug && (
                           <Link
                             to={`/products/${review.product.slug}`}
-                            className="text-[11px] font-extrabold text-black/45 hover:text-[#F97316]"
+                            className="hat-action font-extrabold text-black/65 hover:text-[#F97316]"
                           >
                             Product
                           </Link>
@@ -213,7 +214,7 @@ const MyReviews = () => {
                                   : review._id
                             )
                           }
-                          className="text-[11px] font-extrabold text-[#F97316]"
+                          className="hat-action font-extrabold text-[#F97316]"
                         >
                           Edit
                         </button>
@@ -225,7 +226,7 @@ const MyReviews = () => {
                               review
                             )
                           }
-                          className="text-[11px] font-extrabold text-red-600"
+                          className="hat-action font-extrabold text-red-600"
                         >
                           Delete
                         </button>
@@ -322,7 +323,7 @@ const MyReviews = () => {
             Previous
           </button>
 
-          <span className="text-[12px] font-semibold text-black/35">
+          <span className="hat-meta font-semibold text-black/65">
             Page{" "}
             {
               pagination.page
@@ -359,6 +360,6 @@ const MyReviews = () => {
 };
 
 const pageButtonClass =
-  "border-b border-black/15 pb-1 text-[12px] font-extrabold disabled:opacity-30";
+  "border-b border-black/15 pb-1 hat-action font-extrabold disabled:opacity-30";
 
 export default MyReviews;

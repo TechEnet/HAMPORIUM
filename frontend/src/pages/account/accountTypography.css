@@ -1,0 +1,223 @@
+/* HAMPORIUM account typography: edit these sizes in ONE place.
+   Only account pages / address modal are scoped; storefront and admin are unaffected. */
+:is(.hmp-account-profile, .rfqs-page, .hcd-page, .quotes-page, .hdf-page, .od2-root, .om-page, .payment-details, .payments-page, .hat-address-scope, .hat-review-scope, .hat-payment-error) {
+  --hat-heading: 16px;
+  --hat-body: 14px;
+  --hat-meta: 13px;
+  --hat-status: 12px;
+  --hat-action: 14px;
+  --hat-price: 18px;
+  --hat-field: 14px;
+  --hat-icon: 18px;
+  --hmp-type-hero: var(--hat-heading);
+  --hmp-type-section: var(--hat-heading);
+  --hmp-type-product: var(--hat-heading);
+  --hmp-type-body: var(--hat-body);
+  --hmp-type-caption: var(--hat-meta);
+  --hmp-type-button: var(--hat-action);
+  --hmp-type-navigation: var(--hat-action);
+  --hmp-type-price: var(--hat-price);
+  font-size: var(--hat-body); line-height: 1.55;
+}
+@media (max-width: 767px) { :is(.hmp-account-profile, .rfqs-page, .hcd-page, .quotes-page, .hdf-page, .od2-root, .om-page, .payment-details, .payments-page, .hat-address-scope, .hat-review-scope, .hat-payment-error) { --hat-field: 16px; } }
+html body #root .hmp-account-profile { font-size: var(--hat-body) !important; }
+html body #root .hmp-account-profile .hmp-ap-avatar { font-size: var(--hat-icon) !important; }
+html body #root .hmp-account-profile .hmp-ap-user-info .hmp-ap-account-label { font-size: var(--hat-meta) !important; }
+html body #root .hmp-account-profile .hmp-ap-user-info strong { font-size: var(--hat-heading) !important; }
+html body #root .hmp-account-profile .hmp-ap-section-head h2,
+html body #root .hmp-account-profile .hmp-ap-addresses > section > div:first-of-type h2 { font-size: var(--hat-heading) !important; }
+html body #root .hmp-account-profile .hmp-ap-section button:is(.hmp-ap-link,.hmp-ap-save,.hmp-ap-cancel):not([aria-label]):not([title]),
+html body #root .hmp-account-profile .hmp-ap-section button:is(.hmp-ap-link,.hmp-ap-save,.hmp-ap-cancel) { font-size: var(--hat-action) !important; }
+html body #root .hmp-account-profile .hmp-ap-details dt,
+html body #root .hmp-account-profile .hmp-ap-email-row > span,
+html body #root .hmp-account-profile .hmp-ap-field > span { font-size: var(--hat-meta) !important; }
+html body #root .hmp-account-profile .hmp-ap-details dd { font-size: var(--hat-body) !important; }
+html body #root .hmp-account-profile .hmp-ap-field input { font-size: var(--hat-field) !important; }
+html body #root .hmp-account-profile .hmp-ap-email-row strong { font-size: var(--hat-body) !important; }
+html body #root .hmp-account-profile .hmp-ap-email-row small { font-size: var(--hat-meta) !important; }
+html body #root .hmp-account-profile p.hmp-ap-message { font-size: var(--hat-body) !important; }
+html body #root .hmp-account-profile .hmp-ap-addresses > section button:not([aria-label]):not([title]):not([class*="price"]),
+html body #root .hmp-account-profile .hmp-ap-addresses > section button { font-size: var(--hat-action) !important; }
+html body #root .hmp-account-profile .hmp-ap-addresses > section article p { font-size: var(--hat-body) !important; }
+html body #root .hmp-account-profile .hmp-ap-addresses > section article > div:nth-child(2) > p:first-child { font-size: var(--hat-heading) !important; }
+html body #root .hmp-account-profile .hmp-ap-addresses > section article > div:first-child > p { font-size: var(--hat-meta) !important; }
+html body #root .hmp-account-profile .hmp-ap-addresses > section > button p { font-size: var(--hat-body) !important; }
+html body #root .hmp-account-profile .hmp-ap-addresses > section > button p:first-of-type { font-size: var(--hat-heading) !important; }
+html body #root .hmp-account-profile .hmp-ap-addresses h3 { font-size: var(--hat-heading) !important; }
+html body #root .rfqs-page { font-size: var(--hat-body) !important; }
+html body #root .rfqs-page .cl-count { font-size: var(--hat-meta) !important; }
+html body #root .rfqs-page .cl-btn { font-size: var(--hat-action) !important; }
+html body #root .rfqs-page .cl-label { font-size: var(--hat-meta) !important; }
+html body #root .rfqs-page .cl-id { font-size: var(--hat-meta) !important; }
+html body #root .rfqs-page .cl-secondary { font-size: var(--hat-body) !important; }
+html body #root .rfqs-page .cl-title,
+html body #root .rfqs-page .cl-title { font-size: var(--hat-heading) !important; }
+html body #root .rfqs-page .cl-value { font-size: var(--hat-body) !important; }
+html body #root .rfqs-page .cl-status { font-size: var(--hat-status) !important; }
+html body #root .rfqs-page .cl-empty-title,
+html body #root .rfqs-page .cl-empty-title { font-size: var(--hat-heading) !important; }
+html body #root .rfqs-page .cl-error { font-size: var(--hat-body) !important; }
+html body #root .rfqs-page .cl-table-head { font-size: var(--hat-meta) !important; }
+html body #root .hcd-page { font-size: var(--hat-body) !important; }
+html body #root .hcd-page .hcd-back,
+html body #root .hcd-page .hcd-link { font-size: var(--hat-action) !important; }
+html body #root .hcd-page .hcd-id { font-size: var(--hat-meta) !important; }
+html body #root .hcd-page .hcd-title,
+html body #root .hcd-page .hcd-title { font-size: var(--hat-heading) !important; }
+html body #root .hcd-page .hcd-secondary,
+html body #root .hcd-page .hcd-meta { font-size: var(--hat-meta) !important; }
+html body #root .hcd-page .hcd-badge-wrap > span,
+html body #root .hcd-page .hcd-badge-wrap > span { font-size: var(--hat-status) !important; }
+html body #root .hcd-page .hcd-chip { font-size: var(--hat-status) !important; }
+html body #root .hcd-page .hcd-btn { font-size: var(--hat-action) !important; }
+html body #root .hcd-page .hcd-label,
+html body #root .hcd-page .hcd-detail dt { font-size: var(--hat-meta) !important; }
+html body #root .hcd-page .hcd-value,
+html body #root .hcd-page .hcd-detail dd { font-size: var(--hat-body) !important; }
+html body #root .hcd-page .hcd-heading,
+html body #root .hcd-page .hcd-heading { font-size: var(--hat-heading) !important; }
+html body #root .hcd-page .hcd-section-extra { font-size: var(--hat-status) !important; }
+html body #root .hcd-page .hcd-empty { font-size: var(--hat-body) !important; }
+html body #root .hcd-page .hcd-subtitle,
+html body #root .hcd-page .hcd-subtitle { font-size: var(--hat-heading) !important; }
+html body #root .hcd-page .hcd-textarea { font-size: var(--hat-field) !important; }
+html body #root .hcd-page .hcd-feedback { font-size: var(--hat-body) !important; }
+html body #root .hcd-page .hcd-amount { font-size: var(--hat-price) !important; }
+html body #root .hcd-page .hcd-table { font-size: var(--hat-body) !important; }
+html body #root .hcd-page .hcd-table th { font-size: var(--hat-meta) !important; }
+html body #root .hcd-page .hcd-table td { font-size: var(--hat-body) !important; }
+html body #root .hcd-page .hcd-table .hcd-product { font-size: var(--hat-body) !important; }
+html body #root .hcd-page .hcd-table .hcd-secondary { font-size: var(--hat-body) !important; }
+html body #root .hcd-page .hcd-price-row { font-size: var(--hat-body) !important; }
+html body #root .hcd-page .hcd-copy { font-size: var(--hat-body) !important; }
+html body #root .hcd-page .hcd-hamper h2,
+html body #root .hcd-page .hcd-hamper h2 { font-size: var(--hat-heading) !important; }
+html body #root .hcd-page .hcd-hamper h3,
+html body #root .hcd-page .hcd-hamper h3 { font-size: var(--hat-heading) !important; }
+html body #root .hcd-page .hcd-hamper :is(.text-xl,.text-lg) { font-size: var(--hat-price) !important; }
+html body #root .hcd-page .hcd-table td:not(:first-child)::before { font-size: var(--hat-meta) !important; }
+html body #root .quotes-page { font-size: var(--hat-body) !important; }
+html body #root .quotes-page .cl-count { font-size: var(--hat-meta) !important; }
+html body #root .quotes-page .cl-btn { font-size: var(--hat-action) !important; }
+html body #root .quotes-page .cl-label { font-size: var(--hat-meta) !important; }
+html body #root .quotes-page .cl-id { font-size: var(--hat-meta) !important; }
+html body #root .quotes-page .cl-secondary { font-size: var(--hat-body) !important; }
+html body #root .quotes-page .cl-title,
+html body #root .quotes-page .cl-title { font-size: var(--hat-heading) !important; }
+html body #root .quotes-page .cl-value { font-size: var(--hat-body) !important; }
+html body #root .quotes-page .cl-status { font-size: var(--hat-status) !important; }
+html body #root .quotes-page .cl-empty-title,
+html body #root .quotes-page .cl-empty-title { font-size: var(--hat-heading) !important; }
+html body #root .quotes-page .cl-error { font-size: var(--hat-body) !important; }
+html body #root .quotes-page .cl-table-head { font-size: var(--hat-meta) !important; }
+html body #root .hdf-page .hdf-kicker { font-size: var(--hat-meta) !important; }
+html body #root .hdf-page .hdf-title { font-size: var(--hat-heading) !important; }
+html body #root .hdf-page .hdf-title.hdf-long { font-size: var(--hat-heading) !important; }
+html body #root .hdf-page .hdf-cta { font-size: var(--hat-action) !important; }
+html body #root .hdf-page .hdf-secondary { font-size: var(--hat-action) !important; }
+html body #root .hdf-page .hdf-essentials-lead h2 { font-size: var(--hat-heading) !important; }
+html body #root .hdf-page .hdf-essentials-lead p { font-size: var(--hat-body) !important; }
+html body #root .hdf-page .hdf-nav-label small { font-size: var(--hat-body) !important; }
+html body #root .hdf-page .hdf-studio-main h2 { font-size: var(--hat-heading) !important; }
+html body #root .hdf-page .hdf-studio-sub-link { font-size: var(--hat-action) !important; }
+html body #root .hdf-page .hdf-nav-index { font-size: var(--hat-meta) !important; }
+html body #root .hdf-page .hdf-nav-label strong { font-size: var(--hat-heading) !important; }
+html body #root .hdf-page .hdf-studio-button { font-size: var(--hat-action) !important; }
+html body #root .od2-root { font-size: var(--hat-body) !important; }
+html body #root .od2-root .od2-simple-link { font-size: var(--hat-action) !important; }
+html body #root .od2-root .od2-headline { font-size: var(--hat-heading) !important; }
+html body #root .od2-root .od2-id { font-size: var(--hat-meta) !important; }
+html body #root .od2-root .od2-primary { font-size: var(--hat-action) !important; }
+html body #root .od2-root .od2-outline { font-size: var(--hat-action) !important; }
+html body #root .od2-root .od2-status { font-size: var(--hat-status) !important; }
+html body #root .od2-root .od2-meta-label { font-size: var(--hat-meta) !important; }
+html body #root .od2-root .od2-meta-value { font-size: var(--hat-body) !important; }
+html body #root .od2-root .od2-section-title { font-size: var(--hat-heading) !important; }
+html body #root .od2-root .od2-step-circle { font-size: var(--hat-status) !important; }
+html body #root .od2-root .od2-step-name { font-size: var(--hat-body) !important; }
+html body #root .od2-root .od2-step-time { font-size: var(--hat-meta) !important; }
+html body #root .od2-root .od2-disclosure summary { font-size: var(--hat-action) !important; }
+html body #root .od2-root .od2-item-title { font-size: var(--hat-heading) !important; }
+html body #root .od2-root .od2-item-price { font-size: var(--hat-price) !important; }
+html body #root .od2-root .od2-item-meta { font-size: var(--hat-body) !important; }
+html body #root .od2-root .od2-small-heading { font-size: var(--hat-heading) !important; }
+html body #root .od2-root .od2-details-line { font-size: var(--hat-body) !important; }
+html body #root .od2-root .od2-aside-title { font-size: var(--hat-heading) !important; }
+html body #root .od2-root .od2-aside-copy { font-size: var(--hat-body) !important; }
+html body #root .od2-root .od2-notice { font-size: var(--hat-body) !important; }
+html body #root .od2-root .od2-error-screen h1 { font-size: var(--hat-heading) !important; }
+html body #root .od2-root .od2-order-date { font-size: var(--hat-meta) !important; }
+html body #root .od2-root .od2-outline,
+html body #root .od2-root .od2-primary { font-size: var(--hat-action) !important; }
+html body #root .od2-root .od2-section-title,
+html body #root .od2-root .od2-aside-title { font-size: var(--hat-heading) !important; }
+html body #root .od2-root .od2-tracking-top .od2-muted { font-size: var(--hat-body) !important; }
+html body #root .od2-root .od2-delivery-note { font-size: var(--hat-body) !important; }
+html body #root .od2-root .od2-payment-block>section>div>div>span { font-size: var(--hat-body) !important; }
+html body #root .od2-root .od2-payment-block>section>div>div:last-child>div>span { font-size: var(--hat-body) !important; }
+html body #root .od2-root .od2-payment-block>section>p { font-size: var(--hat-body) !important; }
+html body #root .od2-root h2.od2-section-title { font-size: var(--hat-heading) !important; }
+html body #root .od2-root h2.od2-aside-title { font-size: var(--hat-heading) !important; }
+html body #root .od2-root h3.od2-item-title { font-size: var(--hat-heading) !important; }
+html body #root .om-page { font-size: var(--hat-body) !important; }
+html body #root .om-page .om-link-action { font-size: var(--hat-action) !important; }
+html body #root .om-page .om-search input { font-size: var(--hat-field) !important; }
+html body #root .om-page .om-sort-wrap { font-size: var(--hat-body) !important; }
+html body #root .om-page .om-sort { font-size: var(--hat-field) !important; }
+html body #root .om-page .om-tab { font-size: var(--hat-action) !important; }
+html body #root .om-page .om-tab-count { font-size: var(--hat-status) !important; }
+html body #root .om-page .om-results { font-size: var(--hat-meta) !important; }
+html body #root .om-page .om-order-id { font-size: var(--hat-meta) !important; }
+html body #root .om-page .om-meta-sub { font-size: var(--hat-meta) !important; }
+html body #root .om-page .om-status { font-size: var(--hat-status) !important; }
+html body #root .om-page .om-product-name { font-size: var(--hat-heading) !important; }
+html body #root .om-page .om-product-muted { font-size: var(--hat-body) !important; }
+html body #root .om-page .om-price { font-size: var(--hat-price) !important; }
+html body #root .om-page .om-data { font-size: var(--hat-body) !important; }
+html body #root .om-page .om-primary { font-size: var(--hat-action) !important; }
+html body #root .om-page .om-actions .om-text-action { font-size: var(--hat-action) !important; }
+html body #root .om-page .om-text-action { font-size: var(--hat-action) !important; }
+html body #root .om-page .om-error { font-size: var(--hat-body) !important; }
+html body #root .om-page .om-banner { font-size: var(--hat-body) !important; }
+html body #root .om-page .om-empty h2 { font-size: var(--hat-heading) !important; }
+html body #root .om-page .om-empty p { font-size: var(--hat-body) !important; }
+html body #root .om-page :is(.om-product-muted,.om-data,.om-meta-sub,.om-results,.om-error,.om-empty p) { font-size: var(--hat-body) !important; }
+html body #root .om-page :is(.om-tab,.om-link-action,.om-primary,.om-text-action,.om-sort-wrap,.om-sort,.om-banner) { font-size: var(--hat-action) !important; }
+html body #root .om-page .om-sort option { font-size: var(--hat-field) !important; }
+html body #root .om-page .om-search input,
+html body #root .om-page .om-sort { font-size: var(--hat-field) !important; }
+
+/* Explicit semantics also defeat the older global marketing typography rules. */
+html body #root :is(.hmp-account-profile, .rfqs-page, .hcd-page, .quotes-page, .hdf-page, .od2-root, .om-page, .payment-details, .payments-page, .hat-address-scope, .hat-review-scope, .hat-payment-error) :is(h1,h2,h3,h4,h5,h6):not(.sr-only):not([class*="sr-only"]) { font-size:var(--hat-heading)!important; font-weight:600!important; line-height:1.4!important; letter-spacing:0!important; text-wrap:wrap!important; overflow-wrap:anywhere; }
+html body #root :is(.hmp-account-profile, .rfqs-page, .hcd-page, .quotes-page, .hdf-page, .od2-root, .om-page, .payment-details, .payments-page, .hat-address-scope, .hat-review-scope, .hat-payment-error) :is(h1,h2,h3,h4,h5,h6) > :is(span,em):not([aria-hidden]) {font-size:inherit!important;line-height:inherit!important;letter-spacing:inherit!important;}
+html body #root :is(.hmp-account-profile, .rfqs-page, .hcd-page, .quotes-page, .hdf-page, .od2-root, .om-page, .payment-details, .payments-page, .hat-address-scope, .hat-review-scope, .hat-payment-error) :is(.hat-body,.hat-meta,.hat-action,.hat-status,.hat-heading,.hat-price,.hat-field) {letter-spacing:0!important;line-height:1.5!important;}
+html body #root :is(.hmp-account-profile, .rfqs-page, .hcd-page, .quotes-page, .hdf-page, .od2-root, .om-page, .payment-details, .payments-page, .hat-address-scope, .hat-review-scope, .hat-payment-error) .hat-heading {--hmp-type-body:var(--hat-heading);font-size:var(--hat-heading)!important;font-weight:600!important;}
+html body #root :is(.hmp-account-profile, .rfqs-page, .hcd-page, .quotes-page, .hdf-page, .od2-root, .om-page, .payment-details, .payments-page, .hat-address-scope, .hat-review-scope, .hat-payment-error) .hat-body {--hmp-type-body:var(--hat-body);font-size:var(--hat-body)!important;}
+html body #root :is(.hmp-account-profile, .rfqs-page, .hcd-page, .quotes-page, .hdf-page, .od2-root, .om-page, .payment-details, .payments-page, .hat-address-scope, .hat-review-scope, .hat-payment-error) .hat-meta {--hmp-type-body:var(--hat-meta);font-size:var(--hat-meta)!important;}
+html body #root :is(.hmp-account-profile, .rfqs-page, .hcd-page, .quotes-page, .hdf-page, .od2-root, .om-page, .payment-details, .payments-page, .hat-address-scope, .hat-review-scope, .hat-payment-error) .hat-action {--hmp-type-body:var(--hat-action);font-size:var(--hat-action)!important;font-weight:600!important;}
+html body #root :is(.hmp-account-profile, .rfqs-page, .hcd-page, .quotes-page, .hdf-page, .od2-root, .om-page, .payment-details, .payments-page, .hat-address-scope, .hat-review-scope, .hat-payment-error) .hat-status {--hmp-type-body:var(--hat-status);font-size:var(--hat-status)!important;font-weight:600!important;}
+html body #root :is(.hmp-account-profile, .rfqs-page, .hcd-page, .quotes-page, .hdf-page, .od2-root, .om-page, .payment-details, .payments-page, .hat-address-scope, .hat-review-scope, .hat-payment-error) .hat-price {--hmp-type-body:var(--hat-price);font-size:var(--hat-price)!important;font-weight:600!important;}
+html body #root :is(.hmp-account-profile, .rfqs-page, .hcd-page, .quotes-page, .hdf-page, .od2-root, .om-page, .payment-details, .payments-page, .hat-address-scope, .hat-review-scope, .hat-payment-error) .hat-field {--hmp-type-body:var(--hat-field);font-size:var(--hat-field)!important;}
+html body #root :is(.hmp-account-profile, .rfqs-page, .hcd-page, .quotes-page, .hdf-page, .od2-root, .om-page, .payment-details, .payments-page, .hat-address-scope, .hat-review-scope, .hat-payment-error) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) {font-size:var(--hat-field)!important;line-height:1.5!important;}
+html body #root :is(.hmp-account-profile, .rfqs-page, .hcd-page, .quotes-page, .hdf-page, .od2-root, .om-page, .payment-details, .payments-page, .hat-address-scope, .hat-review-scope, .hat-payment-error) :is(button:not([aria-label]):not([title]):not([class*="price"]):not([class*="quantity"]):not([class~="text-[30px]"]),.hat-action,.cl-btn,.hcd-btn,.od2-primary,.od2-outline,.om-text-action,.hdf-cta,.hdf-secondary,.hdf-studio-button,.hdf-studio-sub-link) {font-size:var(--hat-action)!important;line-height:1.4!important;letter-spacing:0!important;}
+/* Shared components inside account only (review, tax summary, hamper request). */
+html body #root :is(.hmp-account-profile, .rfqs-page, .hcd-page, .quotes-page, .hdf-page, .od2-root, .om-page, .payment-details, .payments-page, .hat-address-scope, .hat-review-scope, .hat-payment-error) :is(.hcd-hamper,.od2-payment-block,.payment-tax-clean,#review-order) :is(.text-xs,[class~="text-[8px]"],[class~="text-[9px]"],[class~="text-[10px]"],[class~="text-[11px]"]) {font-size:var(--hat-meta)!important;}
+html body #root :is(.hmp-account-profile, .rfqs-page, .hcd-page, .quotes-page, .hdf-page, .od2-root, .om-page, .payment-details, .payments-page, .hat-address-scope, .hat-review-scope, .hat-payment-error) :is(.hcd-hamper,.od2-payment-block,.payment-tax-clean) :is(.text-sm,[class~="text-[12px]"],[class~="text-[13px]"]) {font-size:var(--hat-body)!important;}
+html body #root :is(.hat-review-scope,.od2-root #review-order) :is(article p,[class~="text-[12px]"],[class~="text-[13px]"]) {font-size:var(--hat-body)!important;}
+html body #root .hat-review-scope :is([class~="text-[8px]"],[class~="text-[9px]"]) {font-size:var(--hat-meta)!important;color:#5c625c;}
+html body #root .hat-review-scope [class~="text-[8px]"] {color:#166534;}
+html body #root :is(.hat-review-scope,.od2-root #review-order) [class~="text-[30px]"] {font-size:30px!important;} /* rating star control */
+html body #root .hcd-page .hcd-hamper :is(h2,h3) {font-size:var(--hat-heading)!important;}
+html body #root .hdf-page :is(.hdf-title,.hdf-nav-label strong,.hdf-essentials-lead h2,.hdf-studio-main h2) {font-size:var(--hat-heading)!important;line-height:1.4!important;letter-spacing:0!important;overflow-wrap:anywhere;}
+html body #root .hdf-page .hdf-nav-label small {font-size:var(--hat-body)!important;line-height:1.55!important;letter-spacing:0!important;}
+html body #root .hdf-page .hdf-studio-button {font-family:inherit!important;}
+html body #root .hat-address-scope :is(.hat-body,.hat-meta),html body #root .payment-details :is(.hat-body,.hat-meta),html body #root .payments-page :is(.hat-body,.hat-meta) {overflow-wrap:anywhere;}
+html body #root .om-page .om-sort {font-size:var(--hat-field)!important;}
+html body #root .om-page :is(.om-meta-sub,.om-results) {--hmp-type-body:var(--hat-meta);font-size:var(--hat-meta)!important;}
+html body #root .om-page :is(.om-product-muted,.om-data,.om-error,.om-empty p) {--hmp-type-body:var(--hat-body);font-size:var(--hat-body)!important;}
+html body #root .hat-address-scope button[aria-label="Close"] {font-size:26px!important;line-height:1!important;}
+html body #root .hat-address-scope .hat-action,html body #root .payments-page .hat-action,html body #root .payment-details .hat-action,html body #root .hat-review-scope .hat-action {text-transform:none!important;}
+/* Keep text readable where the account column is narrower than the viewport. */
+.payments-page,.payment-details {container-type:inline-size;container-name:hat-payments;}
+@container hat-payments (max-width: 800px) { .payments-page .payment-row > div:first-child {grid-template-columns:minmax(0,1fr)!important;gap:14px!important;} .payment-details > div.grid {grid-template-columns:minmax(0,1fr)!important;gap:24px!important;} }
+@media(max-width:767px){html body #root .hat-address-scope input,html body #root .payment-details textarea,html body #root .payments-page select {font-size:var(--hat-field)!important;}}

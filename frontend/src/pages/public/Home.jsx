@@ -371,197 +371,6 @@ const resolveProductImage = (
 };
 
 // ======================================================
-// HAMPORIUM SIGNATURE NAVIGATION
-// Important routes close like wrapping paper, stamp the H seal,
-// then reveal the next page. The overlay lives on document.body so
-// it survives the SPA route swap and can finish its opening motion.
-// ======================================================
-
-let hamporiumRouteTransitionLocked = false;
-
-const runHamporiumRouteTransition = (to, navigate, reducedMotion = false) => {
-  if (typeof window === "undefined" || typeof document === "undefined") {
-    navigate(to);
-    return;
-  }
-
-  if (reducedMotion || hamporiumRouteTransitionLocked) {
-    if (!hamporiumRouteTransitionLocked) navigate(to);
-    return;
-  }
-
-  hamporiumRouteTransitionLocked = true;
-
-  const overlay = document.createElement("div");
-  overlay.className = "hp-route-gift-transition";
-  overlay.setAttribute("aria-hidden", "true");
-
-  const style = document.createElement("style");
-  style.textContent = `
-    .hp-route-gift-transition {
-      position: fixed;
-      inset: 0;
-      z-index: 2147483000;
-      pointer-events: auto;
-      overflow: hidden;
-      background: transparent;
-      isolation: isolate;
-    }
-    .hp-route-gift-transition .hp-route-wrap-panel {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 50.5%;
-      background:
-        radial-gradient(ellipse at 50% 0%, rgba(231,196,105,.055) 0 12%, transparent 13% 100%) 0 0/52px 76px,
-        linear-gradient(115deg, rgba(255,255,255,.024), transparent 32%, rgba(183,155,106,.042) 52%, transparent 74%),
-        linear-gradient(180deg,#100c08 0%,#080604 55%,#0d0906 100%);
-      box-shadow: inset 0 0 60px rgba(183,155,106,.05);
-      transition: transform 280ms cubic-bezier(.16,1,.3,1);
-      will-change: transform;
-    }
-    .hp-route-gift-transition .hp-route-wrap-panel::after {
-      content: "";
-      position: absolute;
-      inset: 12px;
-      border: 1px solid rgba(183,155,106,.15);
-      pointer-events: none;
-    }
-    .hp-route-gift-transition .hp-route-wrap-left { left: 0; transform: translate3d(-104%,0,0); }
-    .hp-route-gift-transition .hp-route-wrap-right { right: 0; transform: translate3d(104%,0,0); }
-    .hp-route-gift-transition.is-closing .hp-route-wrap-left,
-    .hp-route-gift-transition.is-closing .hp-route-wrap-right { transform: translate3d(0,0,0); }
-
-    .hp-route-gift-transition .hp-route-ribbon {
-      position: absolute;
-      z-index: 4;
-      left: 0;
-      right: 0;
-      top: 50%;
-      height: 30px;
-      transform: translateY(-50%) scaleX(0);
-      transform-origin: center;
-      opacity: 0;
-      border-block: 1px solid rgba(255,240,184,.28);
-      background: linear-gradient(180deg,#70450c 0%,#B79B6A 25%,#fff0b0 50%,#B79B6A 75%,#70450c 100%);
-      box-shadow: 0 7px 26px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.42);
-    }
-    .hp-route-gift-transition.is-closing .hp-route-ribbon {
-      animation: hpRouteRibbonClose 250ms 105ms cubic-bezier(.16,1,.3,1) both;
-    }
-    .hp-route-gift-transition .hp-route-seal {
-      position: absolute;
-      z-index: 6;
-      left: 50%;
-      top: 50%;
-      display: grid;
-      width: 76px;
-      height: 76px;
-      place-items: center;
-      border-radius: 50%;
-      border: 1px solid rgba(255,235,165,.72);
-      color: #291a05;
-      font: 700 29px/1 'Cormorant Garamond',Georgia,serif;
-      background: radial-gradient(circle at 34% 28%,#fff1b2 0%,#B79B6A 24%,#B79B6A 52%,#936014 80%,#5d3908 100%);
-      box-shadow: 0 18px 46px rgba(0,0,0,.46), inset 0 1px 0 rgba(255,255,255,.54);
-      opacity: 0;
-      transform: translate(-50%,-50%) scale(.38) rotate(-22deg);
-    }
-    .hp-route-gift-transition .hp-route-seal::after {
-      content: "";
-      position: absolute;
-      inset: 9px;
-      border: 1px dashed rgba(83,50,6,.45);
-      border-radius: inherit;
-    }
-    .hp-route-gift-transition.is-closing .hp-route-seal {
-      animation: hpRouteSealStamp 240ms 175ms cubic-bezier(.2,1.32,.34,1) both;
-    }
-    .hp-route-gift-transition.is-revealing .hp-route-wrap-left { transform: translate3d(-104%,0,0); transition-duration: 300ms; }
-    .hp-route-gift-transition.is-revealing .hp-route-wrap-right { transform: translate3d(104%,0,0); transition-duration: 300ms; }
-    .hp-route-gift-transition.is-revealing .hp-route-ribbon {
-      opacity: 0;
-      transform: translateY(-50%) scaleX(.72);
-      transition: opacity 130ms ease, transform 220ms ease;
-    }
-    .hp-route-gift-transition.is-revealing .hp-route-seal {
-      opacity: 0;
-      transform: translate(-50%,-50%) scale(.72) rotate(18deg);
-      transition: opacity 130ms ease, transform 220ms ease;
-    }
-    @keyframes hpRouteRibbonClose {
-      from { opacity:0; transform:translateY(-50%) scaleX(0); }
-      to { opacity:1; transform:translateY(-50%) scaleX(1); }
-    }
-    @keyframes hpRouteSealStamp {
-      0% { opacity:0; transform:translate(-50%,-50%) scale(.38) rotate(-22deg); }
-      68% { opacity:1; transform:translate(-50%,-50%) scale(1.08) rotate(3deg); }
-      100% { opacity:1; transform:translate(-50%,-50%) scale(1) rotate(0); }
-    }
-    @media (max-width: 639px) {
-      .hp-route-gift-transition .hp-route-ribbon { height: 24px; }
-      .hp-route-gift-transition .hp-route-seal { width: 64px; height: 64px; font-size: 25px; }
-    }
-  `;
-
-  const left = document.createElement("div");
-  left.className = "hp-route-wrap-panel hp-route-wrap-left";
-  const right = document.createElement("div");
-  right.className = "hp-route-wrap-panel hp-route-wrap-right";
-  const ribbon = document.createElement("div");
-  ribbon.className = "hp-route-ribbon";
-  const seal = document.createElement("div");
-  seal.className = "hp-route-seal";
-  seal.textContent = "H";
-
-  overlay.append(style, left, right, ribbon, seal);
-  document.body.appendChild(overlay);
-
-  window.requestAnimationFrame(() => {
-    window.requestAnimationFrame(() => overlay.classList.add("is-closing"));
-  });
-
-  window.setTimeout(() => {
-    navigate(to);
-    overlay.classList.add("is-revealing");
-  }, 390);
-
-  window.setTimeout(() => {
-    overlay.remove();
-    hamporiumRouteTransitionLocked = false;
-  }, 730);
-};
-
-const SignatureLink = ({ to, onClick, target, children, ...props }) => {
-  const navigate = useNavigate();
-  const reducedMotion = useMediaPreference("(prefers-reduced-motion: reduce)");
-
-  const handleClick = (event) => {
-    onClick?.(event);
-    if (event.defaultPrevented) return;
-
-    const modified =
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey ||
-      target === "_blank";
-
-    if (modified || typeof to !== "string") return;
-
-    event.preventDefault();
-    runHamporiumRouteTransition(to, navigate, reducedMotion);
-  };
-
-  return (
-    <Link to={to} target={target} onClick={handleClick} {...props}>
-      {children}
-    </Link>
-  );
-};
-
-// ======================================================
 // HOME
 // ======================================================
 
@@ -574,10 +383,7 @@ const Home = () => {
   const [catalogueError, setCatalogueError] = useState("");
   const [catalogueAttempt, setCatalogueAttempt] = useState(0);
   const [introFinished, setIntroFinished] = useState(false);
-  const [giftRevealActive, setGiftRevealActive] = useState(false);
   const homeRef = useRef(null);
-  const giftRevealTimerRef = useRef(null);
-  const giftNavigatingRef = useRef(false);
   const reducedMotion = useMediaPreference("(prefers-reduced-motion: reduce)");
   const { promotions: websitePromotions } = useWebsitePromotions();
 
@@ -661,31 +467,21 @@ const Home = () => {
   }, [catalogueAttempt]);
 
 
-  useEffect(() => () => window.clearTimeout(giftRevealTimerRef.current), []);
 
   // Real query parameters, not an invented recommendation endpoint.
   // Keep this callback stable so the floating concierge and other heavy sections
   // do not re-render just because unrelated Home state changed.
   const handleFindGift = useCallback(() => {
-    if (giftNavigatingRef.current) return;
     const occasion = GIFT_OCCASIONS.find((item) => item.id === giftOccasion);
     const budget = GIFT_BUDGETS.find((item) => item.id === giftBudget);
     const params = new URLSearchParams();
     if (occasion?.search) params.set("search", occasion.search);
     if (budget?.minPrice !== undefined) params.set("minPrice", String(budget.minPrice));
     if (budget?.maxPrice !== undefined) params.set("maxPrice", String(budget.maxPrice));
-    giftNavigatingRef.current = true;
-    setGiftRevealActive(true);
-    window.clearTimeout(giftRevealTimerRef.current);
 
     const destination = `/gifts?${params.toString()}`;
-    runHamporiumRouteTransition(destination, navigate, reducedMotion);
-
-    giftRevealTimerRef.current = window.setTimeout(() => {
-      giftNavigatingRef.current = false;
-      setGiftRevealActive(false);
-    }, reducedMotion ? 80 : 760);
-  }, [giftBudget, giftOccasion, navigate, reducedMotion]);
+    navigate(destination);
+  }, [giftBudget, giftOccasion, navigate]);
 
   const handleCatalogueRetry = useCallback(() => {
     setCatalogueAttempt((attempt) => attempt + 1);
@@ -1124,22 +920,6 @@ const Home = () => {
 .hp-pointer-glow::before { content:""; position:absolute; inset:0; z-index:4; pointer-events:none; opacity:var(--hp-pointer-opacity, 0); background:radial-gradient( circle 220px at var(--hp-pointer-x, 50%) var(--hp-pointer-y, 50%), rgba(183,155,106,.075) 0%, rgba(183,155,106,.03) 40%, transparent 72% ); transition:opacity .5s ease; }
 .hp-concierge-lid { transform-origin:50% 100%; transition:transform .62s cubic-bezier(.16,1,.3,1), box-shadow .42s ease; }
 .hp-concierge-reveal-glow { position:absolute; z-index:18; left:50%; top:17%; width:46%; aspect-ratio:1; border-radius:999px; pointer-events:none; opacity:0; transform:translate(-50%, -50%) scale(.45); background:radial-gradient( circle, rgba(255,238,164,.96) 0%, rgba(183,155,106,.42) 28%, rgba(183,155,106,.14) 52%, transparent 74% ); filter:blur(12px); }
-@keyframes hpConciergeGiftBurst {
-  0% { opacity:0; transform:translate(-50%, -50%) scale(.42); }
-  42% { opacity:.92; }
-  100% { opacity:0; transform:translate(-50%, -50%) scale(1.55); }
-}
-@keyframes hpConciergeBowRelease {
-  0% { transform:translateX(-50%) rotate(-2deg); }
-  55% { transform:translateX(-50%) translateY(-18px) rotate(5deg) scale(1.035); }
-  100% { transform:translateX(-50%) translateY(-10px) rotate(1deg); }
-}
-.hp-concierge-gift-box.is-opening .hp-concierge-lid { transform:translateY(-20px) rotateX(12deg) scaleX(1.015); box-shadow:0 22px 42px rgba(0,0,0,.48), 0 -6px 24px rgba(183,155,106,.12); }
-.hp-concierge-gift-box.is-opening .hp-concierge-bow { animation:hpConciergeBowRelease .68s cubic-bezier(.16,1,.3,1) both; }
-.hp-concierge-gift-box.is-opening .hp-concierge-reveal-glow { animation:hpConciergeGiftBurst .72s cubic-bezier(.16,1,.3,1) both; }
-.hp-concierge-screen-flare { position:absolute; z-index:6; inset:0; pointer-events:none; opacity:0; background:radial-gradient( circle at 50% 56%, rgba(183,155,106,.15), rgba(183,155,106,.08) 24%, transparent 54% ); transition:opacity .28s ease; }
-.is-gift-revealing .hp-concierge-screen-flare { opacity:1; }
-.hp-concierge-cta:disabled { cursor:wait; }
 .hp-story-kicker, .hp-story-line { opacity:0; filter:blur(5px); transform:translate3d(0, 34px, 0); transition:opacity .7s cubic-bezier(.22,1,.36,1), transform .92s cubic-bezier(.16,1,.3,1), filter .72s ease; }
 .hp-story-page.is-story-visible .hp-story-kicker, .hp-story-page.is-story-visible .hp-story-line { opacity:1; filter:blur(0); transform:translate3d(0, 0, 0); transition-delay:var(--hp-story-delay, 0ms); }
 .hp-hamper-one-image { clip-path:inset(0 100% 0 0); -webkit-clip-path:inset(0 100% 0 0); transform:scale(1.045); transform-origin:center center; transition:clip-path 1.18s cubic-bezier(.16,1,.3,1), -webkit-clip-path 1.18s cubic-bezier(.16,1,.3,1), transform 1.55s cubic-bezier(.16,1,.3,1); }
@@ -2048,7 +1828,7 @@ html body #root .hp-home-v65 .hp-contact-finale .hp-contact-finale__title .hp-co
               objectPosition: "center center",
             },
           ].map((item, index) => (
-            <SignatureLink
+            <Link
               key={item.to}
               to={item.to}
               className={`hp-story-page hp-journey-story-page hp-fluid-host group relative block ${index === 0 ? "hp-journey-first-page" : ""} ${index === 2 ? "hp-journey-bulk-page" : ""}`}
@@ -2109,7 +1889,7 @@ html body #root .hp-home-v65 .hp-contact-finale .hp-contact-finale__title .hp-co
                 </div>
 
               </div>
-            </SignatureLink>
+            </Link>
           ))}
         </section>
 
@@ -2119,7 +1899,6 @@ html body #root .hp-home-v65 .hp-contact-finale .hp-contact-finale__title .hp-co
           giftBudget={giftBudget}
           setGiftBudget={setGiftBudget}
           onFindGift={handleFindGift}
-          busy={giftRevealActive}
         />
 
 
@@ -2129,7 +1908,7 @@ html body #root .hp-home-v65 .hp-contact-finale .hp-contact-finale__title .hp-co
         =================================================== */}
 
         {false && (
-        <section data-home-section="concierge" className={`hp-pointer-glow relative isolate overflow-hidden bg-[#161715] text-white ${giftRevealActive ? "is-gift-revealing" : ""}`}>
+        <section data-home-section="concierge" className="hp-pointer-glow relative isolate overflow-hidden bg-[#161715] text-white">
           {/* CLEAN BACKGROUND IMAGE ONLY */}
           <img
             src={giftConciergeBg}
@@ -2282,11 +2061,7 @@ html body #root .hp-home-v65 .hp-contact-finale .hp-contact-finale__title .hp-co
                 <div className="relative w-full max-w-[470px]">
                   <div className="pointer-events-none absolute left-1/2 top-[47%] h-[280px] w-[280px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#B79B6A]/10 blur-[80px]" />
 
-                  <div className={`hp-concierge-gift-box ${
-                      giftRevealActive
-                        ? "is-opening"
-                        : ""
-                    } relative mx-auto h-[338px] w-[90%] rounded-[20px] border border-[#B79B6A]/55 bg-gradient-to-br from-[#26221D] via-[#0B0A09] to-[#191613] shadow-[0_44px_110px_rgba(0,0,0,.62)]`}>
+                  <div className="hp-concierge-gift-box relative mx-auto h-[338px] w-[90%] rounded-[20px] border border-[#B79B6A]/55 bg-gradient-to-br from-[#26221D] via-[#0B0A09] to-[#191613] shadow-[0_44px_110px_rgba(0,0,0,.62)]">
                     {/* subtle embossed texture */}
                     <div
                       className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-[0.09]"
@@ -2667,13 +2442,9 @@ html body #root .hp-home-v65 .hp-contact-finale .hp-contact-finale__title .hp-co
                     onClick={
                       handleFindGift
                     }
-                    disabled={giftRevealActive}
-                    aria-busy={giftRevealActive}
                     className="hp-concierge-cta inline-flex h-[58px] items-center justify-center gap-5 rounded-full border border-[#FFD980]/35 bg-gradient-to-r from-[#F3BE4E] via-[#F2A933] to-[#B79B6A] px-7 text-[11px] font-black uppercase tracking-[0.1em] text-[#17110A] shadow-[0_14px_32px_rgba(183,155,106,.22)]"
                   >
-                    {giftRevealActive
-                      ? "Revealing Your Matches"
-                      : "Open My Matches"}
+                    Open My Matches
 
                     <span className="text-[18px]">
                       →
@@ -2704,7 +2475,7 @@ html body #root .hp-home-v65 .hp-contact-finale .hp-contact-finale__title .hp-co
                   </h2>
                 </div>
 
-                <SignatureLink
+                <Link
                   to="/gifts"
                   className="hp-bestseller-all-link group mb-1 inline-flex h-[58px] w-fit items-center gap-5 border border-black/10 bg-white px-6 text-[12px] font-black uppercase tracking-[0.09em] text-[#161715] transition duration-300 hover:border-[#B79B6A] hover:bg-[#B79B6A] hover:text-white"
                 >
@@ -2712,7 +2483,7 @@ html body #root .hp-home-v65 .hp-contact-finale .hp-contact-finale__title .hp-co
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#161715] text-white transition duration-300 group-hover:translate-x-1 group-hover:bg-white group-hover:text-[#B79B6A]">
                     →
                   </span>
-                </SignatureLink>
+                </Link>
               </div>
             </Reveal>
 
@@ -2972,13 +2743,13 @@ html body #root .hp-home-v65 .hp-contact-finale .hp-contact-finale__title .hp-co
               </InteractiveRail>
 
               <Reveal delay={160} className="mt-8 flex flex-wrap items-center gap-5">
-                <SignatureLink
+                <Link
                   to="/custom-hamper?mode=bulk"
                   className="inline-flex h-[56px] items-center gap-5 bg-[#B79B6A] px-7 text-[12px] font-black uppercase tracking-[0.09em] text-white shadow-[0_18px_40px_rgba(183,155,106,.22)] transition hover:bg-[#403A32]"
                 >
                   Build & Request Quote
                   <span className="text-lg">→</span>
-                </SignatureLink>
+                </Link>
 
               </Reveal>
             </div>
@@ -3019,7 +2790,7 @@ html body #root .hp-home-v65 .hp-contact-finale .hp-contact-finale__title .hp-co
               </h2>
 
               <div className="mt-8 flex flex-wrap gap-4">
-                <SignatureLink
+                <Link
                   to="/gifts"
                   className="inline-flex h-[58px] items-center gap-5 bg-white px-7 text-[12px] font-black uppercase tracking-[0.09em] text-[#161715] transition hover:bg-[#B79B6A] hover:text-white"
                 >
@@ -3027,9 +2798,9 @@ html body #root .hp-home-v65 .hp-contact-finale .hp-contact-finale__title .hp-co
                   <span className="text-lg">
                     →
                   </span>
-                </SignatureLink>
+                </Link>
 
-                <SignatureLink
+                <Link
                   to="/custom-hamper"
                   className="inline-flex h-[58px] items-center gap-5 border border-white/28 bg-black/20 px-7 text-[12px] font-black uppercase tracking-[0.09em] text-white backdrop-blur-sm transition hover:border-[#B79B6A] hover:text-[#B79B6A]"
                 >
@@ -3037,7 +2808,7 @@ html body #root .hp-home-v65 .hp-contact-finale .hp-contact-finale__title .hp-co
                   <span className="text-lg">
                     →
                   </span>
-                </SignatureLink>
+                </Link>
               </div>
             </div>
           </Reveal>
@@ -3062,10 +2833,10 @@ html body #root .hp-home-v65 .hp-contact-finale .hp-contact-finale__title .hp-co
                   we'll help bring your idea to life.
                 </p>
                 <div className="hp-contact-finale__bottom">
-                  <SignatureLink to="/contact" className="hp-contact-finale__cta">
+                  <Link to="/contact" className="hp-contact-finale__cta">
                     <span>Contact our team</span>
                     <span className="hp-contact-finale__arrow" aria-hidden="true">→</span>
-                  </SignatureLink>
+                  </Link>
                 </div>
               </div>
             </div>
@@ -4298,7 +4069,7 @@ const HamperOneUnwrapExperience = () => {
                 </h2>
 
                 <div className="hp-hamper-one-actions mt-8 flex w-full sm:w-auto">
-                  <SignatureLink
+                  <Link
                     to="/hamper-one"
                     className="group inline-flex min-h-[64px] w-full items-center justify-between border border-white/18 bg-black/30 px-6 text-[11px] font-black uppercase tracking-[0.16em] text-white backdrop-blur-sm transition duration-300 hover:-translate-y-0.5 hover:border-[#B79B6A]/60 hover:bg-black/48 hover:text-[#F0D06B] sm:w-auto sm:min-w-[285px]"
                   >
@@ -4306,7 +4077,7 @@ const HamperOneUnwrapExperience = () => {
                     <span className="text-[20px] transition duration-300 group-hover:translate-x-1">
                       →
                     </span>
-                  </SignatureLink>
+                  </Link>
                 </div>
               </div>
             </Reveal>
@@ -4366,7 +4137,7 @@ const HamperOneUnwrapExperience = () => {
                   </div>
                 </div>
 
-                <SignatureLink
+                <Link
                   to="/hamper-one"
                   onClick={(event) => event.stopPropagation()}
                   className={`hp-hamper-one-experience-cta group ${
@@ -4375,7 +4146,7 @@ const HamperOneUnwrapExperience = () => {
                 >
                   <span>Discover Hamper One</span>
                   <span className="text-[20px] transition-transform duration-300 group-hover:translate-x-1">→</span>
-                </SignatureLink>
+                </Link>
 
                 {/* Poster cover */}
                 <div
@@ -4561,7 +4332,7 @@ const LovedProductCard = ({ product, index = 0, promotion }) => {
         <span className="hp-wrap-seal">H</span>
       </div>
 
-      <SignatureLink to={destination} className="hp-gift-package" aria-label={`View ${product.name}`}>
+      <Link to={destination} className="hp-gift-package" aria-label={`View ${product.name}`}>
         <div className="hp-gift-product-window">
           <MemoSmartImage
             src={product.image}
@@ -4596,7 +4367,7 @@ const LovedProductCard = ({ product, index = 0, promotion }) => {
             </span>
           </div>
         </div>
-      </SignatureLink>
+      </Link>
 
     </article>
   );
@@ -5358,7 +5129,7 @@ const CinematicHero = ({ onIntroComplete }) => {
       {failed && <div className="hp-hero-fallback-copy">
         <p>HAMPORIUM</p>
         <h2>A little thought.<br /><em>An unforgettable gift.</em></h2>
-        <SignatureLink to="/gifts">Explore hampers <span aria-hidden="true">&#8594;</span></SignatureLink>
+        <Link to="/gifts">Explore hampers <span aria-hidden="true">&#8594;</span></Link>
       </div>}
       {/* Keep only the user's requested film controls, no Explore overlay. */}
       {(hasStarted || failed) && <div className="hp-hero-controls hp-hero-controls--only-video">
@@ -5580,7 +5351,6 @@ const FloatingGiftConcierge = ({
   giftBudget,
   setGiftBudget,
   onFindGift,
-  busy,
 }) => {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
@@ -5771,8 +5541,8 @@ const FloatingGiftConcierge = ({
                 {step < 2 ? (
                   <button type="button" className="hp-gift-concierge-next" onClick={advance}>Next →</button>
                 ) : (
-                  <button type="button" className="hp-gift-concierge-next" onClick={submit} disabled={busy}>
-                    {busy ? "Opening matches" : "Show my gifts →"}
+                  <button type="button" className="hp-gift-concierge-next" onClick={submit}>
+                    Show my gifts →
                   </button>
                 )}
               </div>
@@ -5828,7 +5598,7 @@ const HomeQuickLook = ({ product, onClose }) => {
         {product.shortDescription && <p className="hp-quick-description">{product.shortDescription}</p>}
         <p className="hp-quick-price">{product.price !== null ? formatHomePrice(product.price) : "View available options"}</p>
         <p className="hp-quick-note">Explore the contents, available options and delivery details on the product page.</p>
-        <SignatureLink to={product.slug ? `/products/${product.slug}` : "/gifts"} className="hp-quick-link" onClick={onClose}>View full details <span aria-hidden="true">&#8594;</span></SignatureLink>
+        <Link to={product.slug ? `/products/${product.slug}` : "/gifts"} className="hp-quick-link" onClick={onClose}>View full details <span aria-hidden="true">&#8594;</span></Link>
         <button type="button" className="hp-quick-continue" onClick={onClose}>Continue exploring</button>
       </div>
     </div>

@@ -24,10 +24,10 @@ export function getHamporiumConsent() {
   } catch {
     return null;
   }
-}
+} 
 
 export function hasHamporiumConsent(category) {
-  if (category === "essential") return true;
+  if (category === "essential") return true; 
   if (category !== "analytics" && category !== "marketing") return false;
   return getHamporiumConsent()?.[category] === true;
 }
@@ -114,7 +114,7 @@ export default function CookieConsent() {
       analytics: saved?.analytics ?? false,
       marketing: saved?.marketing ?? false,
     });
-    setSettingsOpen(true);
+    setSettingsOpen(true);  
   };
 
   const saveChoices = (next) => {
@@ -217,7 +217,7 @@ export default function CookieConsent() {
           </div>
         </section>
       )}
-
+ 
       {settingsOpen && (
         <div className="hcc3-backdrop" onPointerDown={(event) => {
           if (event.target === event.currentTarget) setSettingsOpen(false);
